@@ -829,6 +829,79 @@
     color: var(--ink-soft);
   }
 
+  /* ---------- Live Litt.ly checkout buttons ---------- */
+  .buy-ad-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    margin: 8px 0 4px;
+    padding: 8px 14px;
+    box-sizing: border-box;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffc247 0%, #ff8a00 100%);
+    box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(255, 138, 0, 0.28);
+    color: #ffffff;
+    font-family: var(--jua);
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .buy-ad-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #b45309;
+  }
+
+  .buy-ad-btn.small {
+    min-height: 46px;
+    margin: 10px 0 2px;
+    font-size: 17px;
+  }
+
+  .buy-ad-url {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--pre);
+    font-size: 12px;
+    font-weight: 700;
+    color: #1d4ed8;
+    text-decoration: underline;
+    word-break: break-all;
+    text-align: center;
+  }
+
+  .buy-ad-over-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 6px 12px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffc247 0%, #ff8a00 100%);
+    box-shadow: 0 3px 0 #b45309;
+    color: #ffffff;
+    font-family: var(--jua);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .buy-ad-over-link:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #b45309;
+  }
+
   /* ---------- Rewarded ad simulation modal ---------- */
   .ad-modal {
     position: absolute;
@@ -1011,6 +1084,7 @@
       <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
       <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📸 기록 카드 저장</button>
       <button id="openBoardFromOver" class="secondary-btn" type="button" data-i18n="openBoardFromOver">방금 떨어진 계단 광고주 되기</button>
+      <a id="buyAdLinkOver" class="buy-ad-over-link" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyAdOverBtn">💳 이 계단 실제 광고 입점하기</a>
       <p id="cardMsg" class="card-msg"></p>
     </div>
   </div>
@@ -1023,6 +1097,8 @@
         <button id="closeBoardBtn" class="close-btn" type="button" aria-label="닫기" data-i18n-aria="closeAria">✕</button>
       </div>
       <p class="note-small" style="margin:0 0 4px;" data-i18n="boardIntro">출시하면 유저·사장님들이 층별로 한 칸을 사서 문구를 올리는 구조예요. 지금은 체험용으로 내 광고를 직접 박아 볼 수 있어요!</p>
+
+      <a id="buyAdLink" class="buy-ad-btn" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyAdBtn">💳 실제 광고 계단 입점하기 (9,900원~)</a>
 
       <h3 class="sec-title" data-i18n="tiersTitle">층별 가격표 (예시)</h3>
       <div id="tierGrid" class="tier-grid"></div>
@@ -1054,7 +1130,9 @@
 
       <div class="inquiry-box">
         <h3 data-i18n="inquiryTitle">실제 광고 입점 문의</h3>
-        <p data-i18n-html="inquiryBody">지금은 체험용이에요. 정식 출시하면 층별 입점 안내를 유튜브 <strong>달려라레이</strong> 채널 공지에 올릴 예정이에요.</p>
+        <p data-i18n-html="inquiryBody">지금 바로 아래 버튼으로 실제 광고 계단에 입점할 수 있어요. 결제는 리틀리(Litt.ly)에서 안전하게 진행돼요.</p>
+        <a id="buyAdLinkInquiry" class="buy-ad-btn small" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyAdBtn">💳 실제 광고 계단 입점하기 (9,900원~)</a>
+        <a id="buyAdLinkUrl" class="buy-ad-url" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyUrl">https://litt.ly/saju.2027/sale/mDlvbO2</a>
       </div>
     </div>
   </div>
@@ -1179,6 +1257,9 @@
       retryBtn: "한 판 더!",
       shareCardBtn: "📸 기록 카드 저장",
       openBoardFromOver: "방금 떨어진 계단 광고주 되기",
+      buyAdBtn: "💳 실제 광고 계단 입점하기 (9,900원~)",
+      buyAdOverBtn: "💳 이 계단 실제 광고 입점하기",
+      buyUrl: "https://litt.ly/saju.2027/sale/mDlvbO2",
       boardTitle: "계단 광고판",
       closeAria: "닫기",
       boardIntro: "출시하면 유저·사장님들이 층별로 한 칸을 사서 문구를 올리는 구조예요. 지금은 체험용으로 내 광고를 직접 박아 볼 수 있어요!",
@@ -1195,7 +1276,7 @@
       saveEmpty: "문구를 한 글자 이상 적어 주세요!",
       saveOk: function (f, t) { return "✅ " + f + "층에 「" + t + "」 광고판을 올렸어요! 닫고 뛰어 보세요."; },
       inquiryTitle: "실제 광고 입점 문의",
-      inquiryBody: "지금은 체험용이에요. 정식 출시하면 층별 입점 안내를 유튜브 <strong>달려라레이</strong> 채널 공지에 올릴 예정이에요.",
+      inquiryBody: "지금 바로 아래 버튼으로 실제 광고 계단에 입점할 수 있어요. 결제는 리틀리(Litt.ly)에서 안전하게 진행돼요.",
       adBadge: "AD · 체험용",
       adSecUnit: "초",
       adCreativeTag: "지금은 체험용 가짜 광고예요",
@@ -1281,6 +1362,9 @@
       retryBtn: "Play Again!",
       shareCardBtn: "📸 Save Record Card",
       openBoardFromOver: "Sponsor the stair I just missed",
+      buyAdBtn: "💳 Buy a Billboard Stair ($9/mo+)",
+      buyAdOverBtn: "💳 Sponsor This Stair for Real ($9/mo+)",
+      buyUrl: "https://litt.ly/saju.2027/sale/Ww937Xa",
       boardTitle: "Ad Stairs Board",
       closeAria: "Close",
       boardIntro: "At launch, players and owners will buy a stair and put their message on it. For now, try pinning your own ad here!",
@@ -1297,7 +1381,7 @@
       saveEmpty: "Please type at least 1 character!",
       saveOk: function (f, t) { return "✅ Your \"" + t + "\" billboard is up on " + f + "F! Close and climb."; },
       inquiryTitle: "Real Sponsor Inquiry",
-      inquiryBody: "This is a demo for now. When we launch, sponsor info per floor will be posted on the YouTube channel <strong>달려라레이</strong> (Run Ray).",
+      inquiryBody: "You can sponsor a real ad stair right now with the button below. Checkout is handled securely on Litt.ly.",
       adBadge: "AD · Demo",
       adSecUnit: "s",
       adCreativeTag: "This is a demo ad for now",
@@ -1716,6 +1800,8 @@
     for (let i = 0; i < aNodes.length; i++) aNodes[i].setAttribute("aria-label", S[aNodes[i].getAttribute("data-i18n-aria")]);
     const altNodes = document.querySelectorAll("[data-i18n-alt]");
     for (let i = 0; i < altNodes.length; i++) altNodes[i].setAttribute("alt", S[altNodes[i].getAttribute("data-i18n-alt")]);
+    const buyNodes = document.querySelectorAll("[data-buy-link]");
+    for (let i = 0; i < buyNodes.length; i++) buyNodes[i].setAttribute("href", S.buyUrl);
     langBtn.textContent = lang === "ko" ? "EN" : "KR";
     updateOverTitle();
     updateOverStepInfo();
