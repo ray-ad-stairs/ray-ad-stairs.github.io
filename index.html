@@ -830,6 +830,9 @@
   }
 
   /* ---------- Live Litt.ly checkout buttons ---------- */
+  html[data-lang="en"] .lang-ko { display: none !important; }
+  html:not([data-lang="en"]) .lang-en { display: none !important; }
+
   .buy-ad-btn {
     display: flex;
     align-items: center;
@@ -1084,7 +1087,8 @@
       <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
       <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📸 기록 카드 저장</button>
       <button id="openBoardFromOver" class="secondary-btn" type="button" data-i18n="openBoardFromOver">방금 떨어진 계단 광고주 되기</button>
-      <a id="buyAdLinkOver" class="buy-ad-over-link" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyAdOverBtn">💳 이 계단 실제 광고 입점하기</a>
+      <a id="buyAdLinkOverKo" class="buy-ad-over-link lang-ko" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer">💳 이 계단 실제 광고 입점하기</a>
+      <a id="buyAdLinkOverEn" class="buy-ad-over-link lang-en" href="https://litt.ly/saju.2027/sale/Ww937Xa" target="_blank" rel="noopener noreferrer">💳 Sponsor This Stair for Real ($9/mo+)</a>
       <p id="cardMsg" class="card-msg"></p>
     </div>
   </div>
@@ -1098,7 +1102,8 @@
       </div>
       <p class="note-small" style="margin:0 0 4px;" data-i18n="boardIntro">출시하면 유저·사장님들이 층별로 한 칸을 사서 문구를 올리는 구조예요. 지금은 체험용으로 내 광고를 직접 박아 볼 수 있어요!</p>
 
-      <a id="buyAdLink" class="buy-ad-btn" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyAdBtn">💳 실제 광고 계단 입점하기 (9,900원~)</a>
+      <a id="buyAdLinkKo" class="buy-ad-btn lang-ko" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer">💳 실제 광고 계단 입점하기 (9,900원~)</a>
+      <a id="buyAdLinkEn" class="buy-ad-btn lang-en" href="https://litt.ly/saju.2027/sale/Ww937Xa" target="_blank" rel="noopener noreferrer">💳 Buy a Billboard Stair ($9/mo+)</a>
 
       <h3 class="sec-title" data-i18n="tiersTitle">층별 가격표 (예시)</h3>
       <div id="tierGrid" class="tier-grid"></div>
@@ -1131,8 +1136,10 @@
       <div class="inquiry-box">
         <h3 data-i18n="inquiryTitle">실제 광고 입점 문의</h3>
         <p data-i18n-html="inquiryBody">지금 바로 아래 버튼으로 실제 광고 계단에 입점할 수 있어요. 결제는 리틀리(Litt.ly)에서 안전하게 진행돼요.</p>
-        <a id="buyAdLinkInquiry" class="buy-ad-btn small" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyAdBtn">💳 실제 광고 계단 입점하기 (9,900원~)</a>
-        <a id="buyAdLinkUrl" class="buy-ad-url" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer" data-buy-link data-i18n="buyUrl">https://litt.ly/saju.2027/sale/mDlvbO2</a>
+        <a id="buyAdLinkInquiryKo" class="buy-ad-btn small lang-ko" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer">💳 실제 광고 계단 입점하기 (9,900원~)</a>
+        <a id="buyAdLinkInquiryEn" class="buy-ad-btn small lang-en" href="https://litt.ly/saju.2027/sale/Ww937Xa" target="_blank" rel="noopener noreferrer">💳 Buy a Billboard Stair ($9/mo+)</a>
+        <a id="buyAdLinkUrlKo" class="buy-ad-url lang-ko" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer">https://litt.ly/saju.2027/sale/mDlvbO2</a>
+        <a id="buyAdLinkUrlEn" class="buy-ad-url lang-en" href="https://litt.ly/saju.2027/sale/Ww937Xa" target="_blank" rel="noopener noreferrer">https://litt.ly/saju.2027/sale/Ww937Xa</a>
       </div>
     </div>
   </div>
@@ -1800,8 +1807,7 @@
     for (let i = 0; i < aNodes.length; i++) aNodes[i].setAttribute("aria-label", S[aNodes[i].getAttribute("data-i18n-aria")]);
     const altNodes = document.querySelectorAll("[data-i18n-alt]");
     for (let i = 0; i < altNodes.length; i++) altNodes[i].setAttribute("alt", S[altNodes[i].getAttribute("data-i18n-alt")]);
-    const buyNodes = document.querySelectorAll("[data-buy-link]");
-    for (let i = 0; i < buyNodes.length; i++) buyNodes[i].setAttribute("href", S.buyUrl);
+    document.documentElement.setAttribute("data-lang", lang);
     langBtn.textContent = lang === "ko" ? "EN" : "KR";
     updateOverTitle();
     updateOverStepInfo();
