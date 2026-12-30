@@ -589,6 +589,74 @@
     line-height: 1.4;
   }
 
+  /* ---------- v3: Game-over sponsor banner (golden high-attention slot) ---------- */
+  .sponsor-banner {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 8px 12px 8px 40px;
+    border: 1.5px solid #f0c24b;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fffbea 0%, #ffefc0 55%, #ffdf94 100%);
+    box-shadow: 0 3px 0 #dcae45, 0 6px 14px rgba(220, 174, 69, 0.22);
+    color: #4a3000;
+    font-family: var(--pre);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sponsor-banner:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #dcae45;
+  }
+
+  .sponsor-banner .sponsor-chip {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: #3d2600;
+    color: #ffe066;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+
+  .sponsor-banner .sponsor-label {
+    display: block;
+    font-family: var(--jua);
+    font-size: 14px;
+    line-height: 1.25;
+    color: #3a2400;
+  }
+
+  .sponsor-banner .sponsor-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #8a5a00;
+  }
+
+  /* v3: game-over sheet starts below the HUD (score / best pill / timer bar) and stays compact */
+  #overOverlay { padding-top: calc(var(--safe-t) + 104px); }
+  #overOverlay .sheet { padding: 14px 18px 14px; }
+  #overOverlay .sheet h1 { font-size: 27px; margin: 0 0 4px; }
+  #overOverlay .new-best { margin-bottom: 5px; }
+  #overOverlay .mini-stats { margin: 8px 0 8px; }
+  #overOverlay .stat-box { padding: 7px 8px; }
+  #overOverlay .sponsor-banner { margin-bottom: 8px; padding: 7px 12px 7px 38px; }
+  #overOverlay .step-hit { margin-bottom: 8px; padding: 7px 10px; }
+  #overOverlay .ad-btn { margin-bottom: 8px; }
+  #overOverlay .secondary-btn { margin-top: 7px; min-height: 42px; }
+  #overOverlay .copy-challenge-btn { margin-top: 5px; min-height: 34px; }
+  #overOverlay .buy-ad-over-link { margin-top: 7px; min-height: 40px; }
+
   .share-toast {
     position: fixed;
     left: 50%;
@@ -733,6 +801,39 @@
     color: var(--ink-soft);
     font-family: var(--pre);
     margin-left: 1px;
+  }
+
+  /* ---------- v3: Board modal zones (1-stair shoutout vs. brand sponsor zone) ---------- */
+  .zone-head {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    font-family: var(--jua);
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .zone-head.shoutout {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1.5px solid #a7f3d0;
+  }
+
+  .zone-head.sponsor {
+    background: linear-gradient(135deg, #fff8e1, #ffe9b3);
+    color: #7c4a00;
+    border: 1.5px solid #f0c24b;
+  }
+
+  .tier-card.full {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .tier-card.full .tier-name {
+    font-size: 14px;
   }
 
   .tier-row {
@@ -1394,6 +1495,32 @@
     .tut-title { font-size: 24px; }
     .tut-desc { font-size: 16px; }
   }
+
+  /* v3: keep the game-over sheet (with the sponsor banner) compact on short phones (e.g. 375×667) */
+  @media (max-height: 700px) {
+    .pad-btn { height: 64px; font-size: 21px; }
+    .ctrl-inner { gap: 10px; }
+    #overOverlay { padding: calc(var(--safe-t) + 104px) 12px calc(var(--safe-b) + 78px); }
+    #overOverlay .sheet { padding: 12px 14px 12px; border-radius: 22px; }
+    #overOverlay .sheet h1 { font-size: 22px; margin: 0 0 3px; }
+    #overOverlay .new-best { font-size: 12px; margin-bottom: 4px; padding: 2px 10px; }
+    #overOverlay .mini-stats { margin: 5px 0 5px; gap: 6px; }
+    #overOverlay .stat-box { padding: 4px 8px 5px; border-radius: 13px; }
+    #overOverlay .stat-box .lbl { font-size: 11px; }
+    #overOverlay .stat-box .val { font-size: 19px; }
+    #overOverlay .sponsor-banner { margin-bottom: 6px; padding: 5px 10px 5px 34px; }
+    #overOverlay .sponsor-banner .sponsor-chip { left: 8px; padding: 1px 4px; font-size: 9px; }
+    #overOverlay .sponsor-banner .sponsor-label { font-size: 12.5px; }
+    #overOverlay .sponsor-banner .sponsor-sub { font-size: 10.5px; margin-top: 1px; }
+    #overOverlay .step-hit { margin-bottom: 5px; padding: 5px 10px; font-size: 11px; }
+    #overOverlay .ad-btn { min-height: 40px; margin-bottom: 5px; font-size: 16px; box-shadow: 0 4px 0 #1b6b2e; }
+    #overOverlay .ad-btn .mini-tag { font-size: 9.5px; }
+    #overOverlay .primary-btn { height: 40px; font-size: 18px; box-shadow: 0 4px 0 var(--accent-dark); }
+    #overOverlay .secondary-btn { min-height: 35px; margin-top: 5px; font-size: 14px; }
+    #overOverlay .copy-challenge-btn { min-height: 30px; margin-top: 4px; font-size: 12.5px; }
+    #overOverlay .buy-ad-over-link { min-height: 34px; margin-top: 5px; font-size: 13px; }
+    #overOverlay .card-msg { margin-top: 3px; font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -1452,6 +1579,12 @@
           <div class="val"><span id="finalBest">0</span><span data-i18n="unitFloor">층</span></div>
         </div>
       </div>
+      <!-- v3: game-over sponsor banner — the golden high-attention slot. Click = GA4 sponsor_banner_click + sponsor board modal. Copy comes from CURRENT_SPONSOR in the script. -->
+      <button id="sponsorBanner" class="sponsor-banner" type="button" data-i18n-aria="sponsorAria">
+        <span class="sponsor-chip" aria-hidden="true">AD</span>
+        <span class="sponsor-label" data-i18n="sponsorLabel">✨ 이번 판 스폰서 · DK풋살파크 (평택 장당동)</span>
+        <span class="sponsor-sub" data-i18n="sponsorSub">여기에 내 브랜드 배너를 걸어 보세요 →</span>
+      </button>
       <div id="overStepInfo" class="step-hit"></div>
       <button id="reviveBtn" class="ad-btn" type="button">▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span></button>
       <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
@@ -1614,6 +1747,37 @@
   "use strict";
 
   /* ============================================================
+   * v3 CONFIG — Sponsor banner (swap CURRENT_SPONSOR when a real sponsor signs)
+   * Game-over banner + share-card watermark both read from this one object.
+   * ============================================================ */
+  const CURRENT_SPONSOR = {
+    id: "dk-futsal-park",
+    ko: {
+      label: "✨ 이번 판 스폰서 · DK풋살파크 (평택 장당동)",
+      sub: "여기에 내 브랜드 배너를 걸어 보세요 →"
+    },
+    en: {
+      label: "✨ Today's Sponsor · DK Futsal Park",
+      sub: "Put your brand in front of every player →"
+    },
+    // 1-line watermark printed at the bottom of the 1080×1350 share card
+    watermark: {
+      ko: "Sponsored by DK풋살파크 · 계단오르레이 스폰서 문의 litt.ly/saju.2027",
+      en: "Sponsored by DK Futsal Park · Sponsor at litt.ly/saju.2027"
+    }
+  };
+
+  /* ============================================================
+   * ADMOB_HOOK_POINT — rewarded ad (Google Play .aab build)
+   * The game-over "광고 보고 이어하기 (3초 체험)" button runs a 3-second demo
+   * simulation (openRewardedAd -> grantRevive). In the Android .aab build:
+   *   1) openRewardedAd(): stop the demo timer and call AdMob Rewarded load/show.
+   *   2) grantRevive():    call it from the AdMob onUserEarnedReward callback.
+   *   3) cancelAd():       call it from onUserClosed / load-failed (no reward).
+   * Search for "ADMOB_HOOK_POINT" to find the exact swap spots.
+   * ============================================================ */
+
+  /* ============================================================
    * 0. Storage (key-by-key; boot only READS, never writes)
    * ============================================================ */
   const LS_BEST = "ray_stairs_best";
@@ -1699,6 +1863,10 @@
       newBest: "🎉 신기록!",
       statThis: "이번 기록",
       statBest: "최고 기록",
+      sponsorAria: "이번 판 스폰서 배너 · 광고판 열기",
+      sponsorLabel: CURRENT_SPONSOR.ko.label,
+      sponsorSub: CURRENT_SPONSOR.ko.sub,
+      watermark: CURRENT_SPONSOR.watermark.ko,
       reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
       reviveUsed: "광고 이어하기 사용 완료",
       retryBtn: "한 판 더!",
@@ -1710,8 +1878,11 @@
       buyUrl: "https://litt.ly/saju.2027/sale/mDlvbO2",
       boardTitle: "계단 광고판",
       closeAria: "닫기",
-      boardIntro: "출시하면 유저·사장님들이 층별로 한 칸을 사서 문구를 올리는 구조예요. 지금은 체험용으로 내 광고를 직접 박아 볼 수 있어요!",
-      tiersTitle: "층별 가격표 (예시)",
+      boardIntro: "1칸 계단(9,900원)은 반려견 이름·@인스타·한 줄 메시지를 올리는 응원 전광판, 10층 이상 랜드마크와 게임오버 배너·기록 카드 워터마크는 브랜드 스폰서 존이에요. 지금은 체험용으로 내 문구를 직접 올려 볼 수 있어요!",
+      tiersTitle: "계단 자리별 가격표 (예시)",
+      shoutoutZoneTitle: "📣 1칸 응원 전광판 · 명예의 전당",
+      sponsorZoneTitle: "⭐ 멈춰 서는 핵심 자리 (게임오버 배너 + 기록 카드 워터마크 포함)",
+      shoutoutTier: { name: "1칸 응원 전광판 (반려견 이름 · @인스타 · 한 줄 메시지)", floors: "1~49F 일반 계단 · 응원 메시지", price: "9,900원", per: "/월", color: "#10b981" },
       adsTitle: "지금 올라가 있는 광고판",
       formTitle: "내 광고 체험 등록",
       floorLabel: "올릴 층수 (1 ~ 120층)",
@@ -1745,7 +1916,6 @@
         { f: 51, msg: "🌌 별밤 + 오로라 구간!", key: "z3" }
       ],
       priceTiers: [
-        { name: "스타터", floors: "1~49F 일반 계단", price: "9,900원", per: "/월", color: "#10b981" },
         { name: "10F 랜드마크", floors: "10층 네온 마키", price: "5만 원", per: "/월", color: "#f59e0b" },
         { name: "20F 랜드마크", floors: "20층 네온 마키", price: "5만 원", per: "/월", color: "#ef4444" },
         { name: "30F 랜드마크", floors: "30층 네온 마키", price: "7만 원", per: "/월", color: "#8b5cf6" },
@@ -1823,6 +1993,10 @@
       newBest: "🎉 NEW BEST!",
       statThis: "FLOOR",
       statBest: "BEST",
+      sponsorAria: "Today's sponsor banner · open sponsor board",
+      sponsorLabel: CURRENT_SPONSOR.en.label,
+      sponsorSub: CURRENT_SPONSOR.en.sub,
+      watermark: CURRENT_SPONSOR.watermark.en,
       reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
       reviveUsed: "Revive ad used",
       retryBtn: "Play Again!",
@@ -1834,8 +2008,11 @@
       buyUrl: "https://litt.ly/saju.2027/sale/Ww937Xa",
       boardTitle: "Ad Stairs Board",
       closeAria: "Close",
-      boardIntro: "At launch, players and owners will buy a stair and put their message on it. For now, try pinning your own ad here!",
-      tiersTitle: "Price Tiers (sample)",
+      boardIntro: "A single stair ($9) is a shoutout board for your pet's name, @handle, or a 1-line note. The 10F+ landmarks, game-over banner, and share-card watermark are the Brand Sponsor Zone. For now, try pinning your own text here!",
+      tiersTitle: "Stair Spots & Pricing (sample)",
+      shoutoutZoneTitle: "📣 1-Stair Shoutout · Hall of Fame",
+      sponsorZoneTitle: "⭐ High-Attention Spot (Includes Game-Over Banner + Share Card Watermark)",
+      shoutoutTier: { name: "1-Stair Shoutout (Pet name · @handle · 1-line note)", floors: "Floors 1–49 regular stairs · cheer note", price: "$9", per: "/mo", color: "#10b981" },
       adsTitle: "Billboards on the Stairs",
       formTitle: "Try Your Own Ad",
       floorLabel: "Floor (1–120)",
@@ -1869,7 +2046,6 @@
         { f: 51, msg: "🌌 Starry Cosmos zone!", key: "z3" }
       ],
       priceTiers: [
-        { name: "Starter", floors: "Floors 1–49 regular stairs", price: "$9", per: "/mo", color: "#10b981" },
         { name: "10F Landmark", floors: "10F neon marquee", price: "$39", per: "/mo", color: "#f59e0b" },
         { name: "20F Landmark", floors: "20F neon marquee", price: "$39", per: "/mo", color: "#ef4444" },
         { name: "30F Landmark", floors: "30F neon marquee", price: "$59", per: "/mo", color: "#8b5cf6" },
@@ -3379,6 +3555,8 @@
     adOpen = true;
     adModal.classList.remove("hidden");
     overOverlay.classList.add("hidden");
+    // ADMOB_HOOK_POINT (show): in the Google Play .aab build, skip the 3s demo timer below
+    // and call AdMob Rewarded load/show here — reward lands in grantRevive() via onUserEarnedReward.
     adRemain = 3;
     updateAdModalUI();
     sfxAdTick();
@@ -3405,6 +3583,7 @@
 
   function cancelAd() {
     if (state !== "ad") return;
+    // ADMOB_HOOK_POINT (closed / no-fill): call cancelAd() from AdMob onUserClosed or load-failed (no reward).
     if (adTimer) { clearInterval(adTimer); adTimer = null; }
     adOpen = false;
     state = "over";
@@ -3416,6 +3595,7 @@
 
   function grantRevive() {
     if (state !== "ad") return;
+    // ADMOB_HOOK_POINT (reward): call grantRevive() from AdMob's onUserEarnedReward callback in the .aab build.
     adOpen = false;
     reviveUsed = true;
     state = "playing";
@@ -3568,8 +3748,8 @@
       g.fillText("NEW!", 554 + 470 - 74, 774 + 18 + 24);
     }
 
-    // Ads stepped panel
-    const px = 56, py = 968, pw2 = 968, ph2 = 278;
+    // Ads stepped panel (v3: tightened to make room for the sponsor watermark at the bottom)
+    const px = 56, py = 964, pw2 = 968, ph2 = 250;
     g.fillStyle = "rgba(12,30,70,0.16)";
     g.beginPath();
     g.roundRect(px, py + 8, pw2, ph2, 36);
@@ -3582,22 +3762,22 @@
     g.textAlign = "left";
     g.fillStyle = "#1a2233";
     g.font = '400 36px "Jua", "Pretendard", sans-serif';
-    g.fillText(S.cardAds, px + 36, py + 46);
+    g.fillText(S.cardAds, px + 36, py + 42);
     g.textAlign = "right";
     g.fillStyle = "#64748b";
     g.font = '700 26px "Pretendard", sans-serif';
-    g.fillText(S.cardCount(runAds.length), px + pw2 - 36, py + 46);
+    g.fillText(S.cardCount(runAds.length), px + pw2 - 36, py + 42);
 
     if (runAds.length === 0) {
       g.textAlign = "center";
       g.fillStyle = "#64748b";
       g.font = '700 28px "Pretendard", sans-serif';
-      g.fillText(S.cardEmpty, CW / 2, py + 165);
+      g.fillText(S.cardEmpty, CW / 2, py + 150);
     } else {
       const shown = runAds.slice(0, runAds.length > 5 ? 4 : 5);
       for (let i = 0; i < shown.length; i++) {
         const a = shown[i];
-        const ry = py + 92 + i * 38;
+        const ry = py + 88 + i * 34;
         g.fillStyle = a.color || "#ff6b35";
         g.beginPath();
         g.roundRect(px + 36, ry - 11, 30, 22, 7);
@@ -3630,23 +3810,41 @@
         g.textAlign = "left";
         g.fillStyle = "#64748b";
         g.font = '600 21px "Pretendard", sans-serif';
-        g.fillText(S.cardMore(runAds.length - 4), px + 158, py + 92 + 4 * 38);
+        g.fillText(S.cardMore(runAds.length - 4), px + 158, py + 88 + 4 * 34);
       }
     }
 
-    // Footer pill
+    // Footer pill (moved up slightly in v3)
     g.fillStyle = "rgba(15,23,42,0.84)";
     g.beginPath();
-    g.roundRect(110, 1268, 860, 76, 38);
+    g.roundRect(140, 1226, 800, 58, 29);
     g.fill();
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillStyle = "#ffffff";
-    g.font = '700 26px "Pretendard", sans-serif';
-    g.fillText(S.cardFooter, CW / 2, 1294);
-    g.fillStyle = "rgba(255,255,255,0.78)";
-    g.font = '600 20px "Pretendard", sans-serif';
-    g.fillText(S.cardFooterSub, CW / 2, 1322);
+    g.font = '700 24px "Pretendard", sans-serif';
+    g.fillText(S.cardFooter, CW / 2, 1245);
+    g.fillStyle = "rgba(255,255,255,0.80)";
+    g.font = '600 16px "Pretendard", sans-serif';
+    g.fillText(S.cardFooterSub, CW / 2, 1269);
+
+    // v3: 1-line sponsor watermark at the very bottom of the share card
+    const wm = S.watermark;
+    let wmSize = 24;
+    g.font = '700 ' + wmSize + 'px "Pretendard", sans-serif';
+    while (g.measureText(wm).width > 960 && wmSize > 15) {
+      wmSize -= 1;
+      g.font = '700 ' + wmSize + 'px "Pretendard", sans-serif';
+    }
+    const wmW = Math.min(1010, g.measureText(wm).width + 56);
+    g.fillStyle = "rgba(255,255,255,0.72)";
+    g.beginPath();
+    g.roundRect((CW - wmW) / 2, 1298, wmW, 42, 21);
+    g.fill();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#3b4a63";
+    g.fillText(wm, CW / 2, 1298 + 22);
 
     return c;
   }
@@ -3818,10 +4016,15 @@
   function renderTiers() {
     const S = L10N[lang];
     tierGrid.innerHTML = "";
-    for (let i = 0; i < S.priceTiers.length; i++) {
-      const t = S.priceTiers[i];
+    function zoneHead(text, kind) {
+      const h = document.createElement("div");
+      h.className = "zone-head " + kind;
+      h.textContent = text;
+      tierGrid.appendChild(h);
+    }
+    function tierCard(t, full) {
       const card = document.createElement("div");
-      card.className = "tier-card";
+      card.className = "tier-card" + (full ? " full" : "");
       card.innerHTML =
         '<div class="tier-dot" style="background:' + escapeHtml(t.color) + '"></div>' +
         '<div class="tier-name">' + escapeHtml(t.name) + "</div>" +
@@ -3829,6 +4032,12 @@
         '<div class="tier-price">' + escapeHtml(t.price) + "<span>" + escapeHtml(t.per) + "</span></div>";
       tierGrid.appendChild(card);
     }
+    // v3 positioning: 1-stair ($9 / 9,900원) = honest "shoutout board" (hall-of-fame play), not a brand ad
+    zoneHead(S.shoutoutZoneTitle, "shoutout");
+    tierCard(S.shoutoutTier, true);
+    // v3 positioning: 10F+ landmarks = Brand Sponsor Zone (game-over banner + share-card watermark included)
+    zoneHead(S.sponsorZoneTitle, "sponsor");
+    for (let i = 0; i < S.priceTiers.length; i++) tierCard(S.priceTiers[i], false);
   }
 
   function renderBoard() {
@@ -4189,7 +4398,7 @@
     tutLangBtn.addEventListener("click", function () {
       ensureAudio();
       setLang(lang === "ko" ? "en" : "ko", true);
-      if (tutOpen) renderTutorial();
+      if (tutOpen) updateTutorialUI();
       sfxUi();
     });
   }
@@ -4209,6 +4418,17 @@
   shareCardBtn.addEventListener("click", shareRecordCard);
   copyChallengeBtn.addEventListener("click", copyChallengeLink);
   adSkipBtn.addEventListener("click", cancelAd);
+
+  // v3: game-over sponsor banner → GA4 sponsor_banner_click + open the sponsor board modal
+  const sponsorBanner = document.getElementById("sponsorBanner");
+  if (sponsorBanner) {
+    sponsorBanner.addEventListener("click", function () {
+      // typeof guard keeps this shared code safe in the mini-app build (which has no GA4)
+      if (typeof gaEvent === "function") gaEvent("sponsor_banner_click", { lang: lang, sponsor: CURRENT_SPONSOR.id, place: "gameover" });
+      sfxUi();
+      openBoard();
+    });
+  }
 
   // GA4: Litt.ly checkout link clicks (static <a> anchors stay untouched)
   (function bindBuyAdClicks() {
