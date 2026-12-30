@@ -1912,9 +1912,9 @@
     }
   }
 
-  function stairW() { return Math.min(112, Math.max(88, Math.round(W * 0.22))); }
+  function stairW() { return Math.min(144, Math.max(112, Math.round(W * 0.28))); }
   function stepSize() {
-    const dx = Math.min(92, Math.max(66, Math.round(W * 0.19)));
+    const dx = Math.min(108, Math.max(76, Math.round(W * 0.215)));
     const dy = Math.round(dx * 0.62);
     return { dx: dx, dy: dy };
   }
@@ -2354,7 +2354,7 @@
    * 8. Stairs, guides, marquee, characters
    * ============================================================ */
   function drawGuideBadge(cx, cy, kind, big, now) {
-    const r = big ? 18 : 13;
+    const r = big ? 20 : 15;
     cy += big ? Math.sin(now * 6) * 3 : 0;
     ctx.save();
     ctx.shadowColor = "rgba(8,16,40,0.4)";
@@ -2393,7 +2393,7 @@
       const ca = Math.cos(a1), sa = Math.sin(a1);
       const ex = cx + ca * rr0, ey = cy + sa * rr0;
       const tx = -sa, ty = ca;
-      const hs = big ? 5.5 : 4.4;
+      const hs = big ? 6 : 4.8;
       ctx.beginPath();
       ctx.moveTo(ex + tx * hs, ey + ty * hs);
       ctx.lineTo(ex + ca * hs, ey + sa * hs);
@@ -2460,14 +2460,15 @@
 
   function drawStair(s, sx, sy, now, isNext) {
     const bw = stairW();
-    const depth = 18;
+    const depth = 24;
     const ad = s.ad;
     const landmark = LANDMARKS.indexOf(s.floor) >= 0 && s.floor > 0;
+    const textY = sy + (depth + 8) / 2 + 1;
 
     // Shadow
     ctx.fillStyle = "rgba(10, 22, 48, 0.14)";
     ctx.beginPath();
-    ctx.roundRect(sx - bw / 2 + 4, sy + 12, bw, depth + 12, 8);
+    ctx.roundRect(sx - bw / 2 + 4, sy + 14, bw, depth + 12, 8);
     ctx.fill();
 
     // Front billboard face
@@ -2479,7 +2480,7 @@
     // Bottom depth edge
     ctx.fillStyle = ad ? "rgba(15,23,42,0.28)" : "#d9d0be";
     ctx.beginPath();
-    ctx.roundRect(sx - bw / 2, sy + depth + 2, bw, 8, [0, 0, 7, 7]);
+    ctx.roundRect(sx - bw / 2, sy + depth + 2, bw, 9, [0, 0, 7, 7]);
     ctx.fill();
 
     // Top deck highlight
@@ -2502,40 +2503,40 @@
     ctx.textBaseline = "middle";
     if (ad) {
       ctx.fillStyle = ad.fg || "#fff";
-      let fs = 12;
+      let fs = 14;
       ctx.font = "800 " + fs + 'px "Pretendard", sans-serif';
-      while (ctx.measureText(ad.text).width > bw - 9 && fs > 7) {
+      while (ctx.measureText(ad.text).width > bw - 12 && fs > 8) {
         fs -= 0.5;
         ctx.font = "800 " + fs + 'px "Pretendard", sans-serif';
       }
-      ctx.fillText(ad.text, sx, sy + 14);
+      ctx.fillText(ad.text, sx, textY);
     } else if (s.floor === 0) {
       ctx.fillStyle = "#6b7280";
-      ctx.font = '700 10.5px "Pretendard", sans-serif';
-      ctx.fillText("START · 0F", sx, sy + 14);
+      ctx.font = '700 12px "Pretendard", sans-serif';
+      ctx.fillText("START · 0F", sx, textY);
     } else {
       ctx.fillStyle = "#94a3b8";
-      ctx.font = '700 9.5px "Pretendard", sans-serif';
-      ctx.fillText(L10N[lang].stairOpen(s.floor), sx, sy + 14);
+      ctx.font = '700 11px "Pretendard", sans-serif';
+      ctx.fillText(L10N[lang].stairOpen(s.floor), sx, textY);
     }
 
     // Floor tag
     if (s.floor > 0) {
       ctx.fillStyle = landmark ? "rgba(17,24,39,0.9)" : "rgba(15,23,42,0.72)";
       ctx.beginPath();
-      ctx.roundRect(sx - bw / 2 + 2, sy - 17, 30, 13, 4);
+      ctx.roundRect(sx - bw / 2 + 3, sy - 19, 35, 15, 4);
       ctx.fill();
       ctx.fillStyle = landmark ? "#ffe066" : "#ffffff";
-      ctx.font = '800 8.5px "Pretendard", sans-serif';
-      ctx.fillText(s.floor + "F", sx - bw / 2 + 17, sy - 10);
+      ctx.font = '800 9.5px "Pretendard", sans-serif';
+      ctx.fillText(s.floor + "F", sx - bw / 2 + 20.5, sy - 11.5);
     }
 
     // Landmark marquee + crown/star
     if (landmark) {
       drawMarquee(sx, sy, bw, depth, s.floor, now);
-      const bx = sx + bw / 2 - 13, by = sy - 11;
-      if (s.floor >= 50) drawCrown(ctx, bx, by, 6.5, "#ffd43b");
-      else drawStarShape(ctx, bx, by, 7, 3.2, 5, "#ffd43b");
+      const bx = sx + bw / 2 - 15, by = sy - 12;
+      if (s.floor >= 50) drawCrown(ctx, bx, by, 7.5, "#ffd43b");
+      else drawStarShape(ctx, bx, by, 8, 3.6, 5, "#ffd43b");
     }
 
     // Guide badges on the first 3 (upcoming) stairs — pinned to the side of the billboard
@@ -2543,14 +2544,14 @@
       const prevStair = stairs[s.floor - 1] || { dir: 1, x: s.x - 1 };
       const kind = s.dir === prevStair.dir ? "climb" : "turn";
       const side = s.x >= prevStair.x ? 1 : -1;
-      const gx = sx + side * (bw / 2 + (isNext ? 22 : 16));
-      const gy = sy + 6;
+      const gx = sx + side * (bw / 2 + (isNext ? 24 : 18));
+      const gy = sy + 9;
       if (gx > -30 && gx < W + 30) drawGuideBadge(gx, gy, kind, isNext, now);
     }
 
     // Small pointer above the next stair
     if (isNext && !(s.floor <= GUIDE_MAX && score < GUIDE_MAX)) {
-      const py = sy - 26 + Math.sin(now * 6) * 3;
+      const py = sy - 30 + Math.sin(now * 6) * 3;
       ctx.fillStyle = "rgba(255,255,255,0.94)";
       ctx.strokeStyle = "rgba(15,23,42,0.35)";
       ctx.lineWidth = 1.2;
@@ -2566,7 +2567,7 @@
     // 14yo Reyong cheering (every 10th floor & on start step)
     if (s.cheer) {
       const bob = Math.sin(now * 5.5 + s.floor) * 2.4;
-      const rh = 50;
+      const rh = 55;
       const rw = rh * spriteAspect(IMG.reyong, AR.reyong);
       const dir = s.floor === 0 ? 1 : -1;
       const rx = sx + (s.floor === 0 ? -(bw / 2 + rw * 0.42) : (bw / 2 + rw * 0.42));
@@ -2589,11 +2590,11 @@
     // Shadow stays on the stair
     ctx.fillStyle = "rgba(0,0,0,0.22)";
     ctx.beginPath();
-    ctx.ellipse(sx, sy + 12, 20, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(sx, sy + 14, 22, 6.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    const H0 = 58;
-    const hop = jumpT < 1 ? Math.sin(jumpT * Math.PI) * 28 : 0;
+    const H0 = 64;
+    const hop = jumpT < 1 ? Math.sin(jumpT * Math.PI) * 30 : 0;
     let scx = 1, scy = 1;
     if (jumpT < 1) {
       const p = jumpT;
