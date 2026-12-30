@@ -836,6 +836,23 @@
     font-size: 14px;
   }
 
+  /* v3.1: 100F Crown — spans the full 2-column row with a subtle gold highlight border */
+  .tier-card.crown {
+    grid-column: 1 / -1;
+    min-height: 0;
+    background: linear-gradient(135deg, #fffdf3, #fef3c7);
+    border: 2px solid #f0c24b;
+    box-shadow: 0 0 0 3px rgba(240, 194, 75, 0.16), 0 3px 10px rgba(180, 83, 9, 0.10);
+  }
+
+  .tier-card.crown .tier-name {
+    font-size: 14px;
+  }
+
+  .tier-card.crown .tier-price {
+    color: #b45309;
+  }
+
   .tier-row {
     display: flex;
     align-items: center;
@@ -1878,10 +1895,10 @@
       buyUrl: "https://litt.ly/saju.2027/sale/mDlvbO2",
       boardTitle: "계단 광고판",
       closeAria: "닫기",
-      boardIntro: "1칸 계단(9,900원)은 반려견 이름·@인스타·한 줄 메시지를 올리는 응원 전광판, 10층 이상 랜드마크와 게임오버 배너·기록 카드 워터마크는 브랜드 스폰서 존이에요. 지금은 체험용으로 내 문구를 직접 올려 볼 수 있어요!",
+      boardIntro: "1칸 계단(9,900원)은 반려견 이름·@인스타·한 줄 메시지를 올리는 응원 전광판, 10층 이상 브랜드 스폰서 존은 비싼 자리일수록 멈춤 노출(축하 팝업·게임오버 배너·기록 카드 워터마크·단독 링크·쇼츠 소개)이 추가돼요. 지금은 체험용으로 내 문구를 직접 올려 볼 수 있어요!",
       tiersTitle: "계단 자리별 가격표 (예시)",
       shoutoutZoneTitle: "📣 1칸 응원 전광판 · 명예의 전당",
-      sponsorZoneTitle: "⭐ 멈춰 서는 핵심 자리 (게임오버 배너 + 기록 카드 워터마크 포함)",
+      sponsorZoneTitle: "⭐ 브랜드 스폰서 존 (비싼 자리일수록 더 많이 · 오래 노출)",
       shoutoutTier: { name: "1칸 응원 전광판 (반려견 이름 · @인스타 · 한 줄 메시지)", floors: "1~49F 일반 계단 · 응원 메시지", price: "9,900원", per: "/월", color: "#10b981" },
       adsTitle: "지금 올라가 있는 광고판",
       formTitle: "내 광고 체험 등록",
@@ -1916,11 +1933,11 @@
         { f: 51, msg: "🌌 별밤 + 오로라 구간!", key: "z3" }
       ],
       priceTiers: [
-        { name: "10F 랜드마크", floors: "10층 네온 마키", price: "5만 원", per: "/월", color: "#f59e0b" },
-        { name: "20F 랜드마크", floors: "20층 네온 마키", price: "5만 원", per: "/월", color: "#ef4444" },
-        { name: "30F 랜드마크", floors: "30층 네온 마키", price: "7만 원", per: "/월", color: "#8b5cf6" },
-        { name: "50F VIP", floors: "50층 왕관 광고판", price: "10만 원", per: "/월", color: "#111827" },
-        { name: "100F 왕관", floors: "100층 정상 자리", price: "20만 원", per: "/월", color: "#b45309" }
+        { name: "10F 랜드마크", floors: "네온 큰 계단 + 도달 시 축하 팝업", price: "5만 원", per: "/월", color: "#f59e0b" },
+        { name: "20F 랜드마크", floors: "네온 큰 계단 + 도달 시 축하 팝업", price: "5만 원", per: "/월", color: "#ef4444" },
+        { name: "30F 랜드마크", floors: "네온 큰 계단 + 게임오버 배너 로테이션", price: "7만 원", per: "/월", color: "#8b5cf6" },
+        { name: "50F VIP", floors: "황금 계단 + 게임오버 · 기록 카드 워터마크 · 클릭 링크", price: "10만 원", per: "/월", color: "#111827" },
+        { name: "100F 왕관", floors: "전 구역 단독 독점 + 월간 GA4 리포트 + 달려라레이 쇼츠 고정 댓글 1회 소개", price: "20만 원", per: "/월", color: "#b45309" }
       ],
       tierCustom: "내 광고 체험",
       priceDemo: "체험 중",
@@ -2008,11 +2025,11 @@
       buyUrl: "https://litt.ly/saju.2027/sale/Ww937Xa",
       boardTitle: "Ad Stairs Board",
       closeAria: "Close",
-      boardIntro: "A single stair ($9) is a shoutout board for your pet's name, @handle, or a 1-line note. The 10F+ landmarks, game-over banner, and share-card watermark are the Brand Sponsor Zone. For now, try pinning your own text here!",
+      boardIntro: "A single stair ($9) is a shoutout board for your pet's name, @handle, or a 1-line note. In the Brand Sponsor Zone, higher tiers add more pause-in-your-tracks exposure (arrival pop-up, Game-Over banner, share-card watermark, exclusive link, and Shorts feature). For now, try pinning your own text here!",
       tiersTitle: "Stair Spots & Pricing (sample)",
       shoutoutZoneTitle: "📣 1-Stair Shoutout · Hall of Fame",
-      sponsorZoneTitle: "⭐ High-Attention Spot (Includes Game-Over Banner + Share Card Watermark)",
-      shoutoutTier: { name: "1-Stair Shoutout (Pet name · @handle · 1-line note)", floors: "Floors 1–49 regular stairs · cheer note", price: "$9", per: "/mo", color: "#10b981" },
+      sponsorZoneTitle: "⭐ Brand Sponsor Zone (More visibility & perks per tier)",
+      shoutoutTier: { name: "1-Stair Shoutout (Pet name · @handle · 1-line note)", floors: "1–49F regular stair · shoutout", price: "$9", per: "/mo", color: "#10b981" },
       adsTitle: "Billboards on the Stairs",
       formTitle: "Try Your Own Ad",
       floorLabel: "Floor (1–120)",
@@ -2046,11 +2063,11 @@
         { f: 51, msg: "🌌 Starry Cosmos zone!", key: "z3" }
       ],
       priceTiers: [
-        { name: "10F Landmark", floors: "10F neon marquee", price: "$39", per: "/mo", color: "#f59e0b" },
-        { name: "20F Landmark", floors: "20F neon marquee", price: "$39", per: "/mo", color: "#ef4444" },
-        { name: "30F Landmark", floors: "30F neon marquee", price: "$59", per: "/mo", color: "#8b5cf6" },
-        { name: "50F VIP", floors: "50F crown billboard", price: "$89", per: "/mo", color: "#111827" },
-        { name: "100F Crown", floors: "100F summit spot", price: "$149", per: "/mo", color: "#b45309" }
+        { name: "10F Landmark", floors: "Neon big stair + arrival pop-up", price: "$39", per: "/mo", color: "#f59e0b" },
+        { name: "20F Landmark", floors: "Neon big stair + arrival pop-up", price: "$39", per: "/mo", color: "#ef4444" },
+        { name: "30F Landmark", floors: "Neon big stair + Game-Over banner rotation", price: "$59", per: "/mo", color: "#8b5cf6" },
+        { name: "50F VIP", floors: "Gold stair + Game-Over · share watermark · link", price: "$89", per: "/mo", color: "#111827" },
+        { name: "100F Crown", floors: "Exclusive full-app sponsor + monthly GA4 report + 1 pinned YouTube Shorts feature", price: "$149", per: "/mo", color: "#b45309" }
       ],
       tierCustom: "My Ad (Demo)",
       priceDemo: "Demo",
@@ -4022,9 +4039,9 @@
       h.textContent = text;
       tierGrid.appendChild(h);
     }
-    function tierCard(t, full) {
+    function tierCard(t, extraClass) {
       const card = document.createElement("div");
-      card.className = "tier-card" + (full ? " full" : "");
+      card.className = "tier-card" + (extraClass ? " " + extraClass : "");
       card.innerHTML =
         '<div class="tier-dot" style="background:' + escapeHtml(t.color) + '"></div>' +
         '<div class="tier-name">' + escapeHtml(t.name) + "</div>" +
@@ -4034,10 +4051,14 @@
     }
     // v3 positioning: 1-stair ($9 / 9,900원) = honest "shoutout board" (hall-of-fame play), not a brand ad
     zoneHead(S.shoutoutZoneTitle, "shoutout");
-    tierCard(S.shoutoutTier, true);
-    // v3 positioning: 10F+ landmarks = Brand Sponsor Zone (game-over banner + share-card watermark included)
+    tierCard(S.shoutoutTier, "full");
+    // v3.1 positioning: 10F+ = Brand Sponsor Zone — higher tiers get more & longer pause-in-your-tracks exposure
     zoneHead(S.sponsorZoneTitle, "sponsor");
-    for (let i = 0; i < S.priceTiers.length; i++) tierCard(S.priceTiers[i], false);
+    for (let i = 0; i < S.priceTiers.length; i++) {
+      // v3.1: the last (100F Crown, 최고가) tier spans the full 2-column row with a subtle gold border
+      const isCrown = i === S.priceTiers.length - 1;
+      tierCard(S.priceTiers[i], isCrown ? "full crown" : "");
+    }
   }
 
   function renderBoard() {
