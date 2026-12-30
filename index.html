@@ -1033,6 +1033,307 @@
     font-size: 14px;
     font-weight: 700;
   }
+
+  /* ---------- 3-step tutorial (first visit + ? help button) ---------- */
+  .help-btn {
+    padding: 0;
+    min-width: 44px;
+    font-size: 20px;
+    color: var(--turn);
+  }
+
+  .tut-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 16;
+    background: rgba(12, 22, 46, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-t) + 12px) 14px calc(var(--safe-b) + 12px);
+  }
+
+  .tut-bg.hidden {
+    display: none;
+  }
+
+  .tut-card {
+    width: 100%;
+    max-width: 400px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: #ffffff;
+    color: var(--ink);
+    border-radius: 28px;
+    padding: 10px 14px 16px;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.9);
+  }
+
+  .tut-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .tut-step {
+    font-family: var(--jua);
+    font-size: 15px;
+    color: var(--ink-soft);
+    background: #eef2f9;
+    border-radius: 999px;
+    padding: 4px 12px;
+    line-height: 1.3;
+  }
+
+  .tut-skip {
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: #eef2f9;
+    color: var(--ink-soft);
+    font-family: var(--jua);
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .tut-skip:active {
+    background: #dfe6f2;
+  }
+
+  .tut-slide {
+    display: none;
+  }
+
+  .tut-slide.on {
+    display: block;
+  }
+
+  .tut-stage {
+    position: relative;
+    height: 176px;
+    margin-top: 2px;
+    padding: 10px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4ea8ff 0%, #9fd4ff 68%, #d9efff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .tut-stage::before,
+  .tut-stage::after {
+    content: "";
+    position: absolute;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .tut-stage::before {
+    width: 84px;
+    height: 24px;
+    left: -18px;
+    top: 20px;
+    box-shadow: 26px -9px 0 5px rgba(255, 255, 255, 0.5);
+  }
+
+  .tut-stage::after {
+    width: 66px;
+    height: 18px;
+    right: -14px;
+    bottom: 20px;
+    box-shadow: -20px -7px 0 4px rgba(255, 255, 255, 0.45);
+  }
+
+  .tut-art {
+    position: relative;
+    z-index: 1;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 10px rgba(12, 24, 56, 0.28));
+  }
+
+  .tut-art.ray {
+    height: 120px;
+  }
+
+  .tut-art.reyong {
+    height: 116px;
+  }
+
+  .tut-art.flip {
+    transform: scaleX(-1);
+  }
+
+  .tut-mock {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    color: #ffffff;
+    font-family: var(--jua);
+    text-align: center;
+  }
+
+  .tut-mock .m {
+    font-size: 20px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .tut-mock .s {
+    font-family: var(--pre);
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.92;
+    white-space: nowrap;
+  }
+
+  .tut-mock.climb {
+    background: linear-gradient(180deg, #ff884d, var(--accent));
+    box-shadow: 0 6px 0 var(--accent-dark);
+  }
+
+  .tut-mock.turn {
+    background: linear-gradient(180deg, #4373e8, var(--turn));
+    box-shadow: 0 6px 0 var(--turn-dark);
+  }
+
+  .tut-admock {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 14px 9px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ff884d, #ff6b35);
+    color: #ffffff;
+    box-shadow: 0 6px 0 #cc4414;
+    transform: rotate(-3deg);
+  }
+
+  .tut-admock .ad-tag {
+    font-family: var(--pre);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: #ffd43b;
+    color: #1a2233;
+    padding: 1px 8px;
+    border-radius: 6px;
+  }
+
+  .tut-admock .ad-txt {
+    font-family: var(--jua);
+    font-size: 20px;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .tut-title {
+    margin: 12px 4px 4px;
+    font-family: var(--jua);
+    font-size: 26px;
+    line-height: 1.15;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .tut-desc {
+    margin: 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    text-align: center;
+    word-break: keep-all;
+  }
+
+  .tut-desc b {
+    color: var(--ink);
+  }
+
+  .tut-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+
+  .tut-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: width 0.15s ease, background 0.15s ease;
+  }
+
+  .tut-dot.on {
+    width: 26px;
+    background: var(--accent);
+  }
+
+  .tut-nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .tut-prev {
+    flex: 0 0 32%;
+    height: 54px;
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--jua);
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  .tut-prev:active {
+    background: #f1f5fb;
+  }
+
+  .tut-prev.hidden {
+    visibility: hidden;
+  }
+
+  .tut-next {
+    flex: 1;
+    height: 54px;
+    border: 0;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ff884d, var(--accent));
+    box-shadow: 0 5px 0 var(--accent-dark);
+    color: #ffffff;
+    font-family: var(--jua);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .tut-next:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--accent-dark);
+  }
+
+  @media (max-width: 374px) {
+    .tut-stage { height: 164px; }
+    .tut-art.ray { height: 112px; }
+    .tut-title { font-size: 24px; }
+    .tut-desc { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -1051,6 +1352,7 @@
       <button id="boardBtn" class="icon-btn" type="button" aria-label="광고판 현황" data-i18n="boardBtn" data-i18n-aria="boardAria">광고판</button>
       <button id="langBtn" class="icon-btn lang-btn" type="button" aria-label="Switch to English" data-i18n-aria="langAria">EN</button>
       <button id="muteBtn" class="icon-btn" type="button" aria-label="소리 토글" data-i18n-aria="muteAria">🔊</button>
+      <button id="helpBtn" class="icon-btn help-btn" type="button" aria-label="튜토리얼 다시 보기" data-i18n-aria="helpAria">?</button>
     </div>
   </div>
 
@@ -1183,6 +1485,63 @@
       </button>
     </div>
   </div>
+
+  <!-- 3-step tutorial: first visit + ? help button -->
+  <div id="tutOverlay" class="tut-bg hidden" role="dialog" aria-modal="true" aria-labelledby="tutTitle1">
+    <div class="tut-card">
+      <div class="tut-top">
+        <span id="tutStep" class="tut-step">1 / 3</span>
+        <button id="tutSkipBtn" class="tut-skip" type="button" data-i18n="tutSkip">건너뛰기 ✕</button>
+      </div>
+
+      <!-- Slide 1: Climb -->
+      <div class="tut-slide on" data-tut-slide="0">
+        <div class="tut-stage">
+          <img class="tut-art ray" src="ray_jump.png" alt="레이" data-i18n-alt="heroRayAlt" />
+          <div class="tut-mock climb">
+            <span class="m" data-i18n="climbMain">▲ 오르기</span>
+            <span class="s" data-i18n="climbSub">같은 방향 +1층</span>
+          </div>
+        </div>
+        <h2 id="tutTitle1" class="tut-title" data-i18n="tut1Title">오르기</h2>
+        <p class="tut-desc" data-i18n-html="tut1Desc"><b>▲ 오르기</b> 버튼 — 같은 방향의 다음 계단으로 점프!</p>
+      </div>
+
+      <!-- Slide 2: Turn -->
+      <div class="tut-slide" data-tut-slide="1">
+        <div class="tut-stage">
+          <div class="tut-mock turn">
+            <span class="m" data-i18n="turnMain">↺ 방향 전환</span>
+            <span class="s" data-i18n="turnSub">반대 칸 + 오르기</span>
+          </div>
+          <img class="tut-art ray flip" src="ray_idle.png" alt="레이" data-i18n-alt="heroRayAlt" />
+        </div>
+        <h2 class="tut-title" data-i18n="tut2Title">방향 전환</h2>
+        <p class="tut-desc" data-i18n-html="tut2Desc"><b>↺ 방향 전환</b> 버튼 — 계단이 반대쪽으로 꺾이면 방향 전환!</p>
+      </div>
+
+      <!-- Slide 3: Billboards & Reyong -->
+      <div class="tut-slide" data-tut-slide="2">
+        <div class="tut-stage">
+          <img class="tut-art reyong" src="reyong_cheer.png" alt="레용이" data-i18n-alt="heroReyongAlt" />
+          <div class="tut-admock">
+            <span class="ad-tag">AD</span>
+            <span class="ad-txt" data-i18n="tutMyAd">내 광고</span>
+          </div>
+        </div>
+        <h2 class="tut-title" data-i18n="tut3Title">광고판 &amp; 레용이</h2>
+        <p class="tut-desc" data-i18n-html="tut3Desc">10층마다 <b>레용이 응원 보너스</b>! 원하는 계단에 <b>내 광고</b>도 올릴 수 있어요.</p>
+      </div>
+
+      <div class="tut-dots" aria-hidden="true">
+        <span class="tut-dot on"></span><span class="tut-dot"></span><span class="tut-dot"></span>
+      </div>
+      <div class="tut-nav">
+        <button id="tutPrevBtn" class="tut-prev hidden" type="button" data-i18n="tutPrev">이전</button>
+        <button id="tutNextBtn" class="tut-next" type="button" data-i18n="tutNext">다음 ▶</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1198,6 +1557,7 @@
   const LS_AD_TEXT = "ray_stairs_custom_ad_text";
   const LS_AD_COLOR = "ray_stairs_custom_ad_color";
   const LS_AD_TAG = "ray_stairs_custom_ad_tag";
+  const LS_SEEN_TUT = "ray_stairs_seen_tutorial";
   const TEXT_MAX = 14;
   const TAG_MAX = 18;
 
@@ -1356,7 +1716,20 @@
       cardFooter: "너도 광고판 한 칸 주인공이 되어보세요!",
       cardFooterSub: "레이의 광고 계단 · 달려라레이 공식 미니게임",
       cardMsgOk: "🖼️ 기록 카드 완성! 공유/저장 창에서 이미지로 저장하세요.",
-      cardMsgErr: "기록 카드를 만들지 못했어요. 다시 한 번 눌러 주세요."
+      cardMsgErr: "기록 카드를 만들지 못했어요. 다시 한 번 눌러 주세요.",
+      helpAria: "튜토리얼 다시 보기",
+      tutSkip: "건너뛰기 ✕",
+      tutPrev: "이전",
+      tutNext: "다음 ▶",
+      tutStart: "게임 시작!",
+      tutResume: "계속하기",
+      tutMyAd: "내 광고",
+      tut1Title: "오르기",
+      tut1Desc: "<b>▲ 오르기</b> 버튼 — 같은 방향의 다음 계단으로 점프!",
+      tut2Title: "방향 전환",
+      tut2Desc: "<b>↺ 방향 전환</b> 버튼 — 계단이 반대쪽으로 꺾이면 방향 전환!",
+      tut3Title: "광고판 & 레용이",
+      tut3Desc: "10층마다 <b>레용이 응원 보너스</b>! 원하는 계단에 <b>내 광고</b>도 올릴 수 있어요."
     },
     en: {
       docTitle: "Ray's Ad Stairs",
@@ -1461,7 +1834,20 @@
       cardFooter: "Claim your own ad stair!",
       cardFooterSub: "Ray's Ad Stairs · Run Ray Official Mini-Game",
       cardMsgOk: "🖼️ Record card ready! Save it from the share sheet.",
-      cardMsgErr: "Couldn't make the card. Please tap again."
+      cardMsgErr: "Couldn't make the card. Please tap again.",
+      helpAria: "Show tutorial again",
+      tutSkip: "Skip ✕",
+      tutPrev: "Back",
+      tutNext: "Next ▶",
+      tutStart: "Play Now!",
+      tutResume: "Resume",
+      tutMyAd: "My Ad",
+      tut1Title: "Climb",
+      tut1Desc: "Tap <b>▲ CLIMB</b> to jump forward on the same side!",
+      tut2Title: "Turn",
+      tut2Desc: "Tap <b>↺ TURN</b> when the next stair switches sides!",
+      tut3Title: "Billboards & Reyong",
+      tut3Desc: "Reyong cheers every 10F with <b>bonus time</b>! Tap 'Ad' to own a <b>real billboard stair</b>."
     }
   };
 
@@ -1773,6 +2159,14 @@
   const adCreativeTitle = document.getElementById("adCreativeTitle");
   const adCreativeSub = document.getElementById("adCreativeSub");
   const adSkipBtn = document.getElementById("adSkipBtn");
+  const tutOverlay = document.getElementById("tutOverlay");
+  const tutStep = document.getElementById("tutStep");
+  const tutSkipBtn = document.getElementById("tutSkipBtn");
+  const tutPrevBtn = document.getElementById("tutPrevBtn");
+  const tutNextBtn = document.getElementById("tutNextBtn");
+  const tutSlides = document.querySelectorAll(".tut-slide");
+  const tutDots = document.querySelectorAll(".tut-dot");
+  const helpBtn = document.getElementById("helpBtn");
 
   bestNum.textContent = String(bestScore);
   muteBtn.textContent = muted ? "🔇" : "🔊";
@@ -1832,6 +2226,7 @@
     updateAdModalUI();
     applyCardMsg();
     applyAdSaveMsg();
+    updateTutorialUI();
   }
 
   function refreshLocalizedAds() {
@@ -1905,6 +2300,8 @@
   let zoneShown = {};
   let guideHint = null;
   let boardOpen = false;
+  let tutOpen = false;
+  let tutPage = 0;
   let adOpen = false;
   let adTimer = null;
   let adRemain = 3;
@@ -3288,6 +3685,47 @@
   }
 
   /* ============================================================
+   * 12b. 3-step tutorial (first visit + ? help button)
+   * ============================================================ */
+  function updateTutorialUI() {
+    const S = L10N[lang];
+    for (let i = 0; i < tutSlides.length; i++) tutSlides[i].classList.toggle("on", i === tutPage);
+    for (let i = 0; i < tutDots.length; i++) tutDots[i].classList.toggle("on", i === tutPage);
+    tutStep.textContent = (tutPage + 1) + " / " + tutSlides.length;
+    tutPrevBtn.classList.toggle("hidden", tutPage === 0);
+    if (tutPage < tutSlides.length - 1) {
+      tutNextBtn.textContent = S.tutNext;
+    } else {
+      tutNextBtn.textContent = state === "ready" ? S.tutStart : S.tutResume;
+    }
+  }
+
+  function openTutorial(page) {
+    tutPage = clamp(page || 0, 0, tutSlides.length - 1);
+    tutOpen = true;
+    updateTutorialUI();
+    tutOverlay.classList.remove("hidden");
+  }
+
+  function closeTutorial() {
+    tutOpen = false;
+    tutOverlay.classList.add("hidden");
+    lsSet(LS_SEEN_TUT, "1");
+  }
+
+  function tutorialAdvance() {
+    if (tutPage < tutSlides.length - 1) {
+      tutPage++;
+      updateTutorialUI();
+      sfxUi();
+      return;
+    }
+    const wasReady = state === "ready";
+    closeTutorial();
+    if (wasReady) startGame();
+  }
+
+  /* ============================================================
    * 13. Main loop
    * ============================================================ */
   function tick(ts) {
@@ -3299,7 +3737,7 @@
       hitstopT = Math.max(0, hitstopT - realDt);
       dt = 0;
     }
-    if (boardOpen || state === "ad") dt = 0;
+    if (boardOpen || state === "ad" || tutOpen) dt = 0;
     const now = ts / 1000;
     const sky = skyParams(score);
 
@@ -3507,6 +3945,25 @@
     if (state === "playing" && !muted) startMusic();
   });
 
+  helpBtn.addEventListener("click", function () {
+    ensureAudio();
+    openTutorial(0);
+    sfxUi();
+  });
+  tutSkipBtn.addEventListener("click", function () {
+    closeTutorial();
+    sfxUi();
+  });
+  tutPrevBtn.addEventListener("click", function () {
+    if (tutPage > 0) {
+      tutPage--;
+      updateTutorialUI();
+      sfxUi();
+    }
+  });
+  tutNextBtn.addEventListener("click", tutorialAdvance);
+  tutOverlay.addEventListener("click", function (e) { if (e.target === tutOverlay) closeTutorial(); });
+
   document.getElementById("startBtn").addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
   reviveBtn.addEventListener("click", openRewardedAd);
@@ -3553,6 +4010,22 @@
   bindPad(climbBtn, false);
 
   window.addEventListener("keydown", function (e) {
+    if (tutOpen) {
+      if (e.code === "Escape") {
+        e.preventDefault();
+        closeTutorial();
+      } else if (e.code === "ArrowRight" || e.code === "Space" || e.code === "Enter") {
+        e.preventDefault();
+        tutorialAdvance();
+      } else if (e.code === "ArrowLeft") {
+        e.preventDefault();
+        if (tutPage > 0) {
+          tutPage--;
+          updateTutorialUI();
+        }
+      }
+      return;
+    }
     if (boardOpen) {
       if (e.code === "Escape") closeBoard();
       return;
@@ -3581,6 +4054,8 @@
   updateGuideUI();
   updateReviveBtn();
   applyLang();
+  // First visit only: show the 3-step tutorial once (the key is written only when the user closes it)
+  if (lsGet(LS_SEEN_TUT, "0") !== "1") openTutorial(0);
   requestAnimationFrame(tick);
 })();
 </script>
