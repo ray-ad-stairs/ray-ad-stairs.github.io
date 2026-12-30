@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#3898ff" />
+<title>개인정보처리방침 · Privacy Policy | 계단오르레이 (Ray's Ad Stairs)</title>
+<meta name="description" content="계단오르레이 (Ray's Ad Stairs) 개인정보처리방침 — 한국어 / English" />
+<meta property="og:title" content="개인정보처리방침 · Privacy Policy — 계단오르레이 (Ray's Ad Stairs)" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://ray-ad-stairs.github.io/privacy.html" />
+<link rel="icon" type="image/png" href="./ray_happy.png" />
+<link rel="apple-touch-icon" href="./ray_happy.png" />
+<style>
+  :root {
+    --ink: #16244e;
+    --ink-soft: #46587c;
+    --line: rgba(22, 36, 78, 0.12);
+    --sky1: #4aa3ff;
+    --sky2: #9fd4ff;
+    --accent: #ff6b35;
+    --card: #ffffff;
+    --bg: #eef6ff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
+      "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.7;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  header.hero {
+    background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 100%);
+    padding: 28px 20px 54px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header.hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 246, 190, 0.95) 0%, rgba(255, 246, 190, 0.35) 45%, rgba(255, 246, 190, 0) 70%);
+    pointer-events: none;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 999px;
+    padding: 8px 18px 8px 10px;
+    font-weight: 800;
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(10, 30, 80, 0.16);
+  }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #ff6b35; }
+  header.hero h1 {
+    margin: 18px 0 4px;
+    font-size: clamp(24px, 4.6vw, 36px);
+    line-height: 1.25;
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(22, 48, 122, 0.55), 0 8px 20px rgba(10, 30, 80, 0.25);
+    letter-spacing: -0.01em;
+  }
+  header.hero p.sub {
+    margin: 6px 0 0;
+    color: #f3f9ff;
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgba(22, 48, 122, 0.55);
+  }
+  .wrap {
+    max-width: 860px;
+    margin: -28px auto 0;
+    padding: 0 16px 56px;
+    position: relative;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .toolbar button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #fff;
+    color: var(--ink-soft);
+    box-shadow: 0 4px 14px rgba(10, 30, 80, 0.14);
+  }
+  .toolbar button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+  article.card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: clamp(20px, 4.5vw, 40px);
+    box-shadow: 0 10px 34px rgba(10, 30, 80, 0.12);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+  .meta li {
+    background: #f1f7ff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+  }
+  .meta b { color: var(--ink); }
+  h2 {
+    font-size: 20px;
+    line-height: 1.35;
+    margin: 30px 0 8px;
+    padding-top: 22px;
+    border-top: 2px solid #eef3fb;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 8px; }
+  h2 .n {
+    display: inline-block;
+    min-width: 28px;
+    height: 28px;
+    line-height: 28px;
+    margin-right: 8px;
+    border-radius: 8px;
+    background: var(--sky1);
+    color: #fff;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+    vertical-align: 2px;
+  }
+  h3 { font-size: 16px; margin: 14px 0 4px; color: var(--ink); }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  a { color: #1b62d6; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 4px;
+    font-size: 14.5px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 9px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f4f9ff; font-weight: 800; white-space: nowrap; }
+  .note {
+    background: #fff8ea;
+    border: 1px solid #ffe1a8;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .keep { font-size: 14px; color: var(--ink-soft); }
+  .foot {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .lang { display: block; }
+  html.js .lang { display: none; }
+  html.js .lang.active { display: block; }
+  html.nojs .toolbar { display: none; }
+  @media (max-width: 520px) {
+    th { white-space: normal; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; overflow: hidden; }
+    th, td { border: 0; }
+    td { padding-top: 0; }
+    td::before { content: attr(data-l) "  "; font-weight: 800; color: var(--ink-soft); }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a class="brand" href="./">
+    <img src="./ray_happy.png" alt="계단오르레이 레이" />
+    <span>계단오르레이 · Ray's Ad Stairs</span>
+  </a>
+  <h1>개인정보처리방침<br /><span style="font-size:.78em">Privacy Policy</span></h1>
+  <p class="sub">시행일 Effective date: 2026-12-30</p>
+</header>
+
+<div class="wrap">
+  <div class="toolbar" role="group" aria-label="Language / 언어">
+    <button type="button" id="btn-ko" aria-pressed="true" onclick="setLang('ko')">한국어</button>
+    <button type="button" id="btn-en" aria-pressed="false" onclick="setLang('en')">English</button>
+  </div>
+
+  <!-- ===================== 한국어 ===================== -->
+  <article class="card lang active" id="ko" lang="ko">
+    <ul class="meta">
+      <li>서비스 <b>계단오르레이 (Ray's Ad Stairs)</b></li>
+      <li>운영자 <b>임대광</b></li>
+      <li>문의 <b><a href="mailto:limdaekwang1014@gmail.com">limdaekwang1014@gmail.com</a></b></li>
+      <li>시행일 <b>2026-12-30</b></li>
+    </ul>
+
+    <p>임대광(이하 "운영자")은 게임 <b>계단오르레이(Ray's Ad Stairs)</b>(이하 "게임")를 운영하면서 이용자의 개인정보를 소중히 다루고, 관련 법령과 Google Play 정책에 따라 아래와 같이 개인정보처리방침을 안내합니다. 게임은 <b>회원가입·로그인이 없으며</b>, 이름·전화번호·주소 등 이용자를 직접 식별하는 정보를 입력받지 않습니다.</p>
+
+    <h2><span class="n">1</span>수집·처리하는 정보</h2>
+
+    <h3>가. 이용 통계 (Google Analytics 4)</h3>
+    <p>게임은 서비스 개선을 위해 Google LLC의 <b>Google Analytics 4</b>(측정 ID <b>G-984J1639LF</b>)를 사용합니다. 이를 통해 아래 정보가 Google로 전송되어 <b>통계 목적</b>으로만 처리됩니다.</p>
+    <ul>
+      <li><b>이용 기록</b>: 게임 실행·시작, 게임 종료 시 도달 층수, 광고판(Ads) 화면 열람, 광고 시청(체험) 열기, 광고 계단 입점 버튼 클릭, 선택 언어(KR/EN) 등 게임 내 이벤트</li>
+      <li><b>기기·접속 정보</b>: 기기 종류·운영체제·브라우저(웹뷰) 정보, 화면 크기, 대략적인 지역(IP 주소 기반), 접속 시각</li>
+      <li><b>식별자</b>: Google Analytics가 브라우저·기기에 부여하는 쿠키·익명 식별자(이용자를 직접 식별하지 않음)</li>
+    </ul>
+    <p class="keep">운영자는 별도의 서버 데이터베이스에 이용자 개인정보를 저장하지 않으며, 위 통계는 Google Analytics 콘솔에서 집계된 형태로만 확인합니다.</p>
+
+    <h3>나. 기기 내 저장 정보 (localStorage)</h3>
+    <p>게임은 이용 편의를 위해 아래 정보를 <b>이용자 기기의 브라우저 저장소(localStorage)</b>에만 저장합니다. 이 정보는 운영자에게 전송되지 않습니다.</p>
+    <table>
+      <thead><tr><th>저장 항목</th><th>내용</th><th>저장 위치</th></tr></thead>
+      <tbody>
+        <tr><th>최고 기록</th><td>도달한 최고 층수 (<code>ray_stairs_best</code>)</td><td data-l="위치:">이용자 기기</td></tr>
+        <tr><th>게임 설정</th><td>소리 켜기/끄기, 언어(KR/EN), 튜토리얼 확인 여부 (<code>ray_stairs_muted</code>, <code>ray_stairs_lang</code>, <code>ray_stairs_seen_tutorial</code>)</td><td data-l="위치:">이용자 기기</td></tr>
+        <tr><th>체험용 내 광고</th><td>이용자가 직접 입력한 층수·문구·태그·색상 (<code>ray_stairs_custom_ad_*</code>)</td><td data-l="위치:">이용자 기기</td></tr>
+      </tbody>
+    </table>
+    <p class="keep">위 저장 정보는 게임 화면의 설정 초기화, 브라우저 방문 기록·사이트 데이터 삭제, 또는 앱 데이터 삭제로 언제든지 지울 수 있습니다.</p>
+
+    <h3>다. 광고 계단 입점(결제) 시 처리되는 정보</h3>
+    <p>게임 안의 "광고 계단 입점하기" 버튼을 누르면 <b>리틀리(Litt.ly)</b> 결제 페이지로 이동합니다. 운영자는 입점 주문 처리를 위해 아래 정보를 리틀리를 통해 전달받을 수 있습니다.</p>
+    <ul>
+      <li>주문 내용: 입점 희망 층수, 광고판에 표시할 문구·태그·색상, 선택한 이용권(기간)</li>
+      <li>주문자 연락 정보: 주문자 이름(또는 상호), 이메일 주소, 문의 시 제공한 연락처</li>
+      <li>주문·결제 내역: 주문번호, 결제 금액, 결제 일시, 결제 상태</li>
+    </ul>
+    <div class="note">카드번호 등 <b>결제수단 정보</b>는 운영자가 직접 수집·보관하지 않으며, 리틀리와 결제대행업체(PG)가 각자의 개인정보처리방침에 따라 처리합니다. 입점 버튼을 누르지 않으면 위 정보는 전혀 수집되지 않습니다.</div>
+
+    <h2><span class="n">2</span>개인정보의 이용 목적</h2>
+    <ul>
+      <li>게임 이용 현황 분석, 오류·불편 사항 파악 및 서비스 품질 개선</li>
+      <li>이용자가 희망하는 언어·설정 유지 및 최고 기록 표시</li>
+      <li>광고 계단 입점 주문 확인, 광고판 게시, 주문 관련 안내 및 고객 응대</li>
+      <li>법령상 의무 이행 및 부정 이용 방지</li>
+    </ul>
+
+    <h2><span class="n">3</span>제3자 제공 및 처리위탁</h2>
+    <p>운영자는 위 목적 범위에서 아래 서비스를 이용하며, 각 사업자는 자신의 개인정보처리방침에 따라 정보를 처리합니다.</p>
+    <table>
+      <thead><tr><th>제공받는 자</th><th>목적</th><th>항목</th></tr></thead>
+      <tbody>
+        <tr><th>Google LLC (Google Analytics 4)</th><td data-l="목적:">이용 통계 분석</td><td data-l="항목:">게임 이벤트, 기기·접속 정보, 익명 식별자</td></tr>
+        <tr><th>리틀리 Litt.ly</th><td data-l="목적:">광고 계단 입점 주문·결제 처리</td><td data-l="항목:">주문 내용, 주문자 연락 정보, 주문·결제 내역</td></tr>
+      </tbody>
+    </table>
+    <p>그 밖에 법령에 따른 요구가 있거나 이용자의 별도 동의가 있는 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>
+
+    <h2><span class="n">4</span>쿠키 및 유사 기술</h2>
+    <p>게임은 Google Analytics 4의 쿠키·식별자와 기기 저장소(localStorage)를 사용합니다. 브라우저 설정에서 쿠키를 차단하거나 저장 데이터를 삭제할 수 있으며, 이 경우에도 게임의 기본 플레이(최고 기록 저장 제외)는 가능합니다. 쿠키 차단 시 이용 통계 수집이 제한됩니다.</p>
+
+    <h2><span class="n">5</span>보유 기간 및 파기</h2>
+    <ul>
+      <li><b>Google Analytics 4 통계</b>: Google Analytics의 데이터 보존 설정(최대 14개월)에 따라 보관 후 자동 삭제됩니다.</li>
+      <li><b>기기 내 저장 정보</b>: 이용자가 기기에서 삭제할 때까지 이용자 기기에만 존재합니다.</li>
+      <li><b>광고 계단 입점 주문 정보</b>: 주문 처리 완료 후 <b>5년</b> 또는 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관계 법령이 정한 기간 동안 보관한 뒤 지체 없이 파기합니다. 종이·전자 파일은 복구할 수 없는 방법으로 삭제합니다.</li>
+    </ul>
+
+    <h2><span class="n">6</span>이용자의 권리와 행사 방법</h2>
+    <ul>
+      <li>기기 내 저장 정보는 브라우저·앱 설정에서 언제든지 삭제할 수 있습니다.</li>
+      <li>쿠키는 브라우저 설정에서 거부하거나 삭제할 수 있습니다.</li>
+      <li>이용 통계 수집을 원하지 않으면 브라우저 또는 기기에서 Google Analytics 추적을 차단할 수 있습니다.</li>
+      <li>주문 정보에 대한 열람·정정·삭제·처리 정지를 원하면 아래 문의처로 요청해 주세요. 운영자는 본인 확인 후 관계 법령에 따라 지체 없이 처리합니다.</li>
+    </ul>
+
+    <h2><span class="n">7</span>안전성 확보 조치</h2>
+    <p>운영자는 개인정보가 전송되는 구간을 HTTPS(TLS)로 암호화하며, 주문 정보는 운영자 본인만 접근할 수 있는 계정으로 관리합니다. 운영자는 게임을 위해 별도의 이용자 개인정보 데이터베이스를 운영하지 않습니다.</p>
+
+    <h2><span class="n">8</span>아동의 개인정보 보호</h2>
+    <p>게임은 만 14세 미만 아동(해외에서는 13세 미만 아동)을 주요 대상으로 하지 않으며, 아동으로부터 고의로 개인정보를 수집하지 않습니다. 게임에는 회원가입, 채팅, 광고 구매를 유도하는 개인정보 입력 기능이 없습니다. 보호자가 아동의 정보가 수집되었다고 판단되는 경우 아래 문의처로 연락해 주시면 확인 후 지체 없이 삭제합니다.</p>
+
+    <h2><span class="n">9</span>개인정보처리방침의 변경</h2>
+    <p>이 방침의 내용이 바뀌면 본 페이지에 변경 내용과 시행일을 게시합니다. 중요한 변경 사항이 있는 경우 게임 화면 또는 본 페이지를 통해 알립니다.</p>
+
+    <h2><span class="n">10</span>문의처</h2>
+    <ul>
+      <li>운영자: 임대광</li>
+      <li>이메일: <a href="mailto:limdaekwang1014@gmail.com">limdaekwang1014@gmail.com</a></li>
+      <li>게임: 계단오르레이 (Ray's Ad Stairs) — <a href="https://ray-ad-stairs.github.io/">https://ray-ad-stairs.github.io/</a></li>
+    </ul>
+    <p class="foot">시행일: 2026년 12월 30일</p>
+  </article>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <article class="card lang" id="en" lang="en">
+    <ul class="meta">
+      <li>Service <b>Ray's Ad Stairs (계단오르레이)</b></li>
+      <li>Operator <b>Lim Dae-gwang (임대광)</b></li>
+      <li>Contact <b><a href="mailto:limdaekwang1014@gmail.com">limdaekwang1014@gmail.com</a></b></li>
+      <li>Effective <b>2026-12-30</b></li>
+    </ul>
+
+    <p>Lim Dae-gwang ("we", "the operator") operates the game <b>Ray's Ad Stairs (계단오르레이)</b> (the "Game"). We handle personal information with care and provide this Privacy Policy in line with applicable law and Google Play policies. The Game has <b>no sign-up or login</b> and does not ask you to enter information that directly identifies you, such as your name, phone number, or address.</p>
+
+    <h2><span class="n">1</span>Information We Collect and Process</h2>
+
+    <h3>a. Usage analytics (Google Analytics 4)</h3>
+    <p>The Game uses <b>Google Analytics 4</b> provided by Google LLC (measurement ID <b>G-984J1639LF</b>) to improve the service. The following information is sent to Google and processed <b>for analytics purposes only</b>:</p>
+    <ul>
+      <li><b>Game events</b>: game launch and start, floor reached at game over, opening the ad board, opening the demo rewarded ad, tapping the "sponsor a stair" button, selected language (KR/EN), and similar in-game events</li>
+      <li><b>Device and connection data</b>: device type, operating system, browser (WebView) information, screen size, approximate region derived from your IP address, access time</li>
+      <li><b>Identifiers</b>: cookies and anonymous identifiers that Google Analytics assigns to a browser or device (they do not directly identify you)</li>
+    </ul>
+    <p class="keep">We do not store personal information in a separate server database; analytics are viewed only in aggregated form in the Google Analytics console.</p>
+
+    <h3>b. Information stored on your device (localStorage)</h3>
+    <p>For your convenience, the Game stores the following <b>only in your device's browser storage (localStorage)</b>. This information is not sent to the operator.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Details</th><th>Location</th></tr></thead>
+      <tbody>
+        <tr><th>Best record</th><td>Highest floor reached (<code>ray_stairs_best</code>)</td><td data-l="Location:">Your device</td></tr>
+        <tr><th>Settings</th><td>Sound on/off, language (KR/EN), tutorial seen flag (<code>ray_stairs_muted</code>, <code>ray_stairs_lang</code>, <code>ray_stairs_seen_tutorial</code>)</td><td data-l="Location:">Your device</td></tr>
+        <tr><th>Demo "My Ad"</th><td>Floor, text, tag, and color you entered yourself (<code>ray_stairs_custom_ad_*</code>)</td><td data-l="Location:">Your device</td></tr>
+      </tbody>
+    </table>
+    <p class="keep">You can delete this stored information at any time by resetting settings in the Game, clearing your browser's site data, or clearing the app's data.</p>
+
+    <h3>c. Information processed when you sponsor an ad stair (purchase)</h3>
+    <p>Tapping the "Sponsor This Stair" button in the Game opens the checkout page of <b>Litt.ly</b>. To fulfill the sponsorship order, we may receive the following information through Litt.ly:</p>
+    <ul>
+      <li>Order details: the floor you want, the text, tag, and color to show on the billboard, and the selected plan (duration)</li>
+      <li>Contact details: your name (or business name), email address, and any contact details you provide when inquiring</li>
+      <li>Order and payment records: order number, amount paid, payment date and time, payment status</li>
+    </ul>
+    <div class="note">We do not collect or store <b>payment instrument details</b> such as card numbers; Litt.ly and its payment processor (PG) handle them under their own privacy policies. None of this information is collected unless you tap the sponsor button.</div>
+
+    <h2><span class="n">2</span>How We Use Information</h2>
+    <ul>
+      <li>To analyze how the Game is used, find bugs and inconveniences, and improve quality</li>
+      <li>To keep your chosen language and settings and to show your best record</li>
+      <li>To confirm ad-stair sponsorship orders, publish the billboard, and provide order support</li>
+      <li>To meet legal obligations and prevent abuse</li>
+    </ul>
+
+    <h2><span class="n">3</span>Sharing with Third Parties and Service Providers</h2>
+    <p>We use the services below within the purposes described above; each provider processes information under its own privacy policy.</p>
+    <table>
+      <thead><tr><th>Recipient</th><th>Purpose</th><th>Data</th></tr></thead>
+      <tbody>
+        <tr><th>Google LLC (Google Analytics 4)</th><td data-l="Purpose:">Usage analytics</td><td data-l="Data:">Game events, device and connection data, anonymous identifiers</td></tr>
+        <tr><th>Litt.ly</th><td data-l="Purpose:">Ad-stair order and payment processing</td><td data-l="Data:">Order details, contact details, order and payment records</td></tr>
+      </tbody>
+    </table>
+    <p>We do not provide personal information to any other third party except where required by law or with your separate consent.</p>
+
+    <h2><span class="n">4</span>Cookies and Similar Technologies</h2>
+    <p>The Game uses Google Analytics 4 cookies and identifiers, and browser storage (localStorage). You can block cookies or delete stored data in your browser settings; the Game still works for basic play (except saving your best record). Blocking cookies limits usage analytics.</p>
+
+    <h2><span class="n">5</span>Retention and Deletion</h2>
+    <ul>
+      <li><b>Google Analytics 4 data</b>: retained according to the Google Analytics data-retention setting (up to 14 months) and deleted automatically afterwards.</li>
+      <li><b>Data stored on your device</b>: remains only on your device until you delete it.</li>
+      <li><b>Ad-stair order information</b>: kept for <b>5 years</b> after the order is completed, or for the period required by applicable laws such as Korea's Act on Consumer Protection in Electronic Commerce, then deleted without delay. Paper and electronic files are destroyed in an unrecoverable manner.</li>
+    </ul>
+
+    <h2><span class="n">6</span>Your Rights and How to Exercise Them</h2>
+    <ul>
+      <li>You can delete data stored on your device at any time in your browser or app settings.</li>
+      <li>You can refuse or delete cookies in your browser settings.</li>
+      <li>If you do not want usage analytics, you can block Google Analytics tracking in your browser or device.</li>
+      <li>To access, correct, delete, or restrict processing of your order information, contact us below. After verifying your identity, we will act without delay as required by law.</li>
+    </ul>
+
+    <h2><span class="n">7</span>Security Measures</h2>
+    <p>Data in transit is encrypted with HTTPS (TLS), and order information is kept in an account accessible only to the operator. We do not operate a separate database of user personal information for the Game.</p>
+
+    <h2><span class="n">8</span>Children's Privacy</h2>
+    <p>The Game is not primarily directed to children under 14 (under 13 in some regions), and we do not knowingly collect personal information from children. The Game has no sign-up, chat, or personal-information entry features that promote purchases. If a parent or guardian believes a child's information has been collected, please contact us and we will verify and delete it without delay.</p>
+
+    <h2><span class="n">9</span>Changes to This Policy</h2>
+    <p>If this policy changes, we will post the changes and the effective date on this page. For important changes, we will also notify users in the Game or on this page.</p>
+
+    <h2><span class="n">10</span>Contact</h2>
+    <ul>
+      <li>Operator: Lim Dae-gwang (임대광)</li>
+      <li>Email: <a href="mailto:limdaekwang1014@gmail.com">limdaekwang1014@gmail.com</a></li>
+      <li>Game: Ray's Ad Stairs (계단오르레이) — <a href="https://ray-ad-stairs.github.io/">https://ray-ad-stairs.github.io/</a></li>
+    </ul>
+    <p class="foot">Effective date: December 30, 2026</p>
+  </article>
+</div>
+
+<script>
+  (function () {
+    document.documentElement.classList.add('js');
+    var params = new URLSearchParams(location.search);
+    var h = (location.hash || '').replace('#', '');
+    var q = (params.get('lang') || '').toLowerCase();
+    var initial = (h === 'en' || q === 'en' || q === 'eng') ? 'en' : 'ko';
+    window.setLang = function (lang) {
+      document.getElementById('ko').classList.toggle('active', lang === 'ko');
+      document.getElementById('en').classList.toggle('active', lang === 'en');
+      document.getElementById('btn-ko').setAttribute('aria-pressed', String(lang === 'ko'));
+      document.getElementById('btn-en').setAttribute('aria-pressed', String(lang === 'en'));
+      document.documentElement.lang = lang;
+      try { history.replaceState(null, '', '#' + lang); } catch (e) {}
+      window.scrollTo(0, 0);
+    };
+    window.setLang(initial);
+  })();
+</script>
+<noscript><style>.lang { display: block !important; }</style></noscript>
+</body>
+</html>
