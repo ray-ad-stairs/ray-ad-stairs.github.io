@@ -4,6 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="theme-color" content="#3898ff" />
+<!-- Google tag (gtag.js) — GA4 measurement ID G-984J1639LF -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-984J1639LF"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-984J1639LF');
+</script>
 <title>Ray's Ad Stairs | 계단오르레이</title>
 
 <!-- SEO -->
@@ -1203,6 +1211,13 @@
     try { localStorage.setItem(k, String(v)); } catch (e) {}
   }
   function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+
+  /* GA4 event helper — safe no-op if gtag is blocked or not loaded */
+  function gaEvent(name, params) {
+    try {
+      if (typeof gtag === "function") gtag("event", name, params || {});
+    } catch (e) {}
+  }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -2684,6 +2699,7 @@
   function startGame() {
     ensureAudio();
     state = "playing";
+    gaEvent("game_start", { lang: lang });
     playerStep = 0;
     playerDir = 1;
     score = 0;
@@ -2735,6 +2751,7 @@
     sfxFail();
     stopMusic();
     lastFallFloor = score + 1;
+    gaEvent("game_over", { floor: score });
 
     if (score > bestScore) {
       bestScore = score;
@@ -2875,6 +2892,7 @@
     if (state !== "over" || reviveUsed) return;
     ensureAudio();
     state = "ad";
+    gaEvent("rewarded_ad_open", { lang: lang });
     adOpen = true;
     adModal.classList.remove("hidden");
     overOverlay.classList.add("hidden");
@@ -3249,6 +3267,7 @@
   function openBoard() {
     ensureAudio();
     boardOpen = true;
+    gaEvent("ad_modal_open", { lang: lang });
     if (customAd) {
       adFloorInput.value = String(customAd.floor);
       adTextInput.value = customAd.text;
@@ -3493,6 +3512,29 @@
   reviveBtn.addEventListener("click", openRewardedAd);
   shareCardBtn.addEventListener("click", saveRecordCard);
   adSkipBtn.addEventListener("click", cancelAd);
+
+  // GA4: Litt.ly checkout link clicks (static <a> anchors stay untouched)
+  (function bindBuyAdClicks() {
+    const buyLinks = [
+      { id: "buyAdLinkKo", place: "modal_top" },
+      { id: "buyAdLinkEn", place: "modal_top" },
+      { id: "buyAdLinkInquiryKo", place: "inquiry" },
+      { id: "buyAdLinkInquiryEn", place: "inquiry" },
+      { id: "buyAdLinkUrlKo", place: "inquiry" },
+      { id: "buyAdLinkUrlEn", place: "inquiry" },
+      { id: "buyAdLinkOverKo", place: "gameover" },
+      { id: "buyAdLinkOverEn", place: "gameover" }
+    ];
+    for (let i = 0; i < buyLinks.length; i++) {
+      const el = document.getElementById(buyLinks[i].id);
+      if (!el) continue;
+      (function (place, linkLang) {
+        el.addEventListener("click", function () {
+          gaEvent("buy_ad_click", { lang: linkLang, place: place });
+        });
+      })(buyLinks[i].place, /En$/.test(buyLinks[i].id) ? "en" : "ko");
+    }
+  })();
 
   // Instant pointer response on the big pads
   function bindPad(btn, isTurn) {
