@@ -1,0 +1,3453 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="theme-color" content="#3898ff" />
+<title>Ray's Ad Stairs | 계단오르레이</title>
+
+<!-- SEO -->
+<meta name="description" content="Jump up infinite billboard stairs with Ray! Claim your own ad stair starting at $9/mo (₩9,900)." />
+<meta name="application-name" content="Ray's Ad Stairs" />
+<meta name="apple-mobile-web-app-title" content="Ray's Ad Stairs" />
+
+<!-- Open Graph -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Ray's Ad Stairs" />
+<meta property="og:title" content="Ray's Ad Stairs | 계단오르레이" />
+<meta property="og:description" content="Jump up infinite billboard stairs with Ray! Claim your own ad stair starting at $9/mo (₩9,900)." />
+<meta property="og:image" content="https://ray-ad-stairs.github.io/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Ray's Ad Stairs · 계단오르레이 — Jump &amp; Own a Billboard Stair!" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:locale:alternate" content="en_US" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Ray's Ad Stairs | 계단오르레이" />
+<meta name="twitter:description" content="Jump up infinite billboard stairs with Ray! Claim your own ad stair starting at $9/mo (₩9,900)." />
+<meta name="twitter:image" content="https://ray-ad-stairs.github.io/og-image.png" />
+<meta name="twitter:image:alt" content="Ray's Ad Stairs · 계단오르레이 — Jump &amp; Own a Billboard Stair!" />
+
+<!-- Icon (local asset only, no external requests) -->
+<link rel="icon" type="image/png" href="./ray_happy.png" />
+<link rel="apple-touch-icon" href="./ray_happy.png" />
+<style>
+  /*
+   * v2 "레이의 광고 계단" — 달려라레이 공식 미니게임
+   * 세계관: 계단 한 칸 한 칸이 실제 광고판. 낮 하늘(#4ea8ff) → 노을 → 황혼 도시 → 별밤+오로라로
+   * 고도에 따라 하늘이 변한다.
+   * 타이포: Jua(제목/숫자/버튼) + Pretendard(광고 문구/설명). 외부 로드 0.
+   */
+
+  :root {
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+    --ink: #1a2233;
+    --ink-soft: #4e5d75;
+    --panel: rgba(255, 255, 255, 0.95);
+    --line: rgba(26, 34, 51, 0.14);
+    --accent: #ff6b35;
+    --accent-dark: #cc4414;
+    --turn: #2b59c3;
+    --turn-dark: #193b8a;
+    --gold: #ffd43b;
+    --jua: "Jua", "Pretendard", sans-serif;
+    --pre: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #4ea8ff;
+    color: var(--ink);
+    font-family: var(--pre);
+    touch-action: manipulation;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------- HUD ---------- */
+  .hud {
+    position: absolute;
+    top: calc(var(--safe-t) + 12px);
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 9; /* v2.1: keeps the HUD buttons (incl. KR/EN toggle) tappable above the start / game-over overlays (z 8) and below the modals (z 12+) */
+  }
+
+  .hud-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .score-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    text-shadow: 0 3px 0 rgba(16, 30, 58, 0.25);
+  }
+
+  .score-num {
+    font-family: var(--jua);
+    font-size: 46px;
+    line-height: 1;
+    color: #fff;
+    letter-spacing: -0.5px;
+    transition: transform 0.08s ease;
+  }
+
+  .score-num.pop {
+    transform: scale(1.18);
+  }
+
+  .score-unit {
+    font-family: var(--jua);
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .best-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 25, 48, 0.42);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .icon-btn {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    font-family: var(--jua);
+    font-size: 15px;
+    box-shadow: 0 4px 0 rgba(15, 25, 48, 0.18);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .icon-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(15, 25, 48, 0.18);
+  }
+
+  /* v2.1 KR/EN toggle — same 44px touch target as the other HUD buttons */
+  .lang-btn {
+    padding: 0 8px;
+    font-size: 14px;
+    color: var(--turn);
+    letter-spacing: 0.2px;
+    min-width: 44px;
+  }
+
+  /* 3 HUD buttons + EN labels: keep the row from crowding on 360px-wide screens */
+  @media (max-width: 374px) {
+    .best-pill { font-size: 11px; padding: 3px 8px; gap: 4px; }
+    .hud-right { gap: 6px; }
+    .icon-btn { padding: 0 9px; }
+  }
+
+  /* ---------- Energy bar ---------- */
+  .timer-bar-wrap {
+    position: absolute;
+    top: calc(var(--safe-t) + 92px);
+    left: 14px;
+    right: 14px;
+    height: 12px;
+    border-radius: 999px;
+    background: rgba(10, 20, 40, 0.35);
+    padding: 2px;
+    z-index: 5;
+    pointer-events: none;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ffd43b, #69db7c);
+    transition: background 0.2s ease;
+  }
+
+  .timer-bar.danger {
+    background: linear-gradient(90deg, #ff6b6b, #ffa94d);
+  }
+
+  /* ---------- Sponsor step toast ---------- */
+  .ad-toast {
+    position: absolute;
+    top: calc(var(--safe-t) + 114px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(20, 28, 46, 0.86);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    max-width: calc(100vw - 28px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 5;
+  }
+
+  .ad-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---------- Bottom controls (thumb zone >= 76px) ---------- */
+  .controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 12px 14px calc(var(--safe-b) + 14px);
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .ctrl-inner {
+    width: 100%;
+    max-width: 520px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 12px;
+    pointer-events: auto;
+  }
+
+  .pad-btn {
+    height: 76px;
+    border: 0;
+    border-radius: 22px;
+    font-family: var(--jua);
+    font-size: 24px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+  }
+
+  .pad-btn .sub {
+    font-family: var(--pre);
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  .pad-turn {
+    background: linear-gradient(180deg, #4373e8, var(--turn));
+    box-shadow: 0 7px 0 var(--turn-dark), 0 12px 24px rgba(10, 22, 54, 0.28);
+  }
+
+  .pad-climb {
+    background: linear-gradient(180deg, #ff884d, var(--accent));
+    box-shadow: 0 7px 0 var(--accent-dark), 0 12px 24px rgba(80, 24, 6, 0.3);
+  }
+
+  .pad-btn:active, .pad-btn.pressed {
+    transform: translateY(5px);
+  }
+
+  .pad-turn:active, .pad-turn.pressed {
+    box-shadow: 0 2px 0 var(--turn-dark), 0 5px 10px rgba(10, 22, 54, 0.28);
+  }
+
+  .pad-climb:active, .pad-climb.pressed {
+    box-shadow: 0 2px 0 var(--accent-dark), 0 5px 10px rgba(80, 24, 6, 0.3);
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.22); }
+  }
+
+  .pad-turn.hint {
+    box-shadow: 0 7px 0 var(--turn-dark), 0 0 0 4px #fff, 0 0 26px rgba(130, 180, 255, 0.95);
+    animation: hintPulse 0.7s ease-in-out infinite;
+  }
+
+  .pad-climb.hint {
+    box-shadow: 0 7px 0 var(--accent-dark), 0 0 0 4px #fff, 0 0 26px rgba(255, 170, 90, 0.95);
+    animation: hintPulse 0.7s ease-in-out infinite;
+  }
+
+  /* ---------- Overlays / sheets ---------- */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 98px);
+    z-index: 8;
+    background: rgba(16, 30, 58, 0.18);
+    pointer-events: auto;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 400px;
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 26px;
+    padding: 18px 20px 18px;
+    box-shadow: 0 20px 44px rgba(12, 22, 46, 0.28);
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    text-align: center;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .sheet h1 {
+    margin: 2px 0 6px;
+    font-family: var(--jua);
+    font-size: 30px;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .sheet p.lead {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    height: 112px;
+    margin: -2px 0 2px;
+  }
+
+  .hero img {
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 10px rgba(12, 24, 56, 0.26));
+  }
+
+  .hero .hero-ray {
+    height: 104px;
+    animation: bob 1.5s ease-in-out infinite alternate;
+  }
+
+  .hero .hero-reyong {
+    height: 84px;
+    animation: bob 1.5s ease-in-out 0.35s infinite alternate;
+  }
+
+  @keyframes bob {
+    from { transform: translateY(0); }
+    to { transform: translateY(-6px); }
+  }
+
+  .primary-btn {
+    width: 100%;
+    height: 54px;
+    border: 0;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ff884d, var(--accent));
+    box-shadow: 0 5px 0 var(--accent-dark);
+    color: #fff;
+    font-family: var(--jua);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .primary-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--accent-dark);
+  }
+
+  .ad-btn {
+    width: 100%;
+    min-height: 54px;
+    margin-bottom: 10px;
+    border: 0;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #57d16b, #2f9e44);
+    box-shadow: 0 5px 0 #1b6b2e;
+    color: #fff;
+    font-family: var(--jua);
+    font-size: 20px;
+    line-height: 1.1;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 10px;
+  }
+
+  .ad-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #1b6b2e;
+  }
+
+  .ad-btn .mini-tag {
+    font-family: var(--pre);
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.26);
+    padding: 1px 9px;
+    border-radius: 999px;
+    line-height: 1.45;
+  }
+
+  .ad-btn.used {
+    background: #cbd5e1;
+    box-shadow: 0 5px 0 #94a3b8;
+    color: #475569;
+    font-size: 16px;
+    cursor: default;
+  }
+
+  .secondary-btn {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 9px;
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--jua);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 10px;
+  }
+
+  .secondary-btn:active {
+    background: #f1f5fb;
+  }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 10px;
+  }
+
+  .stat-box {
+    background: #f3f6fc;
+    border-radius: 16px;
+    padding: 9px 8px;
+  }
+
+  .stat-box .lbl {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .stat-box .val {
+    font-family: var(--jua);
+    font-size: 24px;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  .stat-box.gold {
+    background: #fff7e0;
+  }
+
+  .stat-box.gold .val {
+    color: #b45309;
+  }
+
+  .new-best {
+    display: inline-block;
+    margin: 0 auto 7px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: #ff6b35;
+    color: #fff;
+    font-family: var(--jua);
+    font-size: 14px;
+  }
+
+  .new-best.hidden {
+    display: none;
+  }
+
+  .step-hit {
+    margin: 0 0 11px;
+    padding: 9px 12px;
+    border-radius: 14px;
+    background: #fff5e6;
+    color: #7c350c;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .card-msg {
+    margin: 7px 0 0;
+    min-height: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1d4ed8;
+    line-height: 1.4;
+  }
+
+  /* ---------- Sponsor board modal ---------- */
+  .modal-bg {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 22, 46, 0.54);
+    z-index: 12;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: calc(var(--safe-t) + 16px) 12px calc(var(--safe-b) + 12px);
+  }
+
+  .modal-bg.hidden {
+    display: none;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    max-height: 86vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: #ffffff;
+    border-radius: 26px;
+    padding: 18px 16px 18px;
+    color: var(--ink);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    position: sticky;
+    top: -18px;
+    background: #fff;
+    padding: 6px 0 8px;
+    z-index: 2;
+    border-radius: 14px;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-family: var(--jua);
+    font-size: 24px;
+  }
+
+  .close-btn {
+    min-width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 14px;
+    background: #eef2f9;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .sec-title {
+    margin: 14px 0 7px;
+    font-family: var(--jua);
+    font-size: 17px;
+    text-align: left;
+    color: var(--ink);
+  }
+
+  .tier-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .tier-card {
+    position: relative;
+    background: #f5f7fc;
+    border-radius: 14px;
+    padding: 9px 10px 9px 26px;
+    text-align: left;
+    min-height: 74px;
+  }
+
+  .tier-dot {
+    position: absolute;
+    left: 11px;
+    top: 13px;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+  }
+
+  .tier-card .tier-name {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+
+  .tier-card .tier-floors {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 1px;
+  }
+
+  .tier-card .tier-price {
+    font-family: var(--jua);
+    font-size: 18px;
+    color: #c2410c;
+    margin-top: 2px;
+    line-height: 1.15;
+  }
+
+  .tier-card .tier-price span {
+    font-size: 11px;
+    color: var(--ink-soft);
+    font-family: var(--pre);
+    margin-left: 1px;
+  }
+
+  .tier-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 50px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: #f5f7fc;
+    margin-bottom: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .tier-row:active {
+    background: #e9eef8;
+  }
+
+  .tier-badge {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .tier-info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .tier-row .tier-name {
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tier-desc {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tier-row .tier-price {
+    font-family: var(--jua);
+    font-size: 15px;
+    color: #c2410c;
+    flex-shrink: 0;
+  }
+
+  .form-box {
+    margin-top: 6px;
+    padding: 14px;
+    border-radius: 18px;
+    background: #eef5ff;
+    text-align: left;
+  }
+
+  .form-box h3 {
+    margin: 0 0 8px;
+    font-family: var(--jua);
+    font-size: 18px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .form-row label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .form-row input, .form-row select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 2px solid #cbd7ec;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: var(--pre);
+    color: var(--ink);
+    background: #fff;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .swatch-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .swatch.selected {
+    border-color: #111827;
+    transform: scale(1.06);
+  }
+
+  .note-small {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .inquiry-box {
+    margin-top: 12px;
+    padding: 13px 14px;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    text-align: left;
+  }
+
+  .inquiry-box h3 {
+    margin: 0 0 4px;
+    font-family: var(--jua);
+    font-size: 16px;
+  }
+
+  .inquiry-box p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Rewarded ad simulation modal ---------- */
+  .ad-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 14;
+    background: rgba(6, 10, 24, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-t) + 16px) 16px calc(var(--safe-b) + 16px);
+  }
+
+  .ad-modal.hidden {
+    display: none;
+  }
+
+  .ad-box {
+    width: 100%;
+    max-width: 360px;
+    background: #101830;
+    color: #fff;
+    border-radius: 24px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .ad-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .ad-badge {
+    font-family: var(--pre);
+    font-size: 12px;
+    font-weight: 800;
+    background: #ffd43b;
+    color: #1a2233;
+    padding: 3px 9px;
+    border-radius: 7px;
+    letter-spacing: 0.3px;
+  }
+
+  .ad-timer {
+    font-family: var(--jua);
+    font-size: 18px;
+    color: #ffd43b;
+  }
+
+  .ad-creative {
+    border-radius: 18px;
+    padding: 24px 12px;
+    background: linear-gradient(135deg, #2b59c3, #7c3aed);
+    margin-bottom: 12px;
+    min-height: 122px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .ad-big {
+    font-family: var(--jua);
+    font-size: 29px;
+    color: #fff;
+    line-height: 1.15;
+  }
+
+  .ad-sub {
+    font-family: var(--pre);
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .ad-creative-tag {
+    font-family: var(--pre);
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.62);
+    margin-top: 5px;
+  }
+
+  .ad-progress {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .ad-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffd43b, #69db7c);
+    border-radius: 999px;
+  }
+
+  .ad-note {
+    font-family: var(--pre);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.66);
+    margin: 0 0 12px;
+  }
+
+  .ad-box .secondary-btn {
+    background: #1b2746;
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #dbe4f5;
+    margin-top: 0;
+    font-family: var(--pre);
+    font-size: 14px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div class="hud">
+    <div class="hud-left">
+      <div class="score-wrap">
+        <div id="scoreNum" class="score-num">0</div>
+        <div class="score-unit" data-i18n="unitFloor">층</div>
+      </div>
+      <div class="best-pill">🏆 <span data-i18n="bestPrefix">최고</span> <span id="bestNum">0</span><span data-i18n="unitFloor">층</span> · 🔥 <span data-i18n="comboPrefix">콤보</span> <span id="comboNum">0</span></div>
+    </div>
+    <div class="hud-right">
+      <button id="boardBtn" class="icon-btn" type="button" aria-label="광고판 현황" data-i18n="boardBtn" data-i18n-aria="boardAria">광고판</button>
+      <button id="langBtn" class="icon-btn lang-btn" type="button" aria-label="Switch to English" data-i18n-aria="langAria">EN</button>
+      <button id="muteBtn" class="icon-btn" type="button" aria-label="소리 토글" data-i18n-aria="muteAria">🔊</button>
+    </div>
+  </div>
+
+  <div class="timer-bar-wrap">
+    <div id="timerBar" class="timer-bar"></div>
+  </div>
+
+  <div id="adToast" class="ad-toast" aria-live="polite"></div>
+
+  <!-- Start overlay -->
+  <div id="startOverlay" class="overlay">
+    <div class="sheet">
+      <div class="hero">
+        <img class="hero-ray" src="ray_idle.png" alt="레이" data-i18n-alt="heroRayAlt" />
+        <img class="hero-reyong" src="reyong_cheer.png" alt="레용이" data-i18n-alt="heroReyongAlt" />
+      </div>
+      <h1 data-i18n="title">레이의 광고 계단</h1>
+      <p class="lead" data-i18n-html="leadHtml">계단 한 칸 한 칸이 <strong>진짜 광고판</strong>이에요!<br/>방향 전환(↺)과 오르기(▲)로 광고 칸을 밟으며 올라가요.</p>
+      <button id="startBtn" class="primary-btn" type="button" data-i18n="startBtn">게임 시작</button>
+      <button id="openBoardFromStart" class="secondary-btn" type="button" data-i18n="openBoardFromStart">광고판 입점 · 내 광고 직접 넣기</button>
+      <p class="note-small" data-i18n="startNote">10층마다 14살 오빠 레용이가 깃발 들고 응원해요! 🌙 50층부터는 별밤 + 오로라.</p>
+    </div>
+  </div>
+
+  <!-- Game over overlay -->
+  <div id="overOverlay" class="overlay hidden">
+    <div class="sheet">
+      <h1 id="overTitle">발을 헛디뎠어요!</h1>
+      <div id="newBestBadge" class="new-best hidden" data-i18n="newBest">🎉 신기록!</div>
+      <div class="mini-stats">
+        <div class="stat-box">
+          <div class="lbl" data-i18n="statThis">이번 기록</div>
+          <div class="val"><span id="finalScore">0</span><span data-i18n="unitFloor">층</span></div>
+        </div>
+        <div class="stat-box gold">
+          <div class="lbl" data-i18n="statBest">최고 기록</div>
+          <div class="val"><span id="finalBest">0</span><span data-i18n="unitFloor">층</span></div>
+        </div>
+      </div>
+      <div id="overStepInfo" class="step-hit"></div>
+      <button id="reviveBtn" class="ad-btn" type="button">▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span></button>
+      <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
+      <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📸 기록 카드 저장</button>
+      <button id="openBoardFromOver" class="secondary-btn" type="button" data-i18n="openBoardFromOver">방금 떨어진 계단 광고주 되기</button>
+      <p id="cardMsg" class="card-msg"></p>
+    </div>
+  </div>
+
+  <!-- Sponsor Board Modal -->
+  <div id="boardModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 data-i18n="boardTitle">계단 광고판</h2>
+        <button id="closeBoardBtn" class="close-btn" type="button" aria-label="닫기" data-i18n-aria="closeAria">✕</button>
+      </div>
+      <p class="note-small" style="margin:0 0 4px;" data-i18n="boardIntro">출시하면 유저·사장님들이 층별로 한 칸을 사서 문구를 올리는 구조예요. 지금은 체험용으로 내 광고를 직접 박아 볼 수 있어요!</p>
+
+      <h3 class="sec-title" data-i18n="tiersTitle">층별 가격표 (예시)</h3>
+      <div id="tierGrid" class="tier-grid"></div>
+
+      <h3 class="sec-title" data-i18n="adsTitle">지금 올라가 있는 광고판</h3>
+      <div id="adList"></div>
+
+      <div class="form-box">
+        <h3 data-i18n="formTitle">내 광고 체험 등록</h3>
+        <div class="form-row">
+          <label for="adFloorInput" data-i18n="floorLabel">올릴 층수 (1 ~ 120층)</label>
+          <input id="adFloorInput" type="number" min="1" max="120" value="3" inputmode="numeric" />
+        </div>
+        <div class="form-row">
+          <label for="adTextInput" data-i18n="textLabel">계단에 적힐 문구 (최대 14자)</label>
+          <input id="adTextInput" type="text" maxlength="14" placeholder="예: 평택 DK풋살파크" data-i18n-ph="textPh" />
+        </div>
+        <div class="form-row">
+          <label for="adTagInput" data-i18n="tagLabel">한 줄 소개 / 태그 (선택 · 최대 18자)</label>
+          <input id="adTagInput" type="text" maxlength="18" placeholder="예: 평택 장당동 풋살장" data-i18n-ph="tagPh" />
+        </div>
+        <div class="form-row">
+          <label data-i18n="colorLabel">광고판 색깔</label>
+          <div class="swatch-row" id="swatchRow"></div>
+        </div>
+        <button id="saveAdBtn" class="primary-btn" type="button" style="height:48px;font-size:18px;" data-i18n="saveAdBtn">이 층에 내 광고 올리기</button>
+        <p id="adSaveMsg" class="card-msg"></p>
+      </div>
+
+      <div class="inquiry-box">
+        <h3 data-i18n="inquiryTitle">실제 광고 입점 문의</h3>
+        <p data-i18n-html="inquiryBody">지금은 체험용이에요. 정식 출시하면 층별 입점 안내를 유튜브 <strong>달려라레이</strong> 채널 공지에 올릴 예정이에요.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rewarded ad simulation modal -->
+  <div id="adModal" class="ad-modal hidden">
+    <div class="ad-box">
+      <div class="ad-top">
+        <span class="ad-badge" data-i18n="adBadge">AD · 체험용</span>
+        <span class="ad-timer"><span id="adCount">3</span><span data-i18n="adSecUnit">초</span></span>
+      </div>
+      <div class="ad-creative">
+        <div class="ad-big" id="adCreativeTitle">평택 DK풋살파크</div>
+        <div class="ad-sub" id="adCreativeSub">친구들과 풋살 한 판! · 평택 장당동</div>
+        <div class="ad-creative-tag" data-i18n="adCreativeTag">지금은 체험용 가짜 광고예요</div>
+      </div>
+      <div class="ad-progress"><div id="adBar" class="ad-progress-fill"></div></div>
+      <p class="ad-note" data-i18n-html="adNoteHtml">3초 뒤 자동으로 보상(+시간 보너스)이 지급되고 그 자리에서 부활해요.<br/>실제 출시 시 이 자리에 AdMob 보상형 광고가 연결돼요.</p>
+      <button id="adSkipBtn" class="secondary-btn" type="button" data-i18n="adSkipBtn">광고 그만 보기 (보상 없음)</button>
+    </div>
+  </div>
+
+  <!-- Bottom controls -->
+  <div class="controls">
+    <div class="ctrl-inner">
+      <button id="turnBtn" class="pad-btn pad-turn" type="button">
+        <span data-i18n="turnMain">↺ 방향 전환</span>
+        <span class="sub" data-i18n="turnSub">반대 칸 + 오르기</span>
+      </button>
+      <button id="climbBtn" class="pad-btn pad-climb" type="button">
+        <span data-i18n="climbMain">▲ 오르기</span>
+        <span class="sub" data-i18n="climbSub">같은 방향 +1층</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ============================================================
+   * 0. Storage (key-by-key; boot only READS, never writes)
+   * ============================================================ */
+  const LS_BEST = "ray_stairs_best";
+  const LS_MUTED = "ray_stairs_muted";
+  const LS_AD_FLOOR = "ray_stairs_custom_ad_floor";
+  const LS_AD_TEXT = "ray_stairs_custom_ad_text";
+  const LS_AD_COLOR = "ray_stairs_custom_ad_color";
+  const LS_AD_TAG = "ray_stairs_custom_ad_tag";
+  const TEXT_MAX = 14;
+  const TAG_MAX = 18;
+
+  function lsGet(k, fallback) {
+    try {
+      const v = localStorage.getItem(k);
+      return v === null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function lsSet(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (e) {}
+  }
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function pickFg(hex) {
+    let h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6) return "#ffffff";
+    const r = parseInt(h.slice(0, 2), 16) / 255;
+    const g = parseInt(h.slice(2, 4), 16) / 255;
+    const b = parseInt(h.slice(4, 6), 16) / 255;
+    function lin(c) { return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+    const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    return L > 0.42 ? "#111827" : "#ffffff";
+  }
+
+  /* ============================================================
+   * 1. Language (KR / EN) + billboard data
+   * ============================================================ */
+  const LS_LANG = "ray_stairs_lang";
+
+  function detectLang() {
+    const saved = lsGet(LS_LANG, null);
+    if (saved === "ko" || saved === "en") return saved;
+    let nav = "";
+    try {
+      if (typeof navigator !== "undefined" && navigator) nav = String(navigator.language || navigator.userLanguage || "");
+    } catch (e) {}
+    return nav.toLowerCase().indexOf("ko") === 0 ? "ko" : "en";
+  }
+  // Boot only READS the stored language; the key is written only when the user taps the toggle.
+  let lang = detectLang();
+
+  const L10N = {
+    ko: {
+      docTitle: "레이의 광고 계단",
+      unitFloor: "층",
+      bestPrefix: "최고",
+      comboPrefix: "콤보",
+      boardBtn: "광고판",
+      boardAria: "광고판 현황",
+      langAria: "Switch to English",
+      muteAria: "소리 토글",
+      heroRayAlt: "레이",
+      heroReyongAlt: "레용이",
+      title: "레이의 광고 계단",
+      leadHtml: "계단 한 칸 한 칸이 <strong>진짜 광고판</strong>이에요!<br/>방향 전환(↺)과 오르기(▲)로 광고 칸을 밟으며 올라가요.",
+      startBtn: "게임 시작",
+      openBoardFromStart: "광고판 입점 · 내 광고 직접 넣기",
+      startNote: "10층마다 14살 오빠 레용이가 깃발 들고 응원해요! 🌙 50층부터는 별밤 + 오로라.",
+      overTitleMiss: "발을 헛디뎠어요!",
+      overTitleTime: "시간이 다 됐어요!",
+      newBest: "🎉 신기록!",
+      statThis: "이번 기록",
+      statBest: "최고 기록",
+      reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
+      reviveUsed: "광고 이어하기 사용 완료",
+      retryBtn: "한 판 더!",
+      shareCardBtn: "📸 기록 카드 저장",
+      openBoardFromOver: "방금 떨어진 계단 광고주 되기",
+      boardTitle: "계단 광고판",
+      closeAria: "닫기",
+      boardIntro: "출시하면 유저·사장님들이 층별로 한 칸을 사서 문구를 올리는 구조예요. 지금은 체험용으로 내 광고를 직접 박아 볼 수 있어요!",
+      tiersTitle: "층별 가격표 (예시)",
+      adsTitle: "지금 올라가 있는 광고판",
+      formTitle: "내 광고 체험 등록",
+      floorLabel: "올릴 층수 (1 ~ 120층)",
+      textLabel: "계단에 적힐 문구 (최대 14자)",
+      textPh: "예: 평택 DK풋살파크",
+      tagLabel: "한 줄 소개 / 태그 (선택 · 최대 18자)",
+      tagPh: "예: 평택 장당동 풋살장",
+      colorLabel: "광고판 색깔",
+      saveAdBtn: "이 층에 내 광고 올리기",
+      saveEmpty: "문구를 한 글자 이상 적어 주세요!",
+      saveOk: function (f, t) { return "✅ " + f + "층에 「" + t + "」 광고판을 올렸어요! 닫고 뛰어 보세요."; },
+      inquiryTitle: "실제 광고 입점 문의",
+      inquiryBody: "지금은 체험용이에요. 정식 출시하면 층별 입점 안내를 유튜브 <strong>달려라레이</strong> 채널 공지에 올릴 예정이에요.",
+      adBadge: "AD · 체험용",
+      adSecUnit: "초",
+      adCreativeTag: "지금은 체험용 가짜 광고예요",
+      adNoteHtml: "3초 뒤 자동으로 보상(+시간 보너스)이 지급되고 그 자리에서 부활해요.<br/>실제 출시 시 이 자리에 AdMob 보상형 광고가 연결돼요.",
+      adSkipBtn: "광고 그만 보기 (보상 없음)",
+      turnMain: "↺ 방향 전환",
+      turnSub: "반대 칸 + 오르기",
+      climbMain: "▲ 오르기",
+      climbSub: "같은 방향 +1층",
+      adCreatives: [
+        { t: "평택 DK풋살파크", s: "친구들과 풋살 한 판! · 평택 장당동" },
+        { t: "2027 사주연구소", s: "신년 운세 PDF · 사주연구소" },
+        { t: "달려라레이 유튜브", s: "매일 새 쇼츠가 올라와요!" }
+      ],
+      zones: [
+        { f: 16, msg: "🌇 노을 하늘 구간!", key: "z1" },
+        { f: 31, msg: "🌆 황혼 도시 구간!", key: "z2" },
+        { f: 51, msg: "🌌 별밤 + 오로라 구간!", key: "z3" }
+      ],
+      priceTiers: [
+        { name: "스타터", floors: "1~49F 일반 계단", price: "9,900원", per: "/월", color: "#10b981" },
+        { name: "10F 랜드마크", floors: "10층 네온 마키", price: "5만 원", per: "/월", color: "#f59e0b" },
+        { name: "20F 랜드마크", floors: "20층 네온 마키", price: "5만 원", per: "/월", color: "#ef4444" },
+        { name: "30F 랜드마크", floors: "30층 네온 마키", price: "7만 원", per: "/월", color: "#8b5cf6" },
+        { name: "50F VIP", floors: "50층 왕관 광고판", price: "10만 원", per: "/월", color: "#111827" },
+        { name: "100F 왕관", floors: "100층 정상 자리", price: "20만 원", per: "/월", color: "#b45309" }
+      ],
+      tierCustom: "내 광고 체험",
+      priceDemo: "체험 중",
+      rowSuffixEmpty: " · 눌러서 문구 채워보기",
+      slotText: function (f) { return f + "층 광고 모집"; },
+      slotTier: "빈 칸",
+      slotPrice: "9,900원~",
+      rotTier: "제휴 예시",
+      rotPrice: "1만 원~",
+      floorUnit: function (f) { return f + "층"; },
+      stairOpen: function (f) { return f + "층 광고 가능"; },
+      overStepAd: function (ad) { return ad.floor + "층 광고판 · 「" + ad.text + "」" + (ad.tag ? " · " + ad.tag : "") + " (" + ad.price + ")"; },
+      overStepEmpty: function (f) { return f + "층은 아직 비어 있어요! 첫 광고주가 될 수 있어요."; },
+      bannerText: function (f) { return f + "F 돌파!"; },
+      bannerSub: function (f) { return f === 100 ? "100층 왕관 광고판!" : "레용이 응원 +시간 보너스"; },
+      toastMilestone: function (f) { return f + "층 돌파! 레용이 응원 +시간 보너스 🐾"; },
+      toastCheer: function (f) { return f + "층! 14살 레용이 응원 +시간 보너스 🐾"; },
+      toastAdEmpty: function (f, price) { return f + "층 빈 광고판! (" + price + ")"; },
+      toastAd: function (ad) { return ad.floor + "층 · " + ad.text + (ad.tag ? " · " + ad.tag : ""); },
+      floatCheer: "오빠 응원 +시간!",
+      floatRevive: "+시간 보너스!",
+      toastRevive: "🎁 광고 보상! 시간 가득 채우고 이어서 올라가요!",
+      cardPill: "달려라레이 공식 미니게임",
+      cardTitle: "레이의 광고 계단",
+      cardAds: "밟은 광고판",
+      cardCount: function (n) { return n + "개"; },
+      cardEmpty: "아직 밟은 광고판이 없어요. 다음엔 꼭 밟아보세요!",
+      cardMore: function (n) { return "그 외 " + n + "개 광고판도 밟았어요!"; },
+      cardFooter: "너도 광고판 한 칸 주인공이 되어보세요!",
+      cardFooterSub: "레이의 광고 계단 · 달려라레이 공식 미니게임",
+      cardMsgOk: "🖼️ 기록 카드 완성! 공유/저장 창에서 이미지로 저장하세요.",
+      cardMsgErr: "기록 카드를 만들지 못했어요. 다시 한 번 눌러 주세요."
+    },
+    en: {
+      docTitle: "Ray's Ad Stairs",
+      unitFloor: "F",
+      bestPrefix: "BEST",
+      comboPrefix: "COMBO",
+      boardBtn: "Ads",
+      boardAria: "Ad board status",
+      langAria: "한국어로 전환",
+      muteAria: "Toggle sound",
+      heroRayAlt: "Ray",
+      heroReyongAlt: "Reyong",
+      title: "Ray's Ad Stairs",
+      leadHtml: "Every stair is a <strong>real billboard</strong>!<br/>Tap Turn (↺) and Climb (▲) to step on the ads as you go up.",
+      startBtn: "Start Game",
+      openBoardFromStart: "Sponsor a stair · Add my own ad",
+      startNote: "Every 10 floors, Reyong (14) cheers you on with a flag! 🌙 Daylight → Sunset → Twilight → Starry Cosmos as you climb.",
+      overTitleMiss: "You missed a step!",
+      overTitleTime: "Time's up!",
+      newBest: "🎉 NEW BEST!",
+      statThis: "FLOOR",
+      statBest: "BEST",
+      reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
+      reviveUsed: "Revive ad used",
+      retryBtn: "Play Again!",
+      shareCardBtn: "📸 Save Record Card",
+      openBoardFromOver: "Sponsor the stair I just missed",
+      boardTitle: "Ad Stairs Board",
+      closeAria: "Close",
+      boardIntro: "At launch, players and owners will buy a stair and put their message on it. For now, try pinning your own ad here!",
+      tiersTitle: "Price Tiers (sample)",
+      adsTitle: "Billboards on the Stairs",
+      formTitle: "Try Your Own Ad",
+      floorLabel: "Floor (1–120)",
+      textLabel: "Stair text (max 14 characters)",
+      textPh: "e.g. DK Futsal Park",
+      tagLabel: "One-line tag (optional · max 18 characters)",
+      tagPh: "e.g. Futsal in Pyeongtaek",
+      colorLabel: "Board color",
+      saveAdBtn: "Put My Ad on This Floor",
+      saveEmpty: "Please type at least 1 character!",
+      saveOk: function (f, t) { return "✅ Your \"" + t + "\" billboard is up on " + f + "F! Close and climb."; },
+      inquiryTitle: "Real Sponsor Inquiry",
+      inquiryBody: "This is a demo for now. When we launch, sponsor info per floor will be posted on the YouTube channel <strong>달려라레이</strong> (Run Ray).",
+      adBadge: "AD · Demo",
+      adSecUnit: "s",
+      adCreativeTag: "This is a demo ad for now",
+      adNoteHtml: "After 3 seconds, the reward (+time bonus) is granted automatically and you revive right here.<br/>At launch, this slot will serve an AdMob rewarded ad.",
+      adSkipBtn: "Stop watching (no reward)",
+      turnMain: "↺ TURN",
+      turnSub: "Opposite side + climb",
+      climbMain: "▲ CLIMB",
+      climbSub: "Same side +1F",
+      adCreatives: [
+        { t: "DK Futsal Park", s: "Grab a futsal match! · Pyeongtaek Jangdang" },
+        { t: "2027 Saju Lab", s: "New Year fortune PDF · Saju Lab" },
+        { t: "Run Ray YouTube", s: "New Shorts every day!" }
+      ],
+      zones: [
+        { f: 16, msg: "🌇 Sunset sky zone!", key: "z1" },
+        { f: 31, msg: "🌆 Twilight city zone!", key: "z2" },
+        { f: 51, msg: "🌌 Starry Cosmos zone!", key: "z3" }
+      ],
+      priceTiers: [
+        { name: "Starter", floors: "Floors 1–49 regular stairs", price: "$9", per: "/mo", color: "#10b981" },
+        { name: "10F Landmark", floors: "10F neon marquee", price: "$39", per: "/mo", color: "#f59e0b" },
+        { name: "20F Landmark", floors: "20F neon marquee", price: "$39", per: "/mo", color: "#ef4444" },
+        { name: "30F Landmark", floors: "30F neon marquee", price: "$59", per: "/mo", color: "#8b5cf6" },
+        { name: "50F VIP", floors: "50F crown billboard", price: "$89", per: "/mo", color: "#111827" },
+        { name: "100F Crown", floors: "100F summit spot", price: "$149", per: "/mo", color: "#b45309" }
+      ],
+      tierCustom: "My Ad (Demo)",
+      priceDemo: "Demo",
+      rowSuffixEmpty: " · tap to fill in",
+      slotText: function (f) { return f + "F Open Slot"; },
+      slotTier: "Open Slot",
+      slotPrice: "$9/mo+",
+      rotTier: "Partner Sample",
+      rotPrice: "$10/mo+",
+      floorUnit: function (f) { return f + "F"; },
+      stairOpen: function (f) { return f + "F Open Ad"; },
+      overStepAd: function (ad) { return ad.floor + "F billboard · \"" + ad.text + "\"" + (ad.tag ? " · " + ad.tag : "") + " (" + ad.price + ")"; },
+      overStepEmpty: function (f) { return "Floor " + f + " is still empty — be the first sponsor!"; },
+      bannerText: function (f) { return f + "F CLEARED!"; },
+      bannerSub: function (f) { return f === 100 ? "100F Crown Billboard!" : "Reyong cheers +time bonus!"; },
+      toastMilestone: function (f) { return f + "F CLEARED! Reyong cheers +time bonus 🐾"; },
+      toastCheer: function (f) { return f + "F! Reyong (14) cheers +time bonus 🐾"; },
+      toastAdEmpty: function (f, price) { return f + "F open billboard! (" + price + ")"; },
+      toastAd: function (ad) { return ad.floor + "F · " + ad.text + (ad.tag ? " · " + ad.tag : ""); },
+      floatCheer: "Reyong cheers +time!",
+      floatRevive: "+TIME BONUS!",
+      toastRevive: "🎁 Ad reward! Energy refilled — keep climbing!",
+      cardPill: "Run Ray Official Mini-Game",
+      cardTitle: "Ray's Ad Stairs",
+      cardAds: "Billboards Stepped",
+      cardCount: function (n) { return n + " ads"; },
+      cardEmpty: "No billboards stepped yet — grab one next run!",
+      cardMore: function (n) { return "+ " + n + " more billboards stepped!"; },
+      cardFooter: "Claim your own ad stair!",
+      cardFooterSub: "Ray's Ad Stairs · Run Ray Official Mini-Game",
+      cardMsgOk: "🖼️ Record card ready! Save it from the share sheet.",
+      cardMsgErr: "Couldn't make the card. Please tap again."
+    }
+  };
+
+  const SWATCHES = ["#ff5c39", "#1d4ed8", "#10b981", "#7c3aed", "#f59e0b", "#ec4899"];
+  const LANDMARKS = [10, 20, 30, 50, 100];      // neon marquee floors
+  const GUIDE_MAX = 3;                           // first 3 stairs get arrow guides
+
+  // [KO text, tier, price] / [EN text, tier, price] for the sample billboards
+  const DEFAULT_AD_DEFS = [
+    { floor: 1,   color: "#ff6b35", fg: "#fff",
+      ko: ["달려라레이 공식",   "메인 1층",         "5만 원/월"],  en: ["Run Ray Official",  "Main 1F",            "$39/mo"] },
+    { floor: 2,   color: "#16a34a", fg: "#fff",
+      ko: ["DK풋살파크",       "오픈 스폰서",       "3만 원/월"],  en: ["DK Futsal Park",    "Open Sponsor",       "$25/mo"] },
+    { floor: 5,   color: "#4338ca", fg: "#fff",
+      ko: ["2027 사주연구소",   "스타터 칸",         "9,900원/월"], en: ["2027 Saju Lab",     "Starter Slot",       "$9/mo"] },
+    { floor: 8,   color: "#92400e", fg: "#fff",
+      ko: ["멍푸치노 카페",     "동네 사장님",       "9,900원/월"], en: ["Puppuccino Cafe",   "Local Business",     "$9/mo"] },
+    { floor: 10,  color: "#f59e0b", fg: "#1f2937",
+      ko: ["레용이 응원존",     "10층 랜드마크",     "5만 원/월"],  en: ["Reyong Cheer Zone", "10F Landmark",       "$39/mo"] },
+    { floor: 15,  color: "#f8fafc", fg: "#0f172a", empty: true,
+      ko: ["빈 광고판 · 입점!", "모집 중",           "9,900원~"],  en: ["Open Ad Slot!",     "Open Slot",          "$9/mo+"] },
+    { floor: 20,  color: "#e11d48", fg: "#fff",
+      ko: ["말티푸 간식몰",     "20층 랜드마크",     "5만 원/월"],  en: ["Maltipoo Treats",   "20F Landmark",       "$39/mo"] },
+    { floor: 25,  color: "#0284c7", fg: "#fff",
+      ko: ["우리동네 동물병원", "추천 스폰서",       "2만 원/월"],  en: ["Pet Clinic",        "Featured Sponsor",   "$15/mo"] },
+    { floor: 30,  color: "#7c3aed", fg: "#fff",
+      ko: ["30층 TOP 광고",    "30층 랜드마크",     "7만 원/월"],  en: ["Top 30F Billboard", "30F Landmark",       "$59/mo"] },
+    { floor: 40,  color: "#f8fafc", fg: "#0f172a", empty: true,
+      ko: ["빈 광고판 · 입점!", "모집 중",           "1.5만 원~"], en: ["Open Ad Slot!",     "Open Slot",          "$12/mo+"] },
+    { floor: 50,  color: "#111827", fg: "#ffd43b",
+      ko: ["50층 왕관 광고",    "50층 VIP 랜드마크", "10만 원/월"], en: ["50F Crown VIP",     "50F VIP Landmark",   "$89/mo"] },
+    { floor: 100, color: "#7c2d12", fg: "#ffe066",
+      ko: ["100층 왕관 광고",   "100층 왕관 랜드마크","20만 원/월"], en: ["100F Legend",       "100F Crown Landmark","$149/mo"] }
+  ];
+
+  const ROTATING_POOL = {
+    ko: [
+      { text: "강아지 산책템", color: "#0d9488", fg: "#fff" },
+      { text: "펫보험 비교",   color: "#2563eb", fg: "#fff" },
+      { text: "수제 간식집",   color: "#d97706", fg: "#fff" },
+      { text: "유치원·호텔",   color: "#9333ea", fg: "#fff" }
+    ],
+    en: [
+      { text: "Dog Walk Gear",   color: "#0d9488", fg: "#fff" },
+      { text: "Pet Insurance",   color: "#2563eb", fg: "#fff" },
+      { text: "Homemade Treats", color: "#d97706", fg: "#fff" },
+      { text: "Pet Hotel",       color: "#9333ea", fg: "#fff" }
+    ]
+  };
+
+  function readCustomAd() {
+    const cf = parseInt(lsGet(LS_AD_FLOOR, "0"), 10);
+    const ct = String(lsGet(LS_AD_TEXT, "")).trim().slice(0, TEXT_MAX);
+    const cc = String(lsGet(LS_AD_COLOR, "#ff5c39") || "#ff5c39");
+    const cg = String(lsGet(LS_AD_TAG, "")).trim().slice(0, TAG_MAX);
+    if (cf >= 1 && ct) {
+      return { floor: cf, text: ct, color: cc, fg: pickFg(cc), tag: cg, custom: true };
+    }
+    return null;
+  }
+
+  let bestScore = Math.max(0, parseInt(lsGet(LS_BEST, "0"), 10) || 0);
+  let muted = lsGet(LS_MUTED, "0") === "1";
+  let customAd = readCustomAd();
+
+  function defaultAdForFloor(floor) {
+    for (let i = 0; i < DEFAULT_AD_DEFS.length; i++) {
+      const d = DEFAULT_AD_DEFS[i];
+      if (d.floor === floor) {
+        const row = d[lang] || d.ko;
+        return { floor: d.floor, text: row[0], color: d.color, fg: d.fg, tier: row[1], price: row[2], empty: !!d.empty, custom: false };
+      }
+    }
+    return null;
+  }
+
+  function getAdForFloor(floor) {
+    const S = L10N[lang];
+    if (customAd && customAd.floor === floor) {
+      return { floor: customAd.floor, text: customAd.text, color: customAd.color, fg: customAd.fg, tag: customAd.tag, tier: S.tierCustom, price: S.priceDemo, custom: true };
+    }
+    const def = defaultAdForFloor(floor);
+    if (def) return def;
+    if (floor > 0 && floor % 12 === 0) {
+      return { floor: floor, text: S.slotText(floor), color: "#f8fafc", fg: "#334155", tier: S.slotTier, price: S.slotPrice, empty: true, custom: false };
+    }
+    if (floor > 0 && floor % 7 === 0) {
+      const pool = ROTATING_POOL[lang] || ROTATING_POOL.ko;
+      const p = pool[Math.floor(floor / 7) % pool.length];
+      return { floor: floor, text: p.text, color: p.color, fg: p.fg, tier: S.rotTier, price: S.rotPrice, custom: false };
+    }
+    return null;
+  }
+
+  /* ============================================================
+   * 2. Sprites (local relative files, transparent PNG)
+   * ============================================================ */
+  const IMG = { rayIdle: new Image(), rayJump: new Image(), rayHappy: new Image(), reyong: new Image() };
+  const AR = { idle: 420 / 417, jump: 420 / 374, happy: 356 / 420, reyong: 267 / 360 };
+  IMG.rayIdle.src = "ray_idle.png";
+  IMG.rayJump.src = "ray_jump.png";
+  IMG.rayHappy.src = "ray_happy.png";
+  IMG.reyong.src = "reyong_cheer.png";
+
+  function imgReady(im) { return !!(im && im.complete && im.naturalWidth > 0); }
+  function spriteAspect(im, fb) {
+    return (im && im.naturalWidth > 0 && im.naturalHeight > 0) ? im.naturalWidth / im.naturalHeight : fb;
+  }
+
+  /* ============================================================
+   * 3. Audio — upbeat arcade synth loop + SFX (AudioContext safe)
+   * ============================================================ */
+  let audioCtx = null, masterGain = null;
+  let musicTimer = null, musicOn = false, musicStep = 0, nextNoteTime = 0;
+  const BPM = 132;
+  const STEP_DUR = 60 / BPM / 4;
+  const LEAD = [
+    72, 0, 76, 79, 76, 0, 74, 76, 72, 0, 79, 0, 76, 74, 72, 0,
+    69, 0, 72, 76, 72, 0, 71, 72, 69, 0, 76, 0, 72, 0, 69, 0,
+    65, 0, 69, 72, 69, 0, 67, 69, 65, 0, 72, 0, 69, 67, 65, 0,
+    67, 0, 71, 74, 71, 0, 69, 71, 74, 0, 79, 0, 74, 71, 67, 0
+  ];
+  const BASS_ROOTS = [48, 45, 41, 43];
+  const CHORDS = [[60, 64, 67], [57, 60, 64], [65, 69, 72], [67, 71, 74]];
+
+  function ensureAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    try {
+      if (!audioCtx) {
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = muted ? 0 : 0.9;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended" && audioCtx.resume) audioCtx.resume();
+      return true;
+    } catch (e) {
+      audioCtx = null;
+      return false;
+    }
+  }
+  function midiFreq(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  function synth(freq, t, dur, type, vol, endFreq) {
+    if (!audioCtx || muted) return;
+    try {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (endFreq) o.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(masterGain || audioCtx.destination);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function sfx(freq, endFreq, dur, type, vol) {
+    if (muted || !audioCtx) return;
+    try { synth(freq, audioCtx.currentTime, dur, type, vol == null ? 0.08 : vol, endFreq); } catch (e) {}
+  }
+
+  function playMusicStep(step, t) {
+    const bar = Math.floor(step / 16) % 4;
+    const s16 = step % 16;
+    const ln = LEAD[step % LEAD.length];
+    if (ln) synth(midiFreq(ln), t, STEP_DUR * 1.7, "square", 0.032);
+    const root = BASS_ROOTS[bar];
+    if (s16 === 0 || s16 === 4) synth(midiFreq(root), t, STEP_DUR * 3.2, "triangle", 0.07);
+    else if (s16 === 8) synth(midiFreq(root + 7), t, STEP_DUR * 3.0, "triangle", 0.07);
+    else if (s16 === 12) synth(midiFreq(root), t, STEP_DUR * 3.2, "triangle", 0.07);
+    if (s16 === 2 || s16 === 6 || s16 === 10 || s16 === 14) {
+      const ch = CHORDS[bar];
+      synth(midiFreq(ch[(s16 / 2) % 3] + 12), t, STEP_DUR * 0.9, "triangle", 0.028);
+    }
+    if (s16 % 2 === 0) synth(6000 + (s16 % 4) * 400, t, 0.02, "square", 0.005);
+  }
+  function scheduleMusic() {
+    if (!audioCtx || !musicOn) return;
+    if (muted) { nextNoteTime = audioCtx.currentTime + 0.05; return; }
+    try {
+      const ahead = audioCtx.currentTime + 0.18;
+      let guard = 0;
+      while (nextNoteTime < ahead && guard++ < 16) {
+        playMusicStep(musicStep, nextNoteTime);
+        musicStep = (musicStep + 1) % 64;
+        nextNoteTime += STEP_DUR;
+      }
+    } catch (e) {}
+  }
+  function startMusic() {
+    if (!ensureAudio() || !audioCtx) return;
+    if (musicOn) return;
+    musicOn = true;
+    musicStep = 0;
+    nextNoteTime = audioCtx.currentTime + 0.06;
+    if (!musicTimer) musicTimer = setInterval(scheduleMusic, 40);
+  }
+  function stopMusic() {
+    musicOn = false;
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  }
+
+  function sfxStep(isTurn, combo) {
+    const base = 420 + Math.min(360, combo * 11);
+    if (isTurn) {
+      sfx(base, base * 1.18, 0.075, "triangle", 0.075);
+      sfx(base * 1.5, base * 1.7, 0.05, "square", 0.02);
+    } else {
+      sfx(base * 0.84, base * 1.05, 0.085, "triangle", 0.075);
+      sfx(base * 1.12, base * 1.4, 0.07, "square", 0.03);
+    }
+    if (combo > 0 && combo % 5 === 0 && audioCtx && !muted) {
+      try {
+        const t0 = audioCtx.currentTime;
+        for (let i = 0; i < 3; i++) synth(base * Math.pow(1.26, i + 1), t0 + i * 0.045, 0.07, "square", 0.03);
+      } catch (e) {}
+    }
+  }
+  function sfxMilestone() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      const up = [72, 76, 79, 84, 88];
+      for (let i = 0; i < up.length; i++) synth(midiFreq(up[i]), t0 + i * 0.06, 0.22, "triangle", 0.075);
+      const ch = [60, 64, 67];
+      for (let i = 0; i < ch.length; i++) synth(midiFreq(ch[i]), t0 + 0.3, 0.35, "triangle", 0.05);
+    } catch (e) {}
+  }
+  function sfxCheer() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      synth(360, t0, 0.08, "square", 0.05, 260);
+      synth(390, t0 + 0.11, 0.09, "square", 0.05, 280);
+    } catch (e) {}
+  }
+  function sfxFail() {
+    sfx(300, 70, 0.32, "sawtooth", 0.085);
+    sfx(200, 55, 0.36, "triangle", 0.06);
+  }
+  function sfxRevive() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      const up = [60, 64, 67, 72, 76, 79];
+      for (let i = 0; i < up.length; i++) synth(midiFreq(up[i]), t0 + i * 0.055, 0.16, "triangle", 0.07);
+    } catch (e) {}
+  }
+  function sfxAdReward() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      const up = [79, 84, 88, 91];
+      for (let i = 0; i < up.length; i++) synth(midiFreq(up[i]), t0 + i * 0.07, 0.2, "triangle", 0.065);
+    } catch (e) {}
+  }
+  function sfxAdTick() { sfx(880, 880, 0.05, "square", 0.045); }
+  function sfxUi() { sfx(660, 880, 0.05, "triangle", 0.05); }
+  function sfxStart() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      const up = [60, 64, 67, 72];
+      for (let i = 0; i < up.length; i++) synth(midiFreq(up[i]), t0 + i * 0.05, 0.14, "triangle", 0.06);
+    } catch (e) {}
+  }
+
+  /* ============================================================
+   * 4. DOM refs
+   * ============================================================ */
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const scoreNum = document.getElementById("scoreNum");
+  const bestNum = document.getElementById("bestNum");
+  const comboNum = document.getElementById("comboNum");
+  const timerBar = document.getElementById("timerBar");
+  const adToast = document.getElementById("adToast");
+  const startOverlay = document.getElementById("startOverlay");
+  const overOverlay = document.getElementById("overOverlay");
+  const overTitle = document.getElementById("overTitle");
+  const newBestBadge = document.getElementById("newBestBadge");
+  const finalScore = document.getElementById("finalScore");
+  const finalBest = document.getElementById("finalBest");
+  const overStepInfo = document.getElementById("overStepInfo");
+  const reviveBtn = document.getElementById("reviveBtn");
+  const retryBtn = document.getElementById("retryBtn");
+  const shareCardBtn = document.getElementById("shareCardBtn");
+  const cardMsg = document.getElementById("cardMsg");
+  const openBoardFromOver = document.getElementById("openBoardFromOver");
+  const boardModal = document.getElementById("boardModal");
+  const tierGrid = document.getElementById("tierGrid");
+  const adList = document.getElementById("adList");
+  const muteBtn = document.getElementById("muteBtn");
+  const langBtn = document.getElementById("langBtn");
+  const turnBtn = document.getElementById("turnBtn");
+  const climbBtn = document.getElementById("climbBtn");
+  const adFloorInput = document.getElementById("adFloorInput");
+  const adTextInput = document.getElementById("adTextInput");
+  const adTagInput = document.getElementById("adTagInput");
+  const swatchRow = document.getElementById("swatchRow");
+  const adSaveMsg = document.getElementById("adSaveMsg");
+  const adModal = document.getElementById("adModal");
+  const adCount = document.getElementById("adCount");
+  const adBar = document.getElementById("adBar");
+  const adCreativeTitle = document.getElementById("adCreativeTitle");
+  const adCreativeSub = document.getElementById("adCreativeSub");
+  const adSkipBtn = document.getElementById("adSkipBtn");
+
+  bestNum.textContent = String(bestScore);
+  muteBtn.textContent = muted ? "🔇" : "🔊";
+  let selectedSwatch = customAd ? customAd.color : SWATCHES[0];
+
+  /* ============================================================
+   * 4b. Language switch (KR / EN) — DOM, canvas copy, modals, card
+   * ============================================================ */
+  let cardMsgKey = null;            // null | "ok" | "err"
+  let adMsgState = null;            // null | { kind: "empty" } | { kind: "ok", floor, text }
+
+  function applyCardMsg() {
+    const S = L10N[lang];
+    if (cardMsgKey === "ok") cardMsg.textContent = S.cardMsgOk;
+    else if (cardMsgKey === "err") cardMsg.textContent = S.cardMsgErr;
+    else cardMsg.textContent = "";
+  }
+  function applyAdSaveMsg() {
+    const S = L10N[lang];
+    if (!adMsgState) { adSaveMsg.textContent = ""; return; }
+    if (adMsgState.kind === "empty") adSaveMsg.textContent = S.saveEmpty;
+    else if (adMsgState.kind === "ok") adSaveMsg.textContent = S.saveOk(adMsgState.floor, adMsgState.text);
+  }
+  function updateOverTitle() {
+    const S = L10N[lang];
+    overTitle.textContent = failReason === "time" ? S.overTitleTime : S.overTitleMiss;
+  }
+  function updateOverStepInfo() {
+    const S = L10N[lang];
+    const f = lastFallFloor;
+    const hitAd = getAdForFloor(f) || getAdForFloor(f - 1);
+    if (hitAd) overStepInfo.textContent = S.overStepAd(hitAd);
+    else overStepInfo.textContent = S.overStepEmpty(f);
+  }
+
+  function applyLang() {
+    const S = L10N[lang];
+    try { if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute("lang", lang); } catch (e) {}
+    try { document.title = S.docTitle; } catch (e) {}
+    const tNodes = document.querySelectorAll("[data-i18n]");
+    for (let i = 0; i < tNodes.length; i++) tNodes[i].textContent = S[tNodes[i].getAttribute("data-i18n")];
+    const hNodes = document.querySelectorAll("[data-i18n-html]");
+    for (let i = 0; i < hNodes.length; i++) hNodes[i].innerHTML = S[hNodes[i].getAttribute("data-i18n-html")];
+    const pNodes = document.querySelectorAll("[data-i18n-ph]");
+    for (let i = 0; i < pNodes.length; i++) pNodes[i].setAttribute("placeholder", S[pNodes[i].getAttribute("data-i18n-ph")]);
+    const aNodes = document.querySelectorAll("[data-i18n-aria]");
+    for (let i = 0; i < aNodes.length; i++) aNodes[i].setAttribute("aria-label", S[aNodes[i].getAttribute("data-i18n-aria")]);
+    const altNodes = document.querySelectorAll("[data-i18n-alt]");
+    for (let i = 0; i < altNodes.length; i++) altNodes[i].setAttribute("alt", S[altNodes[i].getAttribute("data-i18n-alt")]);
+    langBtn.textContent = lang === "ko" ? "EN" : "KR";
+    updateOverTitle();
+    updateOverStepInfo();
+    updateReviveBtn();
+    renderTiers();
+    renderBoard();
+    updateAdModalUI();
+    applyCardMsg();
+    applyAdSaveMsg();
+  }
+
+  function refreshLocalizedAds() {
+    const S = L10N[lang];
+    for (let i = 1; i < stairs.length; i++) stairs[i].ad = getAdForFloor(stairs[i].floor);
+    for (let i = 0; i < runAds.length; i++) {
+      const a = runAds[i];
+      if (a.custom) continue;
+      if (customAd && customAd.floor === a.floor) continue;
+      const fresh = getAdForFloor(a.floor);
+      if (fresh) runAds[i] = { floor: fresh.floor, text: fresh.text, color: fresh.color, fg: fresh.fg, tag: fresh.tag || "", empty: !!fresh.empty, custom: false };
+    }
+    for (let i = 0; i < floats.length; i++) {
+      const fl = floats[i];
+      if (!fl.key) continue;
+      if (fl.key === "cheer") fl.text = S.floatCheer;
+      else if (fl.key === "revive") fl.text = S.floatRevive;
+      else if (fl.key.indexOf("ad:") === 0) {
+        const f = parseInt(fl.key.slice(3), 10);
+        if (!(customAd && customAd.floor === f)) {
+          const a = getAdForFloor(f);
+          if (a) fl.text = a.text;
+        }
+      }
+    }
+    if (banner) {
+      banner.text = S.bannerText(banner.floor);
+      banner.sub = S.bannerSub(banner.floor);
+    }
+    applyToastLang();
+  }
+
+  function setLang(next, persist) {
+    if (next !== "ko" && next !== "en") return;
+    if (persist) lsSet(LS_LANG, next);
+    if (next === lang) return;
+    lang = next;
+    refreshLocalizedAds();
+    applyLang();
+  }
+
+  /* ============================================================
+   * 5. Game state & geometry
+   * ============================================================ */
+  let W = 0, H = 0, DPR = 1;
+  let state = "ready";             // ready | playing | over | ad
+  let stairs = [];
+  let playerStep = 0;
+  let playerDir = 1;
+  let score = 0;
+  let combo = 0;
+  let energy = 100;
+  let lastTs = 0;
+  let camX = 0, camY = 0;
+  let jumpT = 1;
+  let shakeT = 0;
+  let hitstopT = 0;
+  let flashT = 0;
+  let failT = 0;
+  let failReason = "";
+  let particles = [];
+  let floats = [];
+  let rings = [];
+  let banner = null;
+  let clouds = [];
+  let toastTimer = null;
+  let lastFallFloor = 1;
+  let reviveUsed = false;
+  let runAds = [];
+  let newBest = false;
+  let zoneShown = {};
+  let guideHint = null;
+  let boardOpen = false;
+  let adOpen = false;
+  let adTimer = null;
+  let adRemain = 3;
+  let shoot = null;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth || 390;
+    H = window.innerHeight || 844;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    initClouds();
+    initCity();
+  }
+
+  function initClouds() {
+    clouds = [];
+    for (let i = 0; i < 8; i++) {
+      clouds.push({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.72,
+        s: 0.65 + Math.random() * 0.9,
+        v: 8 + Math.random() * 14
+      });
+    }
+  }
+
+  function stairW() { return Math.min(112, Math.max(88, Math.round(W * 0.22))); }
+  function stepSize() {
+    const dx = Math.min(92, Math.max(66, Math.round(W * 0.19)));
+    const dy = Math.round(dx * 0.62);
+    return { dx: dx, dy: dy };
+  }
+
+  function resetStairs() {
+    const sz = stepSize();
+    const dx = sz.dx, dy = sz.dy;
+    stairs = [{ floor: 0, x: 0, y: 0, dir: 1, ad: null, cheer: true }];
+    const forced = { 1: 1, 2: -1, 3: -1 }; // tutorial: ▲, ↺, ▲
+    let curDir = 1, streak = 0;
+    for (let i = 1; i <= 260; i++) {
+      if (forced[i] !== undefined) {
+        curDir = forced[i];
+        streak = 0;
+      } else {
+        const turnChance = streak >= 4 ? 0.8 : streak >= 2 ? 0.45 : 0.25;
+        if (Math.random() < turnChance) {
+          curDir = -curDir;
+          streak = 0;
+        }
+      }
+      streak++;
+      const prev = stairs[i - 1];
+      stairs.push({
+        floor: i,
+        x: prev.x + curDir * dx,
+        y: prev.y - dy,
+        dir: curDir,
+        ad: getAdForFloor(i),
+        cheer: i > 0 && i % 10 === 0
+      });
+    }
+  }
+
+  function ensureStairsAhead() {
+    const sz = stepSize();
+    const dx = sz.dx, dy = sz.dy;
+    while (stairs.length < playerStep + 60) {
+      const prev = stairs[stairs.length - 1];
+      const nextFloor = prev.floor + 1;
+      const curDir = Math.random() < 0.42 ? -prev.dir : prev.dir;
+      stairs.push({
+        floor: nextFloor,
+        x: prev.x + curDir * dx,
+        y: prev.y - dy,
+        dir: curDir,
+        ad: getAdForFloor(nextFloor),
+        cheer: nextFloor % 10 === 0
+      });
+    }
+  }
+
+  /* ============================================================
+   * 6. Helpers: toast, particles, floats, rings
+   * ============================================================ */
+  let toastSpec = null; // what the currently visible toast is about, so a KR/EN toggle can re-word it
+  function showToast(text, spec) {
+    adToast.textContent = text;
+    toastSpec = spec || null;
+    adToast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { adToast.classList.remove("show"); toastSpec = null; }, 1500);
+  }
+  function applyToastLang() {
+    if (!toastSpec) return;
+    const S = L10N[lang];
+    let txt = adToast.textContent;
+    if (toastSpec.kind === "milestone") txt = S.toastMilestone(toastSpec.f);
+    else if (toastSpec.kind === "cheer") txt = S.toastCheer(toastSpec.f);
+    else if (toastSpec.kind === "adEmpty") txt = S.toastAdEmpty(toastSpec.f, toastSpec.price);
+    else if (toastSpec.kind === "ad") {
+      if (toastSpec.custom) txt = S.toastAd({ floor: toastSpec.f, text: toastSpec.text, tag: toastSpec.tag });
+      else {
+        const a = getAdForFloor(toastSpec.f);
+        if (a) txt = S.toastAd(a);
+      }
+    } else if (toastSpec.kind === "zone") {
+      const zs = S.zones;
+      for (let i = 0; i < zs.length; i++) if (zs[i].key === toastSpec.key) txt = zs[i].msg;
+    } else if (toastSpec.kind === "revive") txt = S.toastRevive;
+    adToast.textContent = txt;
+  }
+
+  function spawnParticles(wx, wy, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 120;
+      particles.push({
+        x: wx, y: wy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 70,
+        g: 320,
+        r: 3 + Math.random() * 4,
+        life: 0.45 + Math.random() * 0.25,
+        age: 0,
+        color: color,
+        shape: "dot"
+      });
+    }
+  }
+  function spawnFlames(wx, wy, count) {
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: wx + (Math.random() - 0.5) * 30,
+        y: wy + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 34,
+        vy: -60 - Math.random() * 80,
+        g: -20,
+        r: 4 + Math.random() * 3,
+        life: 0.4 + Math.random() * 0.28,
+        age: 0,
+        color: i % 2 === 0 ? "#ffb703" : "#ff6b35",
+        shape: "flame"
+      });
+    }
+  }
+  function spawnStars(wx, wy, count) {
+    const cols = ["#ffe066", "#ff8fab", "#74c0fc", "#b197fc", "#ffffff", "#69db7c"];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 60 + Math.random() * 230;
+      particles.push({
+        x: wx, y: wy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 90,
+        g: 260,
+        r: 5 + Math.random() * 6,
+        life: 0.55 + Math.random() * 0.35,
+        age: 0,
+        color: cols[i % cols.length],
+        shape: "star"
+      });
+    }
+  }
+  function addRing(wx, wy, color) {
+    rings.push({ x: wx, y: wy, r: 10, vr: 230, life: 0.5, age: 0, color: color });
+  }
+  function addFloat(wx, wy, text, color, size, key) {
+    floats.push({ x: wx, y: wy, text: text, color: color || "#fff", size: size || 15, age: 0, life: 0.82, key: key || null });
+  }
+  function drawStarShape(g, cx, cy, r1, r2, n, color) {
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const rr = i % 2 === 0 ? r1 : r2;
+      const a = -Math.PI / 2 + (i * Math.PI) / n;
+      const px = cx + Math.cos(a) * rr;
+      const py = cy + Math.sin(a) * rr;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+    }
+    g.closePath();
+    g.fillStyle = color;
+    g.fill();
+  }
+  function drawCrown(g, cx, cy, r, color) {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(cx - r, cy + r * 0.7);
+    g.lineTo(cx - r * 1.1, cy - r * 0.55);
+    g.lineTo(cx - r * 0.4, cy + r * 0.02);
+    g.lineTo(cx, cy - r * 0.85);
+    g.lineTo(cx + r * 0.4, cy + r * 0.02);
+    g.lineTo(cx + r * 1.1, cy - r * 0.55);
+    g.lineTo(cx + r, cy + r * 0.7);
+    g.closePath();
+    g.fill();
+  }
+
+  /* ============================================================
+   * 7. Sky / background (dynamic by altitude)
+   * ============================================================ */
+  const SKY_KEYS = [
+    { f: 0,   top: [64, 158, 255],  bot: [186, 228, 255], sun: 1,   sunX: 0.80, sunY: 0.16, cloud: 0.85, birds: 0,   city: 0,    stars: 0,    aurora: 0,    moon: 0 },
+    { f: 14,  top: [74, 168, 255],  bot: [200, 236, 255], sun: 1,   sunX: 0.82, sunY: 0.20, cloud: 0.80, birds: 0,   city: 0,    stars: 0,    aurora: 0,    moon: 0 },
+    { f: 22,  top: [255, 122, 84],  bot: [255, 206, 120], sun: 1,   sunX: 0.74, sunY: 0.56, cloud: 0.55, birds: 0.9, city: 0.10, stars: 0.05, aurora: 0,    moon: 0 },
+    { f: 30,  top: [104, 64, 140],  bot: [246, 142, 112], sun: 0.4, sunX: 0.66, sunY: 0.80, cloud: 0.28, birds: 0.7, city: 0.55, stars: 0.3,  aurora: 0,    moon: 0.15 },
+    { f: 40,  top: [26, 32, 84],    bot: [84, 62, 136],   sun: 0,   sunX: 0.5,  sunY: 0.9,  cloud: 0.08, birds: 0.1, city: 1,    stars: 0.8,  aurora: 0.35, moon: 0.8 },
+    { f: 52,  top: [8, 12, 36],     bot: [26, 38, 92],    sun: 0,   sunX: 0.5,  sunY: 0.9,  cloud: 0,    birds: 0,   city: 0.95, stars: 1,    aurora: 1,    moon: 1 },
+    { f: 120, top: [5, 8, 28],      bot: [20, 28, 74],    sun: 0,   sunX: 0.5,  sunY: 0.9,  cloud: 0,    birds: 0,   city: 0.75, stars: 1,    aurora: 1,    moon: 1 }
+  ];
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerpColor(c1, c2, t) {
+    return [
+      Math.round(lerp(c1[0], c2[0], t)),
+      Math.round(lerp(c1[1], c2[1], t)),
+      Math.round(lerp(c1[2], c2[2], t))
+    ];
+  }
+  function rgb(c) { return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
+
+  function skyParams(f) {
+    const K = SKY_KEYS;
+    let i = 0;
+    while (i < K.length - 2 && f >= K[i + 1].f) i++;
+    const a = K[i], b = K[i + 1];
+    const t = clamp((f - a.f) / (b.f - a.f), 0, 1);
+    return {
+      top: lerpColor(a.top, b.top, t),
+      bot: lerpColor(a.bot, b.bot, t),
+      sun: lerp(a.sun, b.sun, t),
+      sunX: lerp(a.sunX, b.sunX, t),
+      sunY: lerp(a.sunY, b.sunY, t),
+      cloud: lerp(a.cloud, b.cloud, t),
+      birds: lerp(a.birds, b.birds, t),
+      city: lerp(a.city, b.city, t),
+      stars: lerp(a.stars, b.stars, t),
+      aurora: lerp(a.aurora, b.aurora, t),
+      moon: lerp(a.moon, b.moon, t)
+    };
+  }
+
+  let cityFar = [], cityNear = [];
+  function initCity() {
+    cityFar = [];
+    cityNear = [];
+    function gen(arr, minH, maxH, minW, maxW, gap) {
+      let x = -90;
+      let seed = 7 + arr.length * 13 + gap;
+      while (x < W + 170) {
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        const w = minW + (seed % Math.max(1, maxW - minW));
+        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+        const h = minH + (seed % Math.max(1, maxH - minH));
+        arr.push({ x: x, w: w, h: h, seed: seed });
+        x += w + gap;
+      }
+    }
+    gen(cityFar, Math.round(H * 0.10), Math.round(H * 0.20), 34, 70, 8);
+    gen(cityNear, Math.round(H * 0.07), Math.round(H * 0.15), 44, 86, 6);
+  }
+
+  function drawSkyline(alpha, floorVal, now) {
+    const par = (floorVal * 1.6) % 90;
+    ctx.globalAlpha = alpha * 0.55;
+    ctx.fillStyle = "#161d45";
+    for (let i = 0; i < cityFar.length; i++) {
+      const b = cityFar[i];
+      ctx.fillRect(b.x - par * 0.4, H - b.h - 40, b.w, b.h + 70);
+    }
+    ctx.globalAlpha = alpha * 0.9;
+    for (let i = 0; i < cityNear.length; i++) {
+      const b = cityNear[i];
+      const x = b.x - par * 0.8;
+      ctx.fillStyle = "#0d1330";
+      ctx.fillRect(x, H - b.h - 10, b.w, b.h + 50);
+      const cols = Math.floor((b.w - 10) / 13);
+      const rows = Math.floor((b.h - 14) / 16);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const lit = ((r * 7 + c * 13 + b.seed) % 5) < 2;
+          if (!lit) continue;
+          const tw = 0.55 + 0.45 * Math.sin(now * 1.5 + r * 1.3 + c * 0.9 + (b.seed % 10));
+          ctx.fillStyle = "rgba(255,214,102," + (0.78 * tw).toFixed(2) + ")";
+          ctx.fillRect(x + 7 + c * 13, H - b.h - 2 + r * 16, 6, 8);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawAurora(alpha, now) {
+    const bands = [
+      { base: 0.15, h: 112, hue: 150, amp: 34, sp: 0.55 },
+      { base: 0.23, h: 132, hue: 188, amp: 44, sp: 0.42 },
+      { base: 0.32, h: 92,  hue: 280, amp: 28, sp: 0.66 }
+    ];
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let k = 0; k < bands.length; k++) {
+      const b = bands[k];
+      const yBase = H * b.base;
+      const step = 24;
+      ctx.beginPath();
+      let first = true;
+      for (let x = -24; x <= W + 24; x += step) {
+        const y = yBase + Math.sin(x * 0.011 + now * b.sp) * b.amp + Math.sin(x * 0.0043 - now * b.sp * 0.7 + b.hue) * b.amp * 0.5;
+        if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+      }
+      for (let x = W + 24; x >= -24; x -= step) {
+        const y = yBase + b.h + Math.sin(x * 0.011 + now * b.sp) * b.amp + Math.sin(x * 0.0043 - now * b.sp * 0.7 + b.hue) * b.amp * 0.5 + Math.sin(x * 0.02 + now) * 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, yBase - 40, 0, yBase + b.h + 40);
+      g.addColorStop(0, "hsla(" + b.hue + ",100%,70%,0)");
+      g.addColorStop(0.35, "hsla(" + b.hue + ",100%,68%," + (0.34 * alpha).toFixed(2) + ")");
+      g.addColorStop(1, "hsla(" + b.hue + ",100%,60%,0)");
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function updateShoot(dt, starsAlpha) {
+    if (!shoot && starsAlpha > 0.7 && dt > 0 && Math.random() < dt * 0.5) {
+      shoot = {
+        x: W * (0.15 + Math.random() * 0.7),
+        y: H * (0.05 + Math.random() * 0.25),
+        vx: -160 - Math.random() * 120,
+        vy: 90 + Math.random() * 60,
+        age: 0,
+        life: 0.55
+      };
+    }
+    if (shoot) {
+      shoot.age += dt;
+      shoot.x += shoot.vx * dt;
+      shoot.y += shoot.vy * dt;
+      if (shoot.age >= shoot.life) shoot = null;
+    }
+  }
+  function drawShoot() {
+    if (!shoot) return;
+    const a = 1 - shoot.age / shoot.life;
+    const tx = shoot.x - shoot.vx * 0.16;
+    const ty = shoot.y - shoot.vy * 0.16;
+    const g = ctx.createLinearGradient(shoot.x, shoot.y, tx, ty);
+    g.addColorStop(0, "rgba(255,255,255," + (0.9 * a).toFixed(2) + ")");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(shoot.x, shoot.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+  }
+
+  function drawSky(floorVal, now, camY) {
+    const p = skyParams(floorVal);
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, rgb(p.top));
+    grad.addColorStop(1, rgb(p.bot));
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    if (p.aurora > 0.02) drawAurora(p.aurora, now);
+
+    if (p.stars > 0.02) {
+      for (let i = 0; i < 56; i++) {
+        const sx = (i * 97 + 31) % W;
+        const sy = (i * 61 + 17) % Math.floor(H * 0.74);
+        const tw = 0.65 + 0.35 * Math.sin(now * 2.2 + i * 1.7);
+        const r = i % 5 === 0 ? 2.4 : i % 3 === 0 ? 1.8 : 1.2;
+        ctx.globalAlpha = p.stars * tw;
+        ctx.fillStyle = i % 7 === 0 ? "#ffe9a8" : "#fffdf2";
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      drawShoot();
+    }
+
+    if (p.moon > 0.03) {
+      const mx = W * 0.80, my = H * 0.16;
+      ctx.globalAlpha = p.moon;
+      ctx.fillStyle = "rgba(255,247,214,0.16)";
+      ctx.beginPath();
+      ctx.arc(mx, my, 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff6d2";
+      ctx.beginPath();
+      ctx.arc(mx, my, 27, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(206,192,150,0.6)";
+      ctx.beginPath();
+      ctx.arc(mx - 8, my - 6, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(mx + 9, my + 5, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(mx - 2, my + 12, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    if (p.sun > 0.02) {
+      const sx = W * p.sunX, sy = H * p.sunY;
+      ctx.globalAlpha = p.sun;
+      const sg = ctx.createRadialGradient(sx, sy, 8, sx, sy, 120);
+      sg.addColorStop(0, "rgba(255,244,180,0.95)");
+      sg.addColorStop(0.35, "rgba(255,214,120,0.5)");
+      sg.addColorStop(1, "rgba(255,200,90,0)");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 120, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff3b0";
+      ctx.beginPath();
+      ctx.arc(sx, sy, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    if (p.city > 0.02) drawSkyline(p.city, floorVal, now);
+
+    if (p.cloud > 0.02) {
+      for (let i = 0; i < clouds.length; i++) {
+        const c = clouds[i];
+        ctx.save();
+        ctx.globalAlpha = p.cloud * (0.55 + 0.22 * c.s);
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.s, c.s);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.arc(22, -8, 26, 0, Math.PI * 2);
+        ctx.arc(48, 0, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    if (p.birds > 0.02) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(60,30,40," + (0.75 * p.birds).toFixed(2) + ")";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 4; i++) {
+        const bx = ((now * 28 + i * 137) % (W + 70)) - 35;
+        const by = H * (0.24 + 0.085 * (i % 3)) + Math.sin(now * 1.3 + i) * 10;
+        const flap = Math.sin(now * 9 + i * 1.7) * 5;
+        ctx.beginPath();
+        ctx.moveTo(bx - 9, by - flap);
+        ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+        ctx.quadraticCurveTo(bx + 3, by - 3, bx + 9, by - flap);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  /* ============================================================
+   * 8. Stairs, guides, marquee, characters
+   * ============================================================ */
+  function drawGuideBadge(cx, cy, kind, big, now) {
+    const r = big ? 18 : 13;
+    cy += big ? Math.sin(now * 6) * 3 : 0;
+    ctx.save();
+    ctx.shadowColor = "rgba(8,16,40,0.4)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = kind === "turn" ? "#2b59c3" : "#ff6b35";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.95)";
+    ctx.lineWidth = big ? 3 : 2.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#fff";
+    if (kind === "climb") {
+      const a = r * 0.54;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - a);
+      ctx.lineTo(cx + a, cy + a * 0.72);
+      ctx.lineTo(cx - a, cy + a * 0.72);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      const rr0 = r * 0.52;
+      ctx.lineWidth = big ? 3.4 : 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(cx, cy, rr0, -Math.PI * 0.35, Math.PI * 1.05);
+      ctx.stroke();
+      const a1 = Math.PI * 1.05;
+      const ca = Math.cos(a1), sa = Math.sin(a1);
+      const ex = cx + ca * rr0, ey = cy + sa * rr0;
+      const tx = -sa, ty = ca;
+      const hs = big ? 5.5 : 4.4;
+      ctx.beginPath();
+      ctx.moveTo(ex + tx * hs, ey + ty * hs);
+      ctx.lineTo(ex + ca * hs, ey + sa * hs);
+      ctx.lineTo(ex - ca * hs, ey - sa * hs);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawMarquee(sx, sy, bw, depth, floor, now) {
+    const hue = (now * 140 + floor * 23) % 360;
+    ctx.save();
+    ctx.shadowColor = "hsl(" + Math.floor(hue) + ",100%,60%)";
+    ctx.shadowBlur = 16 + Math.sin(now * 5 + floor) * 5;
+    ctx.strokeStyle = "hsl(" + Math.floor(hue) + ",100%,66%)";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2 - 4, sy - 10, bw + 8, depth + 30, 10);
+    ctx.stroke();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.92)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2 - 1, sy - 7, bw + 2, depth + 24, 8);
+    ctx.stroke();
+    ctx.restore();
+
+    const blb = 10;
+    const lit = Math.floor(now * 10) % blb;
+    const lit2 = (lit + 5) % blb;
+    for (let i = 0; i < blb; i++) {
+      const px = sx - bw / 2 + (i + 0.5) * (bw / blb);
+      for (let row = 0; row < 2; row++) {
+        const py = row === 0 ? sy - 9 : sy + depth + 17;
+        const on = i === lit || i === lit2;
+        ctx.beginPath();
+        ctx.arc(px, py, on ? 3.2 : 2.2, 0, Math.PI * 2);
+        if (on) {
+          ctx.save();
+          ctx.shadowColor = "#fff3a0";
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = "#fffbe6";
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "hsl(" + Math.floor((hue + i * 36) % 360) + ",90%,72%)";
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  function drawSprite(im, fb, cx, baseY, h, faceDir) {
+    const ar = spriteAspect(im, fb);
+    const w = h * ar;
+    ctx.save();
+    ctx.translate(cx, baseY);
+    if (faceDir < 0) ctx.scale(-1, 1);
+    if (imgReady(im)) ctx.drawImage(im, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+
+  function drawStair(s, sx, sy, now, isNext) {
+    const bw = stairW();
+    const depth = 18;
+    const ad = s.ad;
+    const landmark = LANDMARKS.indexOf(s.floor) >= 0 && s.floor > 0;
+
+    // Shadow
+    ctx.fillStyle = "rgba(10, 22, 48, 0.14)";
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2 + 4, sy + 12, bw, depth + 12, 8);
+    ctx.fill();
+
+    // Front billboard face
+    ctx.fillStyle = ad ? ad.color : "#fffdf7";
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2, sy, bw, depth + 8, 7);
+    ctx.fill();
+
+    // Bottom depth edge
+    ctx.fillStyle = ad ? "rgba(15,23,42,0.28)" : "#d9d0be";
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2, sy + depth + 2, bw, 8, [0, 0, 7, 7]);
+    ctx.fill();
+
+    // Top deck highlight
+    ctx.fillStyle = ad && !ad.empty ? "rgba(255,255,255,0.26)" : "#ffffff";
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2, sy - 5, bw, 11, [7, 7, 2, 2]);
+    ctx.fill();
+
+    // Border
+    ctx.strokeStyle = ad && ad.empty ? "#94a3b8" : "rgba(15,23,42,0.16)";
+    ctx.lineWidth = ad && ad.empty ? 2 : 1.2;
+    if (ad && ad.empty) ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2, sy - 5, bw, depth + 15, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Copy
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (ad) {
+      ctx.fillStyle = ad.fg || "#fff";
+      let fs = 12;
+      ctx.font = "800 " + fs + 'px "Pretendard", sans-serif';
+      while (ctx.measureText(ad.text).width > bw - 9 && fs > 7) {
+        fs -= 0.5;
+        ctx.font = "800 " + fs + 'px "Pretendard", sans-serif';
+      }
+      ctx.fillText(ad.text, sx, sy + 14);
+    } else if (s.floor === 0) {
+      ctx.fillStyle = "#6b7280";
+      ctx.font = '700 10.5px "Pretendard", sans-serif';
+      ctx.fillText("START · 0F", sx, sy + 14);
+    } else {
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = '700 9.5px "Pretendard", sans-serif';
+      ctx.fillText(L10N[lang].stairOpen(s.floor), sx, sy + 14);
+    }
+
+    // Floor tag
+    if (s.floor > 0) {
+      ctx.fillStyle = landmark ? "rgba(17,24,39,0.9)" : "rgba(15,23,42,0.72)";
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2 + 2, sy - 17, 30, 13, 4);
+      ctx.fill();
+      ctx.fillStyle = landmark ? "#ffe066" : "#ffffff";
+      ctx.font = '800 8.5px "Pretendard", sans-serif';
+      ctx.fillText(s.floor + "F", sx - bw / 2 + 17, sy - 10);
+    }
+
+    // Landmark marquee + crown/star
+    if (landmark) {
+      drawMarquee(sx, sy, bw, depth, s.floor, now);
+      const bx = sx + bw / 2 - 13, by = sy - 11;
+      if (s.floor >= 50) drawCrown(ctx, bx, by, 6.5, "#ffd43b");
+      else drawStarShape(ctx, bx, by, 7, 3.2, 5, "#ffd43b");
+    }
+
+    // Guide badges on the first 3 (upcoming) stairs — pinned to the side of the billboard
+    if (s.floor >= 1 && s.floor <= GUIDE_MAX && score < GUIDE_MAX && s.floor > playerStep) {
+      const prevStair = stairs[s.floor - 1] || { dir: 1, x: s.x - 1 };
+      const kind = s.dir === prevStair.dir ? "climb" : "turn";
+      const side = s.x >= prevStair.x ? 1 : -1;
+      const gx = sx + side * (bw / 2 + (isNext ? 22 : 16));
+      const gy = sy + 6;
+      if (gx > -30 && gx < W + 30) drawGuideBadge(gx, gy, kind, isNext, now);
+    }
+
+    // Small pointer above the next stair
+    if (isNext && !(s.floor <= GUIDE_MAX && score < GUIDE_MAX)) {
+      const py = sy - 26 + Math.sin(now * 6) * 3;
+      ctx.fillStyle = "rgba(255,255,255,0.94)";
+      ctx.strokeStyle = "rgba(15,23,42,0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sx - 6, py - 6);
+      ctx.lineTo(sx + 6, py - 6);
+      ctx.lineTo(sx, py + 3);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // 14yo Reyong cheering (every 10th floor & on start step)
+    if (s.cheer) {
+      const bob = Math.sin(now * 5.5 + s.floor) * 2.4;
+      const rh = 50;
+      const rw = rh * spriteAspect(IMG.reyong, AR.reyong);
+      const dir = s.floor === 0 ? 1 : -1;
+      const rx = sx + (s.floor === 0 ? -(bw / 2 + rw * 0.42) : (bw / 2 + rw * 0.42));
+      if (s.floor === 0) {
+        // soft glow under Reyong's feet
+        ctx.fillStyle = "rgba(0,0,0,0.14)";
+        ctx.beginPath();
+        ctx.ellipse(rx, sy + 12, 14, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawSprite(IMG.reyong, AR.reyong, rx, sy + 9 + bob, rh, dir);
+    }
+  }
+
+  function drawRay(now, originX, originY) {
+    const target = stairs[playerStep] || { x: 0, y: 0 };
+    const sx = originX + target.x;
+    const sy = originY + target.y;
+
+    // Shadow stays on the stair
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 12, 20, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    const H0 = 58;
+    const hop = jumpT < 1 ? Math.sin(jumpT * Math.PI) * 28 : 0;
+    let scx = 1, scy = 1;
+    if (jumpT < 1) {
+      const p = jumpT;
+      if (p < 0.22) {
+        const k = p / 0.22;
+        scy = 0.8 + 0.2 * k;
+        scx = 1.16 - 0.16 * k;
+      } else if (p < 0.72) {
+        const k = (p - 0.22) / 0.5;
+        const s = Math.sin(k * Math.PI);
+        scy = 1 + 0.14 * s;
+        scx = 1 - 0.1 * s;
+      } else {
+        const k = (p - 0.72) / 0.28;
+        const s = Math.sin(k * Math.PI);
+        scy = 1 - 0.16 * s;
+        scx = 1 + 0.12 * s;
+      }
+    } else if (state === "ready") {
+      const s = Math.sin(now * 3.2) * 0.03;
+      scy = 1 + s;
+      scx = 1 - s * 0.6;
+    }
+
+    const useJump = jumpT < 1 && jumpT > 0.1;
+    const im = useJump ? IMG.rayJump : IMG.rayIdle;
+    const fb = useJump ? AR.jump : AR.idle;
+    const ar = spriteAspect(im, fb);
+    const h = H0 * (useJump ? 0.92 : 1) * scy;
+    const w = H0 * ar * (useJump ? 0.98 : 1) * scx;
+
+    ctx.save();
+    ctx.translate(sx, sy + 6 - hop);
+    ctx.scale(playerDir < 0 ? -1 : 1, 1);
+    if (state === "over" && failReason === "miss" && failT > 0) {
+      ctx.translate(0, failT * 24);
+      ctx.rotate(failT * 0.5 * (playerDir < 0 ? -1 : 1));
+    }
+    if (imgReady(im)) {
+      ctx.drawImage(im, -w / 2, -h, w, h);
+    } else {
+      // placeholder while the local PNG is still decoding
+      ctx.fillStyle = "#f8ecd5";
+      ctx.strokeStyle = "#b08968";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -h / 2, w * 0.4, h * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================
+   * 9. Game flow
+   * ============================================================ */
+  function updateGuideUI() {
+    let hint = null;
+    if (state === "playing" && playerStep < GUIDE_MAX) {
+      const ns = stairs[playerStep + 1];
+      if (ns) hint = ns.dir !== playerDir ? "turn" : "climb";
+    }
+    guideHint = hint;
+    turnBtn.classList.toggle("hint", hint === "turn");
+    climbBtn.classList.toggle("hint", hint === "climb");
+  }
+
+  function updateReviveBtn() {
+    const S = L10N[lang];
+    if (reviveUsed) {
+      reviveBtn.disabled = true;
+      reviveBtn.classList.add("used");
+      reviveBtn.innerHTML = S.reviveUsed;
+    } else {
+      reviveBtn.disabled = false;
+      reviveBtn.classList.remove("used");
+      reviveBtn.innerHTML = S.reviveBtnHtml;
+    }
+  }
+
+  function startGame() {
+    ensureAudio();
+    state = "playing";
+    playerStep = 0;
+    playerDir = 1;
+    score = 0;
+    combo = 0;
+    energy = 100;
+    jumpT = 1;
+    shakeT = 0;
+    hitstopT = 0;
+    flashT = 0;
+    failT = 0;
+    failReason = "";
+    particles = [];
+    floats = [];
+    rings = [];
+    banner = null;
+    shoot = null;
+    reviveUsed = false;
+    runAds = [];
+    newBest = false;
+    zoneShown = {};
+    resetStairs();
+    camX = 0;
+    camY = 0;
+    scoreNum.textContent = "0";
+    comboNum.textContent = "0";
+    bestNum.textContent = String(bestScore);
+    timerBar.style.width = "100%";
+    timerBar.classList.remove("danger");
+    startOverlay.classList.add("hidden");
+    overOverlay.classList.add("hidden");
+    newBestBadge.classList.add("hidden");
+    cardMsgKey = null;
+    applyCardMsg();
+    updateReviveBtn();
+    updateGuideUI();
+    sfxStart();
+    startMusic();
+  }
+
+  function failGame(reason) {
+    if (state !== "playing") return;
+    state = "over";
+    failReason = reason;
+    failT = 0;
+    shakeT = 0.28;
+    hitstopT = 0;
+    guideHint = null;
+    updateGuideUI();
+    sfxFail();
+    stopMusic();
+    lastFallFloor = score + 1;
+
+    if (score > bestScore) {
+      bestScore = score;
+      lsSet(LS_BEST, bestScore);
+      newBest = true;
+    }
+    bestNum.textContent = String(bestScore);
+
+    overTitle.textContent = reason === "time" ? L10N[lang].overTitleTime : L10N[lang].overTitleMiss;
+    finalScore.textContent = String(score);
+    finalBest.textContent = String(bestScore);
+    if (newBest && score > 0) newBestBadge.classList.remove("hidden");
+    else newBestBadge.classList.add("hidden");
+
+    updateOverStepInfo();
+    adFloorInput.value = String(clamp(lastFallFloor, 1, 120));
+    updateReviveBtn();
+    cardMsgKey = null;
+    applyCardMsg();
+    overOverlay.classList.remove("hidden");
+  }
+
+  function handleAction(isTurn) {
+    if (state === "ready") {
+      startGame();
+      return;
+    }
+    if (state !== "playing") return;
+
+    const nextDir = isTurn ? -playerDir : playerDir;
+    const nextStair = stairs[playerStep + 1];
+    if (!nextStair) return;
+
+    if (nextDir !== nextStair.dir) {
+      failGame("miss");
+      return;
+    }
+
+    // Success!
+    playerDir = nextDir;
+    playerStep++;
+    score++;
+    combo++;
+    jumpT = 0;
+    energy = Math.min(100, energy + (nextStair.cheer ? 38 : 20));
+    ensureStairsAhead();
+
+    scoreNum.textContent = String(score);
+    scoreNum.classList.remove("pop");
+    void scoreNum.offsetWidth;
+    scoreNum.classList.add("pop");
+    comboNum.textContent = String(combo);
+    bestNum.textContent = String(Math.max(bestScore, score));
+    updateGuideUI();
+    sfxStep(isTurn, combo);
+
+    const ad = nextStair.ad;
+    const pColor = ad ? ad.color : "#fff3bf";
+    spawnParticles(nextStair.x, nextStair.y - 6, pColor, ad ? 12 : 6);
+    if (combo >= 5) spawnFlames(nextStair.x, nextStair.y - 10, Math.min(6, 2 + Math.floor(combo / 5)));
+    if (ad) {
+      runAds.push({
+        floor: nextStair.floor,
+        text: ad.text,
+        color: ad.color,
+        fg: ad.fg || "#fff",
+        tag: ad.tag || "",
+        empty: !!ad.empty,
+        custom: !!ad.custom
+      });
+    }
+
+    const S = L10N[lang];
+    const isLandmark = LANDMARKS.indexOf(nextStair.floor) >= 0;
+    if (isLandmark) {
+      hitstopT = nextStair.floor >= 100 ? 0.24 : nextStair.floor >= 50 ? 0.18 : 0.12;
+      flashT = 0.22;
+      spawnStars(nextStair.x, nextStair.y - 24, 26);
+      addRing(nextStair.x, nextStair.y - 8, "#ffe066");
+      banner = {
+        floor: nextStair.floor,
+        text: S.bannerText(nextStair.floor),
+        sub: S.bannerSub(nextStair.floor),
+        age: 0,
+        life: 1.2
+      };
+      sfxMilestone();
+      sfxCheer();
+    } else if (nextStair.cheer) {
+      spawnStars(nextStair.x, nextStair.y - 24, 10);
+      sfxCheer();
+    }
+
+    if (nextStair.cheer) {
+      addFloat(nextStair.x, nextStair.y - 100, S.floatCheer, "#ffd43b", 17, "cheer");
+    }
+    if (ad) addFloat(nextStair.x, nextStair.y - 84, ad.text, "#ffffff", 14, ad.custom ? null : "ad:" + nextStair.floor);
+
+    let toasted = false;
+    if (isLandmark) {
+      showToast(S.toastMilestone(nextStair.floor), { kind: "milestone", f: nextStair.floor });
+      toasted = true;
+    } else if (nextStair.cheer) {
+      showToast(S.toastCheer(nextStair.floor), { kind: "cheer", f: nextStair.floor });
+      toasted = true;
+    } else if (ad) {
+      if (ad.empty) showToast(S.toastAdEmpty(nextStair.floor, ad.price), { kind: "adEmpty", f: nextStair.floor, price: ad.price });
+      else showToast(S.toastAd(ad), { kind: "ad", f: nextStair.floor, custom: !!ad.custom, text: ad.text, tag: ad.tag || "" });
+      toasted = true;
+    }
+    if (!toasted) {
+      const zones = S.zones;
+      for (let i = 0; i < zones.length; i++) {
+        const z = zones[i];
+        if (score >= z.f && !zoneShown[z.key]) {
+          zoneShown[z.key] = true;
+          showToast(z.msg, { kind: "zone", key: z.key });
+          break;
+        }
+      }
+    }
+  }
+
+  /* ============================================================
+   * 10. Rewarded ad simulation (체험) + revive
+   * ============================================================ */
+  function updateAdModalUI() {
+    const S = L10N[lang];
+    const sec = Math.max(0, Math.ceil(adRemain));
+    adCount.textContent = String(sec);
+    adBar.style.width = Math.round(clamp(1 - adRemain / 3, 0, 1) * 100) + "%";
+    const idx = clamp(3 - sec, 0, 2);
+    adCreativeTitle.textContent = S.adCreatives[idx].t;
+    adCreativeSub.textContent = S.adCreatives[idx].s;
+  }
+
+  function openRewardedAd() {
+    if (state !== "over" || reviveUsed) return;
+    ensureAudio();
+    state = "ad";
+    adOpen = true;
+    adModal.classList.remove("hidden");
+    overOverlay.classList.add("hidden");
+    adRemain = 3;
+    updateAdModalUI();
+    sfxAdTick();
+    let lastSec = 3;
+    if (adTimer) clearInterval(adTimer);
+    adTimer = setInterval(function () {
+      adRemain -= 0.05;
+      const sec = Math.max(0, Math.ceil(adRemain));
+      if (sec !== lastSec) {
+        lastSec = sec;
+        if (sec > 0) sfxAdTick();
+      }
+      if (adRemain <= 0) {
+        adRemain = 0;
+        updateAdModalUI();
+        clearInterval(adTimer);
+        adTimer = null;
+        grantRevive();
+        return;
+      }
+      updateAdModalUI();
+    }, 50);
+  }
+
+  function cancelAd() {
+    if (state !== "ad") return;
+    if (adTimer) { clearInterval(adTimer); adTimer = null; }
+    adOpen = false;
+    state = "over";
+    adModal.classList.add("hidden");
+    overOverlay.classList.remove("hidden");
+    updateReviveBtn();
+    sfxUi();
+  }
+
+  function grantRevive() {
+    if (state !== "ad") return;
+    adOpen = false;
+    reviveUsed = true;
+    state = "playing";
+    adModal.classList.add("hidden");
+    overOverlay.classList.add("hidden");
+    energy = 100;
+    timerBar.style.width = "100%";
+    timerBar.classList.remove("danger");
+    jumpT = 1;
+    failT = 0;
+    failReason = "";
+    const cur = stairs[playerStep] || { x: 0, y: 0 };
+    addFloat(cur.x, cur.y - 104, L10N[lang].floatRevive, "#69db7c", 19, "revive");
+    spawnStars(cur.x, cur.y - 24, 16);
+    addRing(cur.x, cur.y - 8, "#69db7c");
+    sfxRevive();
+    sfxAdReward();
+    showToast(L10N[lang].toastRevive, { kind: "revive" });
+    updateReviveBtn();
+    updateGuideUI();
+    startMusic();
+  }
+
+  /* ============================================================
+   * 11. Record card (1080 x 1350 PNG via <a download>)
+   * ============================================================ */
+  function drawCardStat(g, x, y, w, h, label, value, valColor, hi) {
+    g.fillStyle = "rgba(12,30,70,0.16)";
+    g.beginPath();
+    g.roundRect(x, y + 8, w, h, 34);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,0.95)";
+    g.beginPath();
+    g.roundRect(x, y, w, h, 34);
+    g.fill();
+    if (hi) {
+      g.strokeStyle = "#ffb703";
+      g.lineWidth = 5;
+      g.beginPath();
+      g.roundRect(x + 3, y + 3, w - 6, h - 6, 31);
+      g.stroke();
+    }
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillStyle = "#4e5d75";
+    g.font = '600 30px "Pretendard", sans-serif';
+    g.fillText(label, x + 36, y + 48);
+    g.fillStyle = valColor;
+    g.font = '400 86px "Jua", "Pretendard", sans-serif';
+    g.fillText(value, x + 36, y + 113);
+  }
+
+  function buildRecordCard() {
+    const S = L10N[lang];
+    const CW = 1080, CH = 1350;
+    const c = document.createElement("canvas");
+    c.width = CW;
+    c.height = CH;
+    const g = c.getContext("2d");
+
+    // Background: bright day sky
+    const bg = g.createLinearGradient(0, 0, 0, CH);
+    bg.addColorStop(0, "#2f7cf6");
+    bg.addColorStop(0.42, "#62b4ff");
+    bg.addColorStop(0.78, "#b9e4ff");
+    bg.addColorStop(1, "#ffe2a8");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, CW, CH);
+
+    // Soft clouds
+    g.fillStyle = "rgba(255,255,255,0.34)";
+    const cloudList = [[170, 400, 110], [915, 330, 135], [840, 760, 100], [130, 800, 90], [540, 960, 150], [980, 1080, 80]];
+    for (let i = 0; i < cloudList.length; i++) {
+      const cl = cloudList[i], x = cl[0], y = cl[1], r = cl[2];
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.arc(x + r * 0.85, y + r * 0.2, r * 0.72, 0, Math.PI * 2);
+      g.arc(x - r * 0.85, y + r * 0.24, r * 0.62, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Sparkles
+    const sp = [[90, 300, 16], [990, 230, 20], [250, 520, 12], [840, 480, 14], [960, 620, 10], [120, 1050, 14], [1000, 900, 12], [70, 660, 9], [460, 90, 11], [640, 400, 10]];
+    for (let i = 0; i < sp.length; i++) drawStarShape(g, sp[i][0], sp[i][1], sp[i][2], sp[i][2] * 0.42, 5, "rgba(255,255,255,0.82)");
+
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+
+    // Top pill
+    const pillText = S.cardPill;
+    g.font = '400 34px "Jua", "Pretendard", sans-serif';
+    const pw = g.measureText(pillText).width + 76, ph = 64;
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    g.beginPath();
+    g.roundRect((CW - pw) / 2, 66, pw, ph, 32);
+    g.fill();
+    g.fillStyle = "#1d4ed8";
+    g.fillText(pillText, CW / 2, 66 + ph / 2 + 2);
+
+    // Title (auto-fit so the English title stays inside the card)
+    let titleSize = 108;
+    g.font = '400 ' + titleSize + 'px "Jua", "Pretendard", sans-serif';
+    while (g.measureText(S.cardTitle).width > 950 && titleSize > 60) {
+      titleSize -= 4;
+      g.font = '400 ' + titleSize + 'px "Jua", "Pretendard", sans-serif';
+    }
+    g.lineJoin = "round";
+    g.lineWidth = 16;
+    g.strokeStyle = "#17336e";
+    g.strokeText(S.cardTitle, CW / 2, 212);
+    g.fillStyle = "#ffffff";
+    g.fillText(S.cardTitle, CW / 2, 212);
+
+    // Glow circle + Ray hero
+    g.fillStyle = "rgba(255,255,255,0.24)";
+    g.beginPath();
+    g.arc(540, 560, 258, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,0.30)";
+    g.beginPath();
+    g.arc(540, 560, 218, 0, Math.PI * 2);
+    g.fill();
+
+    const rayH = 436;
+    const rayW = rayH * spriteAspect(IMG.rayHappy, AR.happy);
+    if (imgReady(IMG.rayHappy)) g.drawImage(IMG.rayHappy, 540 - rayW / 2, 748 - rayH, rayW, rayH);
+
+    // Reyong cheering on the left
+    const ryoH = 196;
+    const ryoW = ryoH * spriteAspect(IMG.reyong, AR.reyong);
+    if (imgReady(IMG.reyong)) {
+      g.save();
+      g.translate(150, 738);
+      g.rotate(-0.07);
+      g.drawImage(IMG.reyong, -ryoW / 2, -ryoH, ryoW, ryoH);
+      g.restore();
+    }
+
+    // Stats boxes
+    g.textBaseline = "middle";
+    drawCardStat(g, 56, 774, 470, 168, S.statThis, S.floorUnit(score), "#1a2233", false);
+    drawCardStat(g, 554, 774, 470, 168, S.statBest, S.floorUnit(bestScore), "#b45309", true);
+    if (newBest) {
+      g.fillStyle = "#ff6b35";
+      g.beginPath();
+      g.roundRect(554 + 470 - 126, 774 + 18, 104, 46, 23);
+      g.fill();
+      g.fillStyle = "#ffffff";
+      g.font = '400 26px "Jua", "Pretendard", sans-serif';
+      g.textAlign = "center";
+      g.fillText("NEW!", 554 + 470 - 74, 774 + 18 + 24);
+    }
+
+    // Ads stepped panel
+    const px = 56, py = 968, pw2 = 968, ph2 = 278;
+    g.fillStyle = "rgba(12,30,70,0.16)";
+    g.beginPath();
+    g.roundRect(px, py + 8, pw2, ph2, 36);
+    g.fill();
+    g.fillStyle = "rgba(255,255,255,0.95)";
+    g.beginPath();
+    g.roundRect(px, py, pw2, ph2, 36);
+    g.fill();
+
+    g.textAlign = "left";
+    g.fillStyle = "#1a2233";
+    g.font = '400 36px "Jua", "Pretendard", sans-serif';
+    g.fillText(S.cardAds, px + 36, py + 46);
+    g.textAlign = "right";
+    g.fillStyle = "#64748b";
+    g.font = '700 26px "Pretendard", sans-serif';
+    g.fillText(S.cardCount(runAds.length), px + pw2 - 36, py + 46);
+
+    if (runAds.length === 0) {
+      g.textAlign = "center";
+      g.fillStyle = "#64748b";
+      g.font = '700 28px "Pretendard", sans-serif';
+      g.fillText(S.cardEmpty, CW / 2, py + 165);
+    } else {
+      const shown = runAds.slice(0, runAds.length > 5 ? 4 : 5);
+      for (let i = 0; i < shown.length; i++) {
+        const a = shown[i];
+        const ry = py + 92 + i * 38;
+        g.fillStyle = a.color || "#ff6b35";
+        g.beginPath();
+        g.roundRect(px + 36, ry - 11, 30, 22, 7);
+        g.fill();
+        g.strokeStyle = "rgba(15,23,42,0.18)";
+        g.lineWidth = 1.5;
+        g.stroke();
+        g.textAlign = "left";
+        g.fillStyle = "#64748b";
+        g.font = '400 25px "Jua", "Pretendard", sans-serif';
+        g.fillText(a.floor + "F", px + 78, ry);
+        g.fillStyle = "#1a2233";
+        g.font = '700 25px "Pretendard", sans-serif';
+        const maxTextW = a.tag ? 520 : 760;
+        let txt = a.text || "";
+        while (txt.length > 1 && g.measureText(txt + "…").width > maxTextW) txt = txt.slice(0, -1);
+        if (txt !== a.text) txt += "…";
+        g.fillText(txt, px + 158, ry);
+        if (a.tag) {
+          g.textAlign = "right";
+          g.fillStyle = "#64748b";
+          g.font = '600 21px "Pretendard", sans-serif';
+          let tg = a.tag;
+          while (tg.length > 1 && g.measureText(tg + "…").width > 240) tg = tg.slice(0, -1);
+          if (tg !== a.tag) tg += "…";
+          g.fillText(tg, px + pw2 - 36, ry);
+        }
+      }
+      if (runAds.length > 5) {
+        g.textAlign = "left";
+        g.fillStyle = "#64748b";
+        g.font = '600 21px "Pretendard", sans-serif';
+        g.fillText(S.cardMore(runAds.length - 4), px + 158, py + 92 + 4 * 38);
+      }
+    }
+
+    // Footer pill
+    g.fillStyle = "rgba(15,23,42,0.84)";
+    g.beginPath();
+    g.roundRect(110, 1268, 860, 76, 38);
+    g.fill();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#ffffff";
+    g.font = '700 26px "Pretendard", sans-serif';
+    g.fillText(S.cardFooter, CW / 2, 1294);
+    g.fillStyle = "rgba(255,255,255,0.78)";
+    g.font = '600 20px "Pretendard", sans-serif';
+    g.fillText(S.cardFooterSub, CW / 2, 1322);
+
+    return c;
+  }
+
+  function saveRecordCard() {
+    try {
+      const c = buildRecordCard();
+      const url = c.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.setAttribute("href", url);
+      a.setAttribute("download", "ray-stairs-record.png");
+      document.body.appendChild(a);
+      if (a.click) a.click();
+      document.body.removeChild(a);
+      cardMsgKey = "ok";
+      applyCardMsg();
+      sfxUi();
+    } catch (e) {
+      cardMsgKey = "err";
+      applyCardMsg();
+    }
+  }
+
+  /* ============================================================
+   * 12. Sponsor board modal UI
+   * ============================================================ */
+  function renderTiers() {
+    const S = L10N[lang];
+    tierGrid.innerHTML = "";
+    for (let i = 0; i < S.priceTiers.length; i++) {
+      const t = S.priceTiers[i];
+      const card = document.createElement("div");
+      card.className = "tier-card";
+      card.innerHTML =
+        '<div class="tier-dot" style="background:' + escapeHtml(t.color) + '"></div>' +
+        '<div class="tier-name">' + escapeHtml(t.name) + "</div>" +
+        '<div class="tier-floors">' + escapeHtml(t.floors) + "</div>" +
+        '<div class="tier-price">' + escapeHtml(t.price) + "<span>" + escapeHtml(t.per) + "</span></div>";
+      tierGrid.appendChild(card);
+    }
+  }
+
+  function renderBoard() {
+    const S = L10N[lang];
+    adList.innerHTML = "";
+    const items = [];
+    if (customAd) items.push(getAdForFloor(customAd.floor));
+    for (let i = 0; i < DEFAULT_AD_DEFS.length; i++) {
+      const def = DEFAULT_AD_DEFS[i];
+      if (customAd && customAd.floor === def.floor) continue;
+      items.push(defaultAdForFloor(def.floor));
+    }
+    items.sort(function (a, b) { return a.floor - b.floor; });
+    for (let i = 0; i < items.length; i++) {
+      const a = items[i];
+      const row = document.createElement("div");
+      row.className = "tier-row";
+      const desc = (a.tier || "") + (a.tag ? " · " + a.tag : "") + (a.empty ? S.rowSuffixEmpty : "");
+      row.innerHTML =
+        '<div class="tier-badge" style="background:' + escapeHtml(a.color) + ';border:1px solid rgba(0,0,0,0.12)"></div>' +
+        '<div class="tier-info">' +
+          '<div class="tier-name">' + S.floorUnit(a.floor) + " · " + escapeHtml(a.text) + "</div>" +
+          '<div class="tier-desc">' + escapeHtml(desc) + "</div>" +
+        "</div>" +
+        '<div class="tier-price">' + escapeHtml(a.price) + "</div>";
+      (function (ad) {
+        row.addEventListener("click", function () {
+          adFloorInput.value = String(ad.floor);
+          adTextInput.value = ad.empty ? "" : ad.text;
+          adTagInput.value = ad.tag || "";
+          if (ad.color && SWATCHES.indexOf(ad.color) >= 0) {
+            selectedSwatch = ad.color;
+            renderSwatches();
+          }
+          try { if (adTextInput.focus) adTextInput.focus(); } catch (e) {}
+        });
+      })(a);
+      adList.appendChild(row);
+    }
+  }
+
+  function renderSwatches() {
+    swatchRow.innerHTML = "";
+    for (let i = 0; i < SWATCHES.length; i++) {
+      const col = SWATCHES[i];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (selectedSwatch === col ? " selected" : "");
+      b.style.background = col;
+      b.setAttribute("aria-label", col);
+      (function (c) {
+        b.addEventListener("click", function () {
+          selectedSwatch = c;
+          renderSwatches();
+        });
+      })(col);
+      swatchRow.appendChild(b);
+    }
+  }
+
+  function openBoard() {
+    ensureAudio();
+    boardOpen = true;
+    if (customAd) {
+      adFloorInput.value = String(customAd.floor);
+      adTextInput.value = customAd.text;
+      adTagInput.value = customAd.tag || "";
+      if (SWATCHES.indexOf(customAd.color) >= 0) selectedSwatch = customAd.color;
+    }
+    renderTiers();
+    renderBoard();
+    renderSwatches();
+    adMsgState = null;
+    applyAdSaveMsg();
+    boardModal.classList.remove("hidden");
+    sfxUi();
+  }
+  function closeBoard() {
+    boardOpen = false;
+    boardModal.classList.add("hidden");
+  }
+
+  /* ============================================================
+   * 13. Main loop
+   * ============================================================ */
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const realDt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    let dt = realDt;
+    if (hitstopT > 0) {
+      hitstopT = Math.max(0, hitstopT - realDt);
+      dt = 0;
+    }
+    if (boardOpen || state === "ad") dt = 0;
+    const now = ts / 1000;
+    const sky = skyParams(score);
+
+    // Background particles / clouds
+    if (dt > 0) {
+      for (let i = 0; i < clouds.length; i++) {
+        const c = clouds[i];
+        c.x += c.v * dt;
+        if (c.x > W + 80) c.x = -80;
+      }
+    }
+
+    // Energy drain while playing
+    if (state === "playing" && score > 0 && dt > 0) {
+      const drain = 19 + Math.min(28, score * 0.32);
+      energy -= drain * dt;
+      if (energy <= 0) {
+        energy = 0;
+        failGame("time");
+      }
+      timerBar.style.width = Math.max(0, energy) + "%";
+      timerBar.classList.toggle("danger", energy < 32);
+    }
+
+    if (jumpT < 1 && dt > 0) jumpT = Math.min(1, jumpT + dt * 5.6);
+    if (shakeT > 0) shakeT = Math.max(0, shakeT - realDt);
+    if (flashT > 0) flashT = Math.max(0, flashT - realDt);
+    if (state === "over" && failReason === "miss" && failT < 1) failT = Math.min(1, failT + realDt * 4.5);
+    if (banner) {
+      banner.age += realDt;
+      if (banner.age >= banner.life) banner = null;
+    }
+    updateShoot(dt, sky.stars);
+
+    // Smooth camera
+    const target = stairs[playerStep] || { x: 0, y: 0 };
+    if (dt > 0) {
+      camX += (target.x - camX) * Math.min(1, dt * 12);
+      camY += (target.y - camY) * Math.min(1, dt * 12);
+    }
+
+    drawSky(score, now, camY);
+
+    const shakeX = shakeT > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const shakeY = shakeT > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const originX = W / 2 - camX + shakeX;
+    const originY = H * 0.62 - camY + shakeY;
+
+    const startIdx = Math.max(0, playerStep - 6);
+    const endIdx = Math.min(stairs.length - 1, playerStep + 16);
+    for (let i = startIdx; i <= endIdx; i++) {
+      const s = stairs[i];
+      drawStair(s, originX + s.x, originY + s.y, now, state === "playing" && i === playerStep + 1);
+    }
+
+    drawRay(now, originX, originY);
+
+    // Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.g * dt;
+      const a = 1 - p.age / p.life;
+      ctx.globalAlpha = a;
+      const px = originX + p.x, py = originY + p.y;
+      if (p.shape === "star") {
+        drawStarShape(ctx, px, py, p.r, p.r * 0.45, 5, p.color);
+      } else if (p.shape === "flame") {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r * (0.7 + 0.5 * (1 - a)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffe066";
+        ctx.beginPath();
+        ctx.arc(px, py + 1, p.r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Rings
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.age += dt;
+      if (rg.age >= rg.life) { rings.splice(i, 1); continue; }
+      const a = 1 - rg.age / rg.life;
+      rg.r += rg.vr * dt;
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = rg.color;
+      ctx.lineWidth = 5 * a + 1;
+      ctx.beginPath();
+      ctx.arc(originX + rg.x, originY + rg.y, rg.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // Floating texts
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i];
+      f.age += dt;
+      if (f.age >= f.life) { floats.splice(i, 1); continue; }
+      const a = 1 - f.age / f.life;
+      ctx.globalAlpha = a;
+      ctx.font = '400 ' + f.size + 'px "Jua", "Pretendard", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const fx = originX + f.x, fy = originY + f.y - f.age * 52;
+      ctx.fillStyle = "rgba(15,23,42,0.55)";
+      ctx.fillText(f.text, fx + 1.5, fy + 1.5);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, fx, fy);
+    }
+    ctx.globalAlpha = 1;
+
+    // Milestone banner
+    if (banner) {
+      const bt = banner.age / banner.life;
+      const pop = bt < 0.12 ? bt / 0.12 : 1;
+      const scale = 0.6 + 0.4 * pop;
+      const fade = bt > 0.8 ? 1 - (bt - 0.8) / 0.2 : 1;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(W / 2, H * 0.3);
+      ctx.scale(scale, scale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = '400 44px "Jua", "Pretendard", sans-serif';
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = "#7c2d12";
+      ctx.strokeText(banner.text, 0, 0);
+      ctx.fillStyle = "#ffe066";
+      ctx.fillText(banner.text, 0, 0);
+      ctx.font = '700 17px "Pretendard", sans-serif';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "rgba(30,20,10,0.85)";
+      ctx.strokeText(banner.sub, 0, 34);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(banner.sub, 0, 34);
+      ctx.restore();
+    }
+
+    // White flash on milestone
+    if (flashT > 0) {
+      ctx.fillStyle = "rgba(255,255,255," + Math.min(0.55, flashT * 2.4).toFixed(2) + ")";
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* ============================================================
+   * 14. Wiring
+   * ============================================================ */
+  document.getElementById("boardBtn").addEventListener("click", openBoard);
+  document.getElementById("openBoardFromStart").addEventListener("click", openBoard);
+  openBoardFromOver.addEventListener("click", openBoard);
+  document.getElementById("closeBoardBtn").addEventListener("click", closeBoard);
+  boardModal.addEventListener("click", function (e) { if (e.target === boardModal) closeBoard(); });
+
+  document.getElementById("saveAdBtn").addEventListener("click", function () {
+    const f = clamp(parseInt(adFloorInput.value, 10) || 1, 1, 120);
+    const t = String(adTextInput.value || "").trim().slice(0, TEXT_MAX);
+    const tg = String(adTagInput.value || "").trim().slice(0, TAG_MAX);
+    if (!t) {
+      adMsgState = { kind: "empty" };
+      applyAdSaveMsg();
+      return;
+    }
+    customAd = {
+      floor: f, text: t, color: selectedSwatch, fg: pickFg(selectedSwatch), tag: tg, custom: true
+    };
+    lsSet(LS_AD_FLOOR, f);
+    lsSet(LS_AD_TEXT, t);
+    lsSet(LS_AD_COLOR, selectedSwatch);
+    lsSet(LS_AD_TAG, tg);
+    for (let i = 1; i < stairs.length; i++) stairs[i].ad = getAdForFloor(stairs[i].floor);
+    renderBoard();
+    adMsgState = { kind: "ok", floor: f, text: t };
+    applyAdSaveMsg();
+    sfxUi();
+  });
+
+  langBtn.addEventListener("click", function () {
+    ensureAudio();
+    setLang(lang === "ko" ? "en" : "ko", true);
+    sfxUi();
+  });
+
+  muteBtn.addEventListener("click", function () {
+    ensureAudio();
+    muted = !muted;
+    lsSet(LS_MUTED, muted ? "1" : "0");
+    muteBtn.textContent = muted ? "🔇" : "🔊";
+    if (masterGain) masterGain.gain.value = muted ? 0 : 0.9;
+    if (!muted && audioCtx) nextNoteTime = audioCtx.currentTime + 0.05;
+    if (state === "playing" && !muted) startMusic();
+  });
+
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  retryBtn.addEventListener("click", startGame);
+  reviveBtn.addEventListener("click", openRewardedAd);
+  shareCardBtn.addEventListener("click", saveRecordCard);
+  adSkipBtn.addEventListener("click", cancelAd);
+
+  // Instant pointer response on the big pads
+  function bindPad(btn, isTurn) {
+    btn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      ensureAudio();
+      btn.classList.add("pressed");
+      handleAction(isTurn);
+    });
+    const clear = function () { btn.classList.remove("pressed"); };
+    btn.addEventListener("pointerup", clear);
+    btn.addEventListener("pointercancel", clear);
+    btn.addEventListener("pointerleave", clear);
+  }
+  bindPad(turnBtn, true);
+  bindPad(climbBtn, false);
+
+  window.addEventListener("keydown", function (e) {
+    if (boardOpen) {
+      if (e.code === "Escape") closeBoard();
+      return;
+    }
+    if (state === "ad") return;
+    if (e.code === "ArrowLeft" || e.code === "KeyA" || e.code === "ShiftLeft") {
+      e.preventDefault();
+      ensureAudio();
+      handleAction(true);
+    } else if (e.code === "ArrowRight" || e.code === "KeyD" || e.code === "Space" || e.code === "ArrowUp") {
+      e.preventDefault();
+      ensureAudio();
+      handleAction(false);
+    } else if (e.code === "Enter" && state !== "playing") {
+      e.preventDefault();
+      startGame();
+    }
+  });
+  window.addEventListener("resize", resize);
+
+  /* ============================================================
+   * 15. Boot (read-only: no storage writes here)
+   * ============================================================ */
+  resize();
+  resetStairs();
+  updateGuideUI();
+  updateReviveBtn();
+  applyLang();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
