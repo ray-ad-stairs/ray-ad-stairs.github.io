@@ -237,7 +237,7 @@
   /* ---------- Sponsor step toast ---------- */
   .ad-toast {
     position: absolute;
-    top: calc(var(--safe-t) + 114px);
+    top: calc(var(--safe-t) + 198px); /* v3.2: sits below the fixed ticker (110–138) + milestone slide (142–~190) */
     left: 50%;
     transform: translateX(-50%) translateY(-8px);
     padding: 7px 14px;
@@ -1538,6 +1538,174 @@
     #overOverlay .buy-ad-over-link { min-height: 34px; margin-top: 5px; font-size: 13px; }
     #overOverlay .card-msg { margin-top: 3px; font-size: 10.5px; }
   }
+
+  /* ---------- v3.2: top-fixed slim sponsor ticker (sky ticker) ---------- */
+  .sky-ticker {
+    position: absolute;
+    top: calc(var(--safe-t) + 110px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    height: 28px;
+    max-width: calc(100vw - 24px);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 4px 0 11px;
+    border: 1.5px solid rgba(255, 212, 59, 0.92);
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(11, 18, 38, 0.88) 0%, rgba(34, 23, 4, 0.9) 50%, rgba(11, 18, 38, 0.88) 100%);
+    box-shadow: 0 3px 10px rgba(6, 12, 30, 0.34), 0 0 9px rgba(255, 212, 59, 0.35);
+    color: #ffffff;
+    font-family: var(--jua);
+    font-size: 12.5px;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 7;
+  }
+
+  .sky-ticker.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+    animation: skyGlow 2.6s ease-in-out infinite;
+  }
+
+  @keyframes skyGlow {
+    0%, 100% { box-shadow: 0 3px 10px rgba(6, 12, 30, 0.34), 0 0 7px rgba(255, 212, 59, 0.32); }
+    50% { box-shadow: 0 3px 10px rgba(6, 12, 30, 0.34), 0 0 13px rgba(255, 212, 59, 0.62); }
+  }
+
+  .sky-ticker .sky-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.1px;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .sky-ticker .sky-badge {
+    flex: 0 0 auto;
+    margin-left: 3px;
+    padding: 4px 7px 3px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffe066, #ffb703);
+    color: #352100;
+    font-family: var(--pre);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .sky-ticker .sky-sweep {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -70px;
+    width: 52px;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 246, 190, 0.34), rgba(255, 255, 255, 0));
+    transform: skewX(-20deg);
+    pointer-events: none;
+    animation: skySweep 3.4s linear infinite;
+  }
+
+  @keyframes skySweep {
+    0% { left: -70px; }
+    60% { left: 112%; }
+    100% { left: 112%; }
+  }
+
+  /* ---------- v3.2: 10/20/30/50/100F milestone sponsor slide (pointer-events: none) ---------- */
+  .ms-slide {
+    position: absolute;
+    top: calc(var(--safe-t) + 142px);
+    left: 50%;
+    width: min(calc(100vw - 20px), 440px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px 7px 8px;
+    border: 2px solid #ffd43b;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1d1305 0%, #3d2405 46%, #131a2e 100%);
+    box-shadow: 0 10px 24px rgba(8, 12, 26, 0.42), 0 0 14px rgba(255, 212, 59, 0.34);
+    color: #ffffff;
+    font-family: var(--pre);
+    text-align: left;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-50%) translateY(-30px) scale(0.96);
+    transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1.15), opacity 0.24s ease;
+    z-index: 7;
+    overflow: hidden;
+  }
+
+  .ms-slide.on {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .ms-slide .ms-badge {
+    flex: 0 0 auto;
+    min-width: 43px;
+    padding: 5px 7px 4px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffe066, #ffb703);
+    color: #241500;
+    font-family: var(--jua);
+    font-size: 15px;
+    line-height: 1;
+    text-align: center;
+    box-shadow: 0 2px 0 #a86400;
+  }
+
+  .ms-slide .ms-icon {
+    flex: 0 0 auto;
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .ms-slide .ms-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .ms-slide .ms-head {
+    font-family: var(--jua);
+    font-size: 14px;
+    line-height: 1.15;
+    color: #ffe066;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  .ms-slide .ms-tag {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 374px) {
+    .sky-ticker { font-size: 12px; padding: 0 3px 0 9px; }
+    .sky-ticker .sky-badge { font-size: 8.5px; padding: 4px 6px 3px; }
+    .ms-slide .ms-head { font-size: 13px; }
+    .ms-slide .ms-tag { font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -1565,6 +1733,23 @@
   </div>
 
   <div id="adToast" class="ad-toast" aria-live="polite"></div>
+
+  <!-- v3.2: top-fixed slim sponsor ticker — stays visible during play. Click = GA4 sponsor_banner_click (location: sky_ticker) + sponsor board modal. -->
+  <button id="skySponsorTicker" class="sky-ticker" type="button" data-i18n-aria="tickerAria" aria-label="스폰서 전광판 · 광고판 열기">
+    <span class="sky-sweep" aria-hidden="true"></span>
+    <span id="skyTickerText" class="sky-text" data-i18n="tickerText">👑 AD · DK풋살파크 (평택 장당동)</span>
+    <span class="sky-badge" data-i18n="tickerBadge">100F VIP</span>
+  </button>
+
+  <!-- v3.2: 10/20/30/50/100F milestone sponsor slide — slides down at the top; pointer-events: none so taps pass through -->
+  <div id="milestoneSlide" class="ms-slide" aria-hidden="true">
+    <span id="msBadge" class="ms-badge">10F</span>
+    <span id="msIcon" class="ms-icon">🎉</span>
+    <span class="ms-copy">
+      <span id="msHead" class="ms-head">10F 돌파! · Powered by DK풋살파크</span>
+      <span id="msTag" class="ms-tag">평택 장당동 풋살장 · 친구들과 한 판!</span>
+    </span>
+  </div>
 
   <!-- Start overlay -->
   <div id="startOverlay" class="overlay">
@@ -1777,6 +1962,12 @@
       label: "✨ Today's Sponsor · DK Futsal Park",
       sub: "Put your brand in front of every player →"
     },
+    // v3.2: copy for the top-fixed slim ticker (#skySponsorTicker) and its small badge
+    ticker: {
+      ko: "👑 AD · DK풋살파크 (평택 장당동)",
+      en: "👑 AD · DK Futsal Park"
+    },
+    badge: "100F VIP",
     // 1-line watermark printed at the bottom of the 1080×1350 share card
     watermark: {
       ko: "Sponsored by DK풋살파크 · 계단오르레이 스폰서 문의 litt.ly/saju.2027",
@@ -1842,6 +2033,87 @@
   }
 
   /* ============================================================
+   * 1b. v3.2 — high-contrast stair block palette helpers
+   * ============================================================ */
+  function hexToRgb3(hex) {
+    let h = String(hex || "").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6) return null;
+    const n = parseInt(h, 16);
+    if (isNaN(n)) return null;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    let h = 0, s = 0;
+    const l = (mx + mn) / 2;
+    if (mx !== mn) {
+      const d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (mx === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return { h: h, s: s, l: l };
+  }
+  function hsl2rgb(h, s, l) {
+    function hue(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    return [
+      Math.round(hue(p, q, h + 1 / 3) * 255),
+      Math.round(hue(p, q, h) * 255),
+      Math.round(hue(p, q, h - 1 / 3) * 255)
+    ];
+  }
+  function rgbHex(c) {
+    return "#" + ((1 << 24) + (c[0] << 16) + (c[1] << 8) + c[2]).toString(16).slice(1);
+  }
+  function cssRgb(c, a) {
+    return a == null
+      ? "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"
+      : "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")";
+  }
+  function lumOfRgb(c) {
+    function lin(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  }
+  function lumOfHex(hex) {
+    return lumOfRgb(hexToRgb3(hex) || [0, 0, 0]);
+  }
+  function contrastOn(hexFg, lumBg) {
+    const a = Math.max(lumOfHex(hexFg), lumBg) + 0.05;
+    const b = Math.min(lumOfHex(hexFg), lumBg) + 0.05;
+    return a / b;
+  }
+  // v3.2: turn any billboard hex into a vivid, high-contrast block palette.
+  // Near-white "open slot" boards stay pale + calm so real brand blocks stand out.
+  function stairTone(hex) {
+    const c0 = hexToRgb3(hex) || [255, 92, 57];
+    const hsl = rgb2hsl(c0[0], c0[1], c0[2]);
+    const pale = hsl.l > 0.82;
+    const h = hsl.h;
+    let s = hsl.s, l = hsl.l;
+    if (!pale && l > 0.18) s = Math.max(s, 0.82); // boost muddy colors; keep designed blacks / gold-on-black as-is
+    const mid = hsl2rgb(h, s, l);
+    const top = hsl2rgb(h, Math.min(1, s * 0.92), Math.min(0.70, l + 0.16));
+    const bot = hsl2rgb(h, Math.min(1, s), Math.max(0.14, l - 0.08));
+    const deck = hsl2rgb(h, Math.min(1, s * 0.82), Math.min(0.88, l + 0.28));
+    const bevel = hsl2rgb(h, Math.min(1, s), Math.max(0.10, l - 0.19));
+    return { pale: pale, mid: mid, top: top, bot: bot, deck: deck, bevel: bevel, lum: lumOfRgb(mid), midHex: rgbHex(mid) };
+  }
+
+  /* ============================================================
    * 1. Language (KR / EN) + billboard data
    * ============================================================ */
   const LS_LANG = "ray_stairs_lang";
@@ -1883,6 +2155,16 @@
       sponsorAria: "이번 판 스폰서 배너 · 광고판 열기",
       sponsorLabel: CURRENT_SPONSOR.ko.label,
       sponsorSub: CURRENT_SPONSOR.ko.sub,
+      tickerText: CURRENT_SPONSOR.ticker.ko,
+      tickerBadge: CURRENT_SPONSOR.badge,
+      tickerAria: "스폰서 전광판 · 광고판 열기",
+      milestone: {
+        10: { icon: "🎉", head: "10F 돌파! · Powered by DK풋살파크", tag: "평택 장당동 풋살장 · 친구들과 한 판!" },
+        20: { icon: "⚽", head: "20F 돌파! · Powered by DK풋살파크", tag: "주말 대관 환영 · DK풋살파크" },
+        30: { icon: "🔥", head: "30F 돌파! · Powered by DK풋살파크", tag: "평택 장당동 · 풋살 한 판 어때요?" },
+        50: { icon: "👑", head: "50F VIP 돌파! · DK풋살파크", tag: "50F VIP를 독점한 브랜드 스폰서" },
+        100: { icon: "🏆", head: "100F 왕관 돌파! · DK풋살파크", tag: "DK풋살파크가 함께합니다 · 평택 장당동" }
+      },
       watermark: CURRENT_SPONSOR.watermark.ko,
       reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
       reviveUsed: "광고 이어하기 사용 완료",
@@ -2013,6 +2295,16 @@
       sponsorAria: "Today's sponsor banner · open sponsor board",
       sponsorLabel: CURRENT_SPONSOR.en.label,
       sponsorSub: CURRENT_SPONSOR.en.sub,
+      tickerText: CURRENT_SPONSOR.ticker.en,
+      tickerBadge: CURRENT_SPONSOR.badge,
+      tickerAria: "Sponsor ticker · open sponsor board",
+      milestone: {
+        10: { icon: "🎉", head: "10F! · Powered by DK Futsal Park", tag: "Pyeongtaek Jangdang-dong · Grab a futsal match!" },
+        20: { icon: "⚽", head: "20F! · Powered by DK Futsal Park", tag: "Book a match · DK Futsal Park" },
+        30: { icon: "🔥", head: "30F! · Powered by DK Futsal Park", tag: "Pyeongtaek Jangdang-dong · Your pitch awaits" },
+        50: { icon: "👑", head: "50F VIP! · Powered by DK Futsal Park", tag: "50F VIP spot claimed by DK Futsal Park" },
+        100: { icon: "🏆", head: "100F Crown! · DK Futsal Park", tag: "Proudly sponsored by DK Futsal Park" }
+      },
       watermark: CURRENT_SPONSOR.watermark.en,
       reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
       reviveUsed: "Revive ad used",
@@ -2127,44 +2419,44 @@
 
   // [KO text, tier, price] / [EN text, tier, price] for the sample billboards
   const DEFAULT_AD_DEFS = [
-    { floor: 1,   color: "#ff6b35", fg: "#fff",
+    { floor: 1,   color: "#ff6b35", fg: "#fff", icon: "🐾",
       ko: ["달려라레이 공식",   "메인 1층",         "5만 원/월"],  en: ["Run Ray Official",  "Main 1F",            "$39/mo"] },
-    { floor: 2,   color: "#16a34a", fg: "#fff",
+    { floor: 2,   color: "#16a34a", fg: "#fff", icon: "⚽",
       ko: ["DK풋살파크",       "오픈 스폰서",       "3만 원/월"],  en: ["DK Futsal Park",    "Open Sponsor",       "$25/mo"] },
-    { floor: 5,   color: "#4338ca", fg: "#fff",
+    { floor: 5,   color: "#4338ca", fg: "#fff", icon: "🔮",
       ko: ["2027 사주연구소",   "스타터 칸",         "9,900원/월"], en: ["2027 Saju Lab",     "Starter Slot",       "$9/mo"] },
-    { floor: 8,   color: "#92400e", fg: "#fff",
+    { floor: 8,   color: "#92400e", fg: "#fff", icon: "☕",
       ko: ["멍푸치노 카페",     "동네 사장님",       "9,900원/월"], en: ["Puppuccino Cafe",   "Local Business",     "$9/mo"] },
-    { floor: 10,  color: "#f59e0b", fg: "#1f2937",
+    { floor: 10,  color: "#f59e0b", fg: "#1f2937", icon: "🐶",
       ko: ["레용이 응원존",     "10층 랜드마크",     "5만 원/월"],  en: ["Reyong Cheer Zone", "10F Landmark",       "$39/mo"] },
-    { floor: 15,  color: "#f8fafc", fg: "#0f172a", empty: true,
+    { floor: 15,  color: "#f8fafc", fg: "#0f172a", empty: true, icon: "",
       ko: ["빈 광고판 · 입점!", "모집 중",           "9,900원~"],  en: ["Open Ad Slot!",     "Open Slot",          "$9/mo+"] },
-    { floor: 20,  color: "#e11d48", fg: "#fff",
+    { floor: 20,  color: "#e11d48", fg: "#fff", icon: "🦴",
       ko: ["말티푸 간식몰",     "20층 랜드마크",     "5만 원/월"],  en: ["Maltipoo Treats",   "20F Landmark",       "$39/mo"] },
-    { floor: 25,  color: "#0284c7", fg: "#fff",
+    { floor: 25,  color: "#0284c7", fg: "#fff", icon: "🏥",
       ko: ["우리동네 동물병원", "추천 스폰서",       "2만 원/월"],  en: ["Pet Clinic",        "Featured Sponsor",   "$15/mo"] },
-    { floor: 30,  color: "#7c3aed", fg: "#fff",
+    { floor: 30,  color: "#7c3aed", fg: "#fff", icon: "🔥",
       ko: ["30층 TOP 광고",    "30층 랜드마크",     "7만 원/월"],  en: ["Top 30F Billboard", "30F Landmark",       "$59/mo"] },
-    { floor: 40,  color: "#f8fafc", fg: "#0f172a", empty: true,
+    { floor: 40,  color: "#f8fafc", fg: "#0f172a", empty: true, icon: "",
       ko: ["빈 광고판 · 입점!", "모집 중",           "1.5만 원~"], en: ["Open Ad Slot!",     "Open Slot",          "$12/mo+"] },
-    { floor: 50,  color: "#111827", fg: "#ffd43b",
+    { floor: 50,  color: "#111827", fg: "#ffd43b", icon: "👑",
       ko: ["50층 왕관 광고",    "50층 VIP 랜드마크", "10만 원/월"], en: ["50F Crown VIP",     "50F VIP Landmark",   "$89/mo"] },
-    { floor: 100, color: "#7c2d12", fg: "#ffe066",
+    { floor: 100, color: "#7c2d12", fg: "#ffe066", icon: "🏆",
       ko: ["100층 왕관 광고",   "100층 왕관 랜드마크","20만 원/월"], en: ["100F Legend",       "100F Crown Landmark","$149/mo"] }
   ];
 
   const ROTATING_POOL = {
     ko: [
-      { text: "강아지 산책템", color: "#0d9488", fg: "#fff" },
-      { text: "펫보험 비교",   color: "#2563eb", fg: "#fff" },
-      { text: "수제 간식집",   color: "#d97706", fg: "#fff" },
-      { text: "유치원·호텔",   color: "#9333ea", fg: "#fff" }
+      { text: "강아지 산책템", icon: "🦮", color: "#0d9488", fg: "#fff" },
+      { text: "펫보험 비교",   icon: "🛡️", color: "#2563eb", fg: "#fff" },
+      { text: "수제 간식집",   icon: "🍪", color: "#d97706", fg: "#fff" },
+      { text: "유치원·호텔",   icon: "🏨", color: "#9333ea", fg: "#fff" }
     ],
     en: [
-      { text: "Dog Walk Gear",   color: "#0d9488", fg: "#fff" },
-      { text: "Pet Insurance",   color: "#2563eb", fg: "#fff" },
-      { text: "Homemade Treats", color: "#d97706", fg: "#fff" },
-      { text: "Pet Hotel",       color: "#9333ea", fg: "#fff" }
+      { text: "Dog Walk Gear",   icon: "🦮", color: "#0d9488", fg: "#fff" },
+      { text: "Pet Insurance",   icon: "🛡️", color: "#2563eb", fg: "#fff" },
+      { text: "Homemade Treats", icon: "🍪", color: "#d97706", fg: "#fff" },
+      { text: "Pet Hotel",       icon: "🏨", color: "#9333ea", fg: "#fff" }
     ]
   };
 
@@ -2188,7 +2480,7 @@
       const d = DEFAULT_AD_DEFS[i];
       if (d.floor === floor) {
         const row = d[lang] || d.ko;
-        return { floor: d.floor, text: row[0], color: d.color, fg: d.fg, tier: row[1], price: row[2], empty: !!d.empty, custom: false };
+        return { floor: d.floor, text: row[0], color: d.color, fg: d.fg, tier: row[1], price: row[2], empty: !!d.empty, custom: false, icon: d.icon || "" };
       }
     }
     return null;
@@ -2197,17 +2489,17 @@
   function getAdForFloor(floor) {
     const S = L10N[lang];
     if (customAd && customAd.floor === floor) {
-      return { floor: customAd.floor, text: customAd.text, color: customAd.color, fg: customAd.fg, tag: customAd.tag, tier: S.tierCustom, price: S.priceDemo, custom: true };
+      return { floor: customAd.floor, text: customAd.text, color: customAd.color, fg: customAd.fg, tag: customAd.tag, tier: S.tierCustom, price: S.priceDemo, custom: true, icon: "📣" };
     }
     const def = defaultAdForFloor(floor);
     if (def) return def;
     if (floor > 0 && floor % 12 === 0) {
-      return { floor: floor, text: S.slotText(floor), color: "#f8fafc", fg: "#334155", tier: S.slotTier, price: S.slotPrice, empty: true, custom: false };
+      return { floor: floor, text: S.slotText(floor), color: "#f8fafc", fg: "#334155", tier: S.slotTier, price: S.slotPrice, empty: true, custom: false, icon: "" };
     }
     if (floor > 0 && floor % 7 === 0) {
       const pool = ROTATING_POOL[lang] || ROTATING_POOL.ko;
       const p = pool[Math.floor(floor / 7) % pool.length];
-      return { floor: floor, text: p.text, color: p.color, fg: p.fg, tier: S.rotTier, price: S.rotPrice, custom: false };
+      return { floor: floor, text: p.text, color: p.color, fg: p.fg, tier: S.rotTier, price: S.rotPrice, custom: false, icon: p.icon || "" };
     }
     return null;
   }
@@ -2440,6 +2732,12 @@
   const tutSlides = document.querySelectorAll(".tut-slide");
   const tutDots = document.querySelectorAll(".tut-dot");
   const helpBtn = document.getElementById("helpBtn");
+  const skyTicker = document.getElementById("skySponsorTicker");
+  const msSlide = document.getElementById("milestoneSlide");
+  const msBadge = document.getElementById("msBadge");
+  const msIcon = document.getElementById("msIcon");
+  const msHead = document.getElementById("msHead");
+  const msTag = document.getElementById("msTag");
 
   bestNum.textContent = String(bestScore);
   muteBtn.textContent = muted ? "🔇" : "🔊";
@@ -2504,6 +2802,7 @@
     applyCardMsg();
     applyAdSaveMsg();
     updateTutorialUI();
+    if (msOn) renderMilestoneSlide(msFloor);
   }
 
   function refreshLocalizedAds() {
@@ -2583,6 +2882,49 @@
   let adTimer = null;
   let adRemain = 3;
   let shoot = null;
+  /* v3.2: landing glow + milestone sponsor slide + ticker state */
+  const LAND_FLASH_DUR = 0.4;
+  const MS_SHOW_MS = 2600;
+  let landFlashStep = -1;
+  let landFlashT = 0;
+  let msOn = false;
+  let msFloor = 0;
+  let msTimer = null;
+  let tickerShown = false;
+
+  /* ============================================================
+   * 5b. v3.2 — milestone sponsor slide (10/20/30/50/100F) + top ticker
+   * ============================================================ */
+  function renderMilestoneSlide(floor) {
+    const S = L10N[lang];
+    const m = S.milestone[floor] || S.milestone[10];
+    msBadge.textContent = floor + "F";
+    msIcon.textContent = m.icon;
+    msHead.textContent = m.head;
+    msTag.textContent = m.tag;
+  }
+  function showMilestoneSlide(floor) {
+    msOn = true;
+    msFloor = floor;
+    renderMilestoneSlide(floor);
+    msSlide.classList.remove("on");
+    void msSlide.offsetWidth; // restart the slide-in transition on rapid re-trigger
+    msSlide.classList.add("on");
+    if (msTimer) clearTimeout(msTimer);
+    msTimer = setTimeout(function () { hideMilestoneSlide(); }, MS_SHOW_MS);
+  }
+  function hideMilestoneSlide() {
+    msOn = false;
+    if (msTimer) { clearTimeout(msTimer); msTimer = null; }
+    msSlide.classList.remove("on");
+  }
+  function updateTickerVisibility() {
+    const on = state === "playing" && !boardOpen && !tutOpen && !adOpen;
+    if (on !== tickerShown) {
+      tickerShown = on;
+      skyTicker.classList.toggle("show", on);
+    }
+  }
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -3099,22 +3441,30 @@
     ctx.restore();
   }
 
-  function drawMarquee(sx, sy, bw, depth, floor, now) {
-    const hue = (now * 140 + floor * 23) % 360;
+  function drawMarquee(sx, sy, bw, faceH, floor, now) {
+    const gold = floor >= 50;
+    const hue = Math.floor((now * 140 + floor * 23) % 360);
+    const rimMain = gold ? "#ffd43b" : "hsl(" + hue + ",100%,66%)";
+    const rimDark = gold ? "#b45309" : "hsl(" + Math.floor((hue + 40) % 360) + ",100%,42%)";
     ctx.save();
-    ctx.shadowColor = "hsl(" + Math.floor(hue) + ",100%,60%)";
-    ctx.shadowBlur = 16 + Math.sin(now * 5 + floor) * 5;
-    ctx.strokeStyle = "hsl(" + Math.floor(hue) + ",100%,66%)";
-    ctx.lineWidth = 4.5;
+    ctx.shadowColor = gold ? "#ffd43b" : "hsl(" + hue + ",100%,60%)";
+    ctx.shadowBlur = 18 + Math.sin(now * 5 + floor) * 5;
+    ctx.strokeStyle = rimDark;
+    ctx.lineWidth = 8.5;
     ctx.beginPath();
-    ctx.roundRect(sx - bw / 2 - 4, sy - 10, bw + 8, depth + 30, 10);
+    ctx.roundRect(sx - bw / 2 - 6, sy - 11, bw + 12, faceH + 20, 11);
     ctx.stroke();
     ctx.shadowColor = "transparent";
     ctx.shadowBlur = 0;
+    ctx.strokeStyle = rimMain;
+    ctx.lineWidth = 5.5;
+    ctx.beginPath();
+    ctx.roundRect(sx - bw / 2 - 6, sy - 11, bw + 12, faceH + 20, 11);
+    ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,0.92)";
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(sx - bw / 2 - 1, sy - 7, bw + 2, depth + 24, 8);
+    ctx.roundRect(sx - bw / 2 - 2.5, sy - 7.5, bw + 5, faceH + 13, 9);
     ctx.stroke();
     ctx.restore();
 
@@ -3124,10 +3474,10 @@
     for (let i = 0; i < blb; i++) {
       const px = sx - bw / 2 + (i + 0.5) * (bw / blb);
       for (let row = 0; row < 2; row++) {
-        const py = row === 0 ? sy - 9 : sy + depth + 17;
+        const py = row === 0 ? sy - 10.5 : sy + faceH + 9;
         const on = i === lit || i === lit2;
         ctx.beginPath();
-        ctx.arc(px, py, on ? 3.2 : 2.2, 0, Math.PI * 2);
+        ctx.arc(px, py, on ? 3.2 : 2.1, 0, Math.PI * 2);
         if (on) {
           ctx.save();
           ctx.shadowColor = "#fff3a0";
@@ -3136,7 +3486,7 @@
           ctx.fill();
           ctx.restore();
         } else {
-          ctx.fillStyle = "hsl(" + Math.floor((hue + i * 36) % 360) + ",90%,72%)";
+          ctx.fillStyle = "hsl(" + Math.floor((hue + i * 36) % 360) + ",92%,74%)";
           ctx.fill();
         }
       }
@@ -3153,85 +3503,261 @@
     ctx.restore();
   }
 
+  /* v3.2: bold stair label — 15~17px bold, short brand icon, auto 1-line or balanced 2-line wrap (layout memoised per text/icon/width) */
+  const stairTextCache = {};
+  function layoutStairText(text, icon, maxW) {
+    const FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const gap = icon ? 3 : 0;
+    function mw(str, px) {
+      ctx.font = "900 " + px + "px " + FONT;
+      return ctx.measureText(str).width;
+    }
+    function miw(px) {
+      if (!icon) return 0;
+      ctx.font = "400 " + Math.round(px * 1.05) + "px " + FONT;
+      return Math.min(px * 1.35, ctx.measureText(icon).width);
+    }
+    // 1) single line at 17px → 14.5px
+    let fs = 17;
+    while (fs > 14.5 && mw(text, fs) + miw(fs) + gap > maxW) fs -= 0.5;
+    if (mw(text, fs) + miw(fs) + gap <= maxW) return [{ str: text, px: fs, icon: icon }];
+    // 2) two lines at 16px → 11px: split at spaces when possible (never break English words), else the most balanced point
+    const spaceBreaks = [];
+    const anyBreaks = [];
+    for (let i = 1; i < text.length; i++) {
+      const a = text.slice(0, i).trim();
+      const b = text.slice(i).trim();
+      if (!a || !b) continue;
+      const atSpace = text.charAt(i - 1) === " " || text.charAt(i) === " ";
+      const cand = { a: a, b: b, atSpace: atSpace, cost: Math.max(mw(a, 14.5), mw(b, 14.5)) - (atSpace ? 8 : 0) };
+      anyBreaks.push(cand);
+      if (atSpace) spaceBreaks.push(cand);
+    }
+    const pool = spaceBreaks.length ? spaceBreaks : anyBreaks;
+    let best = null;
+    for (let i = 0; i < pool.length; i++) if (!best || pool[i].cost < best.cost) best = pool[i];
+    if (best) {
+      let f2 = 16;
+      while (f2 > 11 && (mw(best.a, f2) + miw(f2) + gap > maxW || mw(best.b, f2) > maxW)) f2 -= 0.5;
+      if (mw(best.a, f2) + miw(f2) + gap <= maxW && mw(best.b, f2) <= maxW) {
+        return [{ str: best.a, px: f2, icon: icon }, { str: best.b, px: f2, icon: "" }];
+      }
+    }
+    // 3) last resort: keep one line, shrink down to 9px
+    let f3 = 14;
+    while (f3 > 9 && mw(text, f3) + miw(f3) + gap > maxW) f3 -= 0.5;
+    return [{ str: text, px: f3, icon: icon }];
+  }
+
+  function drawStairText(ad, cx, cy, bw, fg) {
+    const maxW = bw - 12;
+    const text = String(ad.text || "");
+    const icon = ad.icon || "";
+    const FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const key = text + "\u0001" + icon + "\u0001" + maxW;
+    let lines = stairTextCache[key];
+    if (!lines) {
+      lines = layoutStairText(text, icon, maxW);
+      let n = 0;
+      for (const k in stairTextCache) { n++; if (n > 240) delete stairTextCache[k]; }
+      stairTextCache[key] = lines;
+    }
+    const gap = icon ? 3 : 0;
+    const lightFg = lumOfHex(fg) > 0.45;
+    const strokeCol = lightFg ? "rgba(8, 14, 30, 0.5)" : "rgba(255, 255, 255, 0.55)";
+    const lh = Math.max(12.5, lines[0].px * 1.02);
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = strokeCol;
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      const y = lines.length === 1 ? cy : cy + (i === 0 ? -lh / 2 : lh / 2);
+      const px = ln.px;
+      ctx.font = "900 " + px + "px " + FONT;
+      const tw = ctx.measureText(ln.str).width;
+      let iw = 0;
+      if (ln.icon) {
+        ctx.font = "400 " + Math.round(px * 1.05) + "px " + FONT;
+        iw = Math.min(px * 1.35, ctx.measureText(ln.icon).width);
+      }
+      const total = iw + (ln.icon ? gap : 0) + tw;
+      const x0 = cx - total / 2;
+      if (ln.icon) {
+        ctx.textAlign = "left";
+        ctx.font = "400 " + Math.round(px * 1.05) + "px " + FONT;
+        ctx.fillStyle = fg;
+        ctx.fillText(ln.icon, x0, y + 1);
+      }
+      ctx.textAlign = "left";
+      ctx.font = "900 " + px + "px " + FONT;
+      const tx = x0 + iw + (ln.icon ? gap : 0);
+      ctx.strokeText(ln.str, tx, y);
+      ctx.fillStyle = fg;
+      ctx.fillText(ln.str, tx, y);
+    }
+    ctx.textAlign = "center";
+  }
+
   function drawStair(s, sx, sy, now, isNext) {
     const bw = stairW();
-    const depth = 24;
     const ad = s.ad;
     const landmark = LANDMARKS.indexOf(s.floor) >= 0 && s.floor > 0;
-    const textY = sy + (depth + 8) / 2 + 1;
+    const isAd = !!ad && !ad.empty;
+    // v3.2: ad blocks are clearly taller than plain stairs (38 / 44 for landmarks vs 32) so billboards read as solid colour blocks
+    const faceH = isAd ? (landmark ? 44 : 38) : (landmark ? 38 : 32);
+    const textY = sy + faceH / 2 + 1;
 
     // Shadow
-    ctx.fillStyle = "rgba(10, 22, 48, 0.14)";
+    ctx.fillStyle = "rgba(10, 22, 48, 0.16)";
     ctx.beginPath();
-    ctx.roundRect(sx - bw / 2 + 4, sy + 14, bw, depth + 12, 8);
+    ctx.roundRect(sx - bw / 2 + 5, sy + faceH - 5, bw, 13, 8);
     ctx.fill();
 
-    // Front billboard face
-    ctx.fillStyle = ad ? ad.color : "#fffdf7";
-    ctx.beginPath();
-    ctx.roundRect(sx - bw / 2, sy, bw, depth + 8, 7);
-    ctx.fill();
-
-    // Bottom depth edge
-    ctx.fillStyle = ad ? "rgba(15,23,42,0.28)" : "#d9d0be";
-    ctx.beginPath();
-    ctx.roundRect(sx - bw / 2, sy + depth + 2, bw, 9, [0, 0, 7, 7]);
-    ctx.fill();
-
-    // Top deck highlight
-    ctx.fillStyle = ad && !ad.empty ? "rgba(255,255,255,0.26)" : "#ffffff";
-    ctx.beginPath();
-    ctx.roundRect(sx - bw / 2, sy - 5, bw, 11, [7, 7, 2, 2]);
-    ctx.fill();
-
-    // Border
-    ctx.strokeStyle = ad && ad.empty ? "#94a3b8" : "rgba(15,23,42,0.16)";
-    ctx.lineWidth = ad && ad.empty ? 2 : 1.2;
-    if (ad && ad.empty) ctx.setLineDash([5, 3]);
-    ctx.beginPath();
-    ctx.roundRect(sx - bw / 2, sy - 5, bw, depth + 15, 7);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Copy
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    if (ad) {
-      ctx.fillStyle = ad.fg || "#fff";
-      let fs = 14;
-      ctx.font = "800 " + fs + 'px "Pretendard", sans-serif';
-      while (ctx.measureText(ad.text).width > bw - 12 && fs > 8) {
-        fs -= 0.5;
-        ctx.font = "800 " + fs + 'px "Pretendard", sans-serif';
-      }
-      ctx.fillText(ad.text, sx, textY);
-    } else if (s.floor === 0) {
-      ctx.fillStyle = "#6b7280";
-      ctx.font = '700 12px "Pretendard", sans-serif';
-      ctx.fillText("START · 0F", sx, textY);
-    } else {
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = '700 11px "Pretendard", sans-serif';
-      ctx.fillText(L10N[lang].stairOpen(s.floor), sx, textY);
-    }
-
-    // Floor tag
-    if (s.floor > 0) {
-      ctx.fillStyle = landmark ? "rgba(17,24,39,0.9)" : "rgba(15,23,42,0.72)";
+    if (isAd) {
+      const tone = stairTone(ad.color);
+      // Front billboard face — vivid vertical gradient block
+      const g = ctx.createLinearGradient(0, sy, 0, sy + faceH);
+      g.addColorStop(0, cssRgb(tone.top));
+      g.addColorStop(0.42, cssRgb(tone.mid));
+      g.addColorStop(1, cssRgb(tone.bot));
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.roundRect(sx - bw / 2 + 3, sy - 19, 35, 15, 4);
+      ctx.roundRect(sx - bw / 2, sy, bw, faceH, 8);
       ctx.fill();
-      ctx.fillStyle = landmark ? "#ffe066" : "#ffffff";
-      ctx.font = '800 9.5px "Pretendard", sans-serif';
-      ctx.fillText(s.floor + "F", sx - bw / 2 + 20.5, sy - 11.5);
+
+      // Bottom bevel
+      ctx.fillStyle = cssRgb(tone.bevel);
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy + faceH - 4, bw, 10, [0, 0, 8, 8]);
+      ctx.fill();
+
+      // Top deck — bright walking surface + white micro highlight
+      ctx.fillStyle = cssRgb(tone.deck);
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy - 7, bw, 15, [8, 8, 3, 3]);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2 + 5, sy - 5.5, bw - 10, 3.5, 2);
+      ctx.fill();
+
+      // Crisp outer rim (white on dark blocks, deep ink on bright blocks)
+      ctx.strokeStyle = tone.lum < 0.3 ? "rgba(255, 255, 255, 0.92)" : "rgba(15, 23, 42, 0.58)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy - 7, bw, faceH + 17, 8);
+      ctx.stroke();
+      // Inner hairline highlight along the face top
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sx - bw / 2 + 6, sy + 3.5);
+      ctx.lineTo(sx + bw / 2 - 6, sy + 3.5);
+      ctx.stroke();
+
+      // Bold label — auto contrast + short brand icon
+      let fg = pickFg(tone.midHex);
+      if (ad.fg && contrastOn(ad.fg, tone.lum) >= 3.2) fg = ad.fg;
+      drawStairText(ad, sx, textY, bw, fg);
+    } else {
+      // Pale "open slot" / plain stair — calm so the brand blocks stand out
+      const emptyAd = !!ad;
+      ctx.fillStyle = emptyAd ? "#eef3fb" : "rgba(255, 253, 247, 0.9)";
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy, bw, faceH, 8);
+      ctx.fill();
+      ctx.fillStyle = emptyAd ? "#cbd5e1" : "rgba(217, 208, 190, 0.85)";
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy + faceH - 4, bw, 10, [0, 0, 8, 8]);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy - 7, bw, 15, [8, 8, 3, 3]);
+      ctx.fill();
+      ctx.strokeStyle = emptyAd ? "#94a3b8" : "rgba(15,23,42,0.14)";
+      ctx.lineWidth = emptyAd ? 2 : 1.2;
+      if (emptyAd) ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2, sy - 7, bw, faceH + 17, 8);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if (emptyAd) {
+        ctx.fillStyle = "#3f4f68";
+        let fs = 13.5;
+        ctx.font = '800 ' + fs + 'px "Pretendard", sans-serif';
+        while (ctx.measureText(ad.text).width > bw - 12 && fs > 8) {
+          fs -= 0.5;
+          ctx.font = '800 ' + fs + 'px "Pretendard", sans-serif';
+        }
+        ctx.fillText(ad.text, sx, textY);
+      } else if (s.floor === 0) {
+        ctx.fillStyle = "#6b7280";
+        ctx.font = '800 12px "Pretendard", sans-serif';
+        ctx.fillText("START · 0F", sx, textY);
+      } else {
+        ctx.fillStyle = "#64748b";
+        ctx.font = '800 12px "Pretendard", sans-serif';
+        ctx.fillText(L10N[lang].stairOpen(s.floor), sx, textY);
+      }
     }
 
-    // Landmark marquee + crown/star
+    // Floor tag (normal stairs)
+    if (s.floor > 0 && !landmark) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isAd ? "rgba(15,23,42,0.86)" : "rgba(15,23,42,0.66)";
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2 + 3, sy - 22, 36, 15, 5);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = '800 10px "Pretendard", sans-serif';
+      ctx.fillText(s.floor + "F", sx - bw / 2 + 21, sy - 14);
+    }
+
+    // Landmark marquee + big gold floor badge + crown/star (v3.2: clearly distinct from normal stairs)
     if (landmark) {
-      drawMarquee(sx, sy, bw, depth, s.floor, now);
-      const bx = sx + bw / 2 - 15, by = sy - 12;
+      drawMarquee(sx, sy, bw, faceH, s.floor, now);
+      const bdw = 46, bdh = 20;
+      ctx.fillStyle = "#111827";
+      ctx.beginPath();
+      ctx.roundRect(sx - bdw / 2, sy - 31, bdw, bdh, 7);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(sx - bdw / 2, sy - 31, bdw, bdh, 7);
+      ctx.stroke();
+      ctx.fillStyle = "#ffe066";
+      ctx.font = '900 12.5px "Pretendard", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.floor + "F", sx, sy - 20.5);
+      const bx = sx + bw / 2 - 15, by = sy - 14;
       if (s.floor >= 50) drawCrown(ctx, bx, by, 7.5, "#ffd43b");
       else drawStarShape(ctx, bx, by, 8, 3.6, 5, "#ffd43b");
+    }
+
+    // v3.2: short landing glow on the stair Ray just stepped on (subtle, never covers the next stairs)
+    if (s.floor === landFlashStep && landFlashT > 0) {
+      const k = clamp(landFlashT / LAND_FLASH_DUR, 0, 1);
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 246, 176, 0.95)";
+      ctx.shadowBlur = 16 * k;
+      ctx.strokeStyle = "rgba(255, 255, 255, " + (0.95 * k).toFixed(2) + ")";
+      ctx.lineWidth = 2.5 + 4 * k;
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2 - 2.5, sy - 9, bw + 5, faceH + 22, 10);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 212, 59, " + (0.8 * k).toFixed(2) + ")";
+      ctx.lineWidth = 1.6 + 1.6 * k;
+      ctx.beginPath();
+      ctx.roundRect(sx - bw / 2 - 5, sy - 11.5, bw + 10, faceH + 27, 12);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Guide badges on the first 3 (upcoming) stairs — pinned to the side of the billboard
@@ -3246,7 +3772,7 @@
 
     // Small pointer above the next stair
     if (isNext && !(s.floor <= GUIDE_MAX && score < GUIDE_MAX)) {
-      const py = sy - 30 + Math.sin(now * 6) * 3;
+      const py = sy - (landmark ? 40 : 30) + Math.sin(now * 6) * 3;
       ctx.fillStyle = "rgba(255,255,255,0.94)";
       ctx.strokeStyle = "rgba(15,23,42,0.35)";
       ctx.lineWidth = 1.2;
@@ -3390,6 +3916,9 @@
     rings = [];
     banner = null;
     shoot = null;
+    landFlashStep = -1;
+    landFlashT = 0;
+    hideMilestoneSlide();
     reviveUsed = false;
     runAds = [];
     newBest = false;
@@ -3425,6 +3954,7 @@
     updateGuideUI();
     sfxFail();
     stopMusic();
+    hideMilestoneSlide();
     lastFallFloor = score + 1;
     gaEvent("game_over", { floor: score });
 
@@ -3472,6 +4002,8 @@
     score++;
     combo++;
     jumpT = 0;
+    landFlashStep = nextStair.floor;
+    landFlashT = LAND_FLASH_DUR;
     energy = Math.min(100, energy + (nextStair.cheer ? 38 : 20));
     ensureStairsAhead();
 
@@ -3516,6 +4048,7 @@
       };
       sfxMilestone();
       sfxCheer();
+      showMilestoneSlide(nextStair.floor);
     } else if (nextStair.cheer) {
       spawnStars(nextStair.x, nextStair.y - 24, 10);
       sfxCheer();
@@ -4121,6 +4654,7 @@
 
   function openBoard() {
     ensureAudio();
+    hideMilestoneSlide();
     boardOpen = true;
     gaEvent("ad_modal_open", { lang: lang });
     if (customAd) {
@@ -4162,6 +4696,7 @@
   }
 
   function openTutorial(page) {
+    hideMilestoneSlide();
     tutPage = clamp(page || 0, 0, tutSlides.length - 1);
     tutOpen = true;
     updateTutorialUI();
@@ -4226,6 +4761,7 @@
     if (jumpT < 1 && dt > 0) jumpT = Math.min(1, jumpT + dt * 5.6);
     if (shakeT > 0) shakeT = Math.max(0, shakeT - realDt);
     if (flashT > 0) flashT = Math.max(0, flashT - realDt);
+    if (landFlashT > 0) landFlashT = Math.max(0, landFlashT - realDt);
     if (state === "over" && failReason === "miss" && failT < 1) failT = Math.min(1, failT + realDt * 4.5);
     if (banner) {
       banner.age += realDt;
@@ -4355,6 +4891,10 @@
       ctx.fillRect(0, 0, W, H);
     }
 
+    // v3.2: keep the top ticker visible only while actually playing; drop the slide outside play
+    updateTickerVisibility();
+    if (state !== "playing" && msOn) hideMilestoneSlide();
+
     requestAnimationFrame(tick);
   }
 
@@ -4446,6 +4986,15 @@
     sponsorBanner.addEventListener("click", function () {
       // typeof guard keeps this shared code safe in the mini-app build (which has no GA4)
       if (typeof gaEvent === "function") gaEvent("sponsor_banner_click", { lang: lang, sponsor: CURRENT_SPONSOR.id, place: "gameover" });
+      sfxUi();
+      openBoard();
+    });
+  }
+
+  // v3.2: top-fixed sky ticker → GA4 sponsor_banner_click (location: sky_ticker) + sponsor board modal
+  if (skyTicker) {
+    skyTicker.addEventListener("click", function () {
+      if (typeof gaEvent === "function") gaEvent("sponsor_banner_click", { lang: lang, sponsor: CURRENT_SPONSOR.id, place: "sky_ticker", location: "sky_ticker" });
       sfxUi();
       openBoard();
     });
