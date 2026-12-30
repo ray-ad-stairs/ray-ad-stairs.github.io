@@ -501,6 +501,24 @@
     background: #f1f5fb;
   }
 
+  .copy-challenge-btn {
+    width: 100%;
+    min-height: 38px;
+    margin-top: 6px;
+    border: 1.5px dashed var(--line);
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #1d4ed8;
+    font-family: var(--jua);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 10px;
+  }
+
+  .copy-challenge-btn:active {
+    background: #eaf1ff;
+  }
+
   .mini-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -569,6 +587,31 @@
     font-weight: 700;
     color: #1d4ed8;
     line-height: 1.4;
+  }
+
+  .share-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-b) + 22px);
+    transform: translateX(-50%) translateY(8px);
+    max-width: calc(100vw - 32px);
+    padding: 10px 16px;
+    border-radius: 18px;
+    background: rgba(20, 28, 46, 0.92);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.35;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 20;
+  }
+
+  .share-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 
   /* ---------- Sponsor board modal ---------- */
@@ -1412,12 +1455,14 @@
       <div id="overStepInfo" class="step-hit"></div>
       <button id="reviveBtn" class="ad-btn" type="button">▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span></button>
       <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
-      <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📸 기록 카드 저장</button>
+      <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📤 카톡·친구에게 기록 자랑하기</button>
+      <button id="copyChallengeBtn" class="copy-challenge-btn" type="button" data-i18n="copyChallengeBtn">🔗 도전장 문구·링크 복사</button>
       <button id="openBoardFromOver" class="secondary-btn" type="button" data-i18n="openBoardFromOver">방금 떨어진 계단 광고주 되기</button>
       <a id="buyAdLinkOverKo" class="buy-ad-over-link lang-ko" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer">💳 이 계단 실제 광고 입점하기</a>
       <a id="buyAdLinkOverEn" class="buy-ad-over-link lang-en" href="https://litt.ly/saju.2027/sale/Ww937Xa" target="_blank" rel="noopener noreferrer">💳 Sponsor This Stair for Real ($9/mo+)</a>
       <p id="cardMsg" class="card-msg"></p>
     </div>
+    <div id="shareToast" class="share-toast" aria-live="polite"></div>
   </div>
 
   <!-- Sponsor Board Modal -->
@@ -1657,7 +1702,8 @@
       reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
       reviveUsed: "광고 이어하기 사용 완료",
       retryBtn: "한 판 더!",
-      shareCardBtn: "📸 기록 카드 저장",
+      shareCardBtn: "📤 카톡·친구에게 기록 자랑하기",
+      copyChallengeBtn: "🔗 도전장 문구·링크 복사",
       openBoardFromOver: "방금 떨어진 계단 광고주 되기",
       buyAdBtn: "💳 실제 광고 계단 입점하기 (9,900원~)",
       buyAdOverBtn: "💳 이 계단 실제 광고 입점하기",
@@ -1737,6 +1783,11 @@
       cardFooterSub: "레이의 광고 계단 · 달려라레이 공식 미니게임",
       cardMsgOk: "🖼️ 기록 카드 완성! 공유/저장 창에서 이미지로 저장하세요.",
       cardMsgErr: "기록 카드를 만들지 못했어요. 다시 한 번 눌러 주세요.",
+      cardMsgShared: "📤 공유 완료! 친구가 몇 층인지 기다려 보세요 🐾",
+      cardMsgDlCopy: "🖼️ 기록 카드 저장 + 도전장 문구 복사 완료! 카톡에 붙여넣어 보내세요.",
+      toastCopyOk: "✅ 복사 완료! 카톡에 바로 붙여넣기 하세요!",
+      toastCopyErr: "복사에 실패했어요. 다시 한 번 눌러 주세요.",
+      challengeText: function (n) { return "나 계단오르레이에서 " + n + "층 찍음! 너는 몇 층? 🐾 https://ray-ad-stairs.github.io/"; },
       helpAria: "튜토리얼 다시 보기",
       tutSkip: "건너뛰기 ✕",
       tutPrev: "이전",
@@ -1775,7 +1826,8 @@
       reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
       reviveUsed: "Revive ad used",
       retryBtn: "Play Again!",
-      shareCardBtn: "📸 Save Record Card",
+      shareCardBtn: "📤 Share Score & Challenge Friends",
+      copyChallengeBtn: "🔗 Copy Challenge Link",
       openBoardFromOver: "Sponsor the stair I just missed",
       buyAdBtn: "💳 Buy a Billboard Stair ($9/mo+)",
       buyAdOverBtn: "💳 Sponsor This Stair for Real ($9/mo+)",
@@ -1855,6 +1907,11 @@
       cardFooterSub: "Ray's Ad Stairs · Run Ray Official Mini-Game",
       cardMsgOk: "🖼️ Record card ready! Save it from the share sheet.",
       cardMsgErr: "Couldn't make the card. Please tap again.",
+      cardMsgShared: "📤 Shared! Let's see if your friends can beat your score 🐾",
+      cardMsgDlCopy: "🖼️ Record card saved + challenge text copied! Paste it into KakaoTalk to send.",
+      toastCopyOk: "✅ Copied! Paste it into KakaoTalk right away!",
+      toastCopyErr: "Couldn't copy. Please tap again.",
+      challengeText: function (n) { return "I reached " + n + "F in Ray's Ad Stairs! Can you beat me? 🐾 https://ray-ad-stairs.github.io/"; },
       helpAria: "Show tutorial again",
       tutSkip: "Skip ✕",
       tutPrev: "Back",
@@ -2159,6 +2216,8 @@
   const reviveBtn = document.getElementById("reviveBtn");
   const retryBtn = document.getElementById("retryBtn");
   const shareCardBtn = document.getElementById("shareCardBtn");
+  const copyChallengeBtn = document.getElementById("copyChallengeBtn");
+  const shareToast = document.getElementById("shareToast");
   const cardMsg = document.getElementById("cardMsg");
   const openBoardFromOver = document.getElementById("openBoardFromOver");
   const boardModal = document.getElementById("boardModal");
@@ -2196,13 +2255,16 @@
   /* ============================================================
    * 4b. Language switch (KR / EN) — DOM, canvas copy, modals, card
    * ============================================================ */
-  let cardMsgKey = null;            // null | "ok" | "err"
+  let cardMsgKey = null;            // null | "ok" | "err" | "shared" | "dlCopy"
+  let shareToastTimer = null;
   let adMsgState = null;            // null | { kind: "empty" } | { kind: "ok", floor, text }
 
   function applyCardMsg() {
     const S = L10N[lang];
     if (cardMsgKey === "ok") cardMsg.textContent = S.cardMsgOk;
     else if (cardMsgKey === "err") cardMsg.textContent = S.cardMsgErr;
+    else if (cardMsgKey === "shared") cardMsg.textContent = S.cardMsgShared;
+    else if (cardMsgKey === "dlCopy") cardMsg.textContent = S.cardMsgDlCopy;
     else cardMsg.textContent = "";
   }
   function applyAdSaveMsg() {
@@ -3152,6 +3214,7 @@
     newBestBadge.classList.add("hidden");
     cardMsgKey = null;
     applyCardMsg();
+    if (shareToast) shareToast.classList.remove("show");
     updateReviveBtn();
     updateGuideUI();
     sfxStart();
@@ -3190,6 +3253,7 @@
     updateReviveBtn();
     cardMsgKey = null;
     applyCardMsg();
+    if (shareToast) shareToast.classList.remove("show");
     overOverlay.classList.remove("hidden");
   }
 
@@ -3587,23 +3651,165 @@
     return c;
   }
 
-  function saveRecordCard() {
+  /* ---------- 11b. Kakao / social score-card share + challenge link ---------- */
+  function showShareToast(text) {
+    if (!shareToast) return;
+    shareToast.textContent = text;
+    shareToast.classList.add("show");
+    if (shareToastTimer) clearTimeout(shareToastTimer);
+    shareToastTimer = setTimeout(function () { shareToast.classList.remove("show"); }, 2200);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",");
+    const mime = (parts[0].match(/:(.*?);/) || [null, "image/png"])[1];
+    const bin = atob(parts[1]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime });
+  }
+
+  function downloadRecordCard(c) {
+    const url = c.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.setAttribute("href", url);
+    a.setAttribute("download", "ray-stairs-record.png");
+    document.body.appendChild(a);
+    if (a.click) a.click();
+    document.body.removeChild(a);
+  }
+
+  function legacyCopyText(text) {
     try {
-      const c = buildRecordCard();
-      const url = c.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.setAttribute("href", url);
-      a.setAttribute("download", "ray-stairs-record.png");
-      document.body.appendChild(a);
-      if (a.click) a.click();
-      document.body.removeChild(a);
-      cardMsgKey = "ok";
-      applyCardMsg();
-      sfxUi();
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.left = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyChallengeText(text) {
+    return new Promise(function (resolve) {
+      let settled = false;
+      function finish(ok) { if (!settled) { settled = true; resolve(!!ok); } }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { finish(true); },
+            function () { finish(legacyCopyText(text)); }
+          );
+          return;
+        }
+      } catch (e) {}
+      finish(legacyCopyText(text));
+    });
+  }
+
+  function fallbackCardAndCopy(c, text) {
+    try { downloadRecordCard(c); } catch (e) {}
+    copyChallengeText(text);
+    cardMsgKey = "dlCopy";
+    applyCardMsg();
+  }
+
+  function shareRecordCard() {
+    const S = L10N[lang];
+    const text = S.challengeText(score);
+    const title = S.cardTitle;
+    let c;
+    try {
+      c = buildRecordCard();
     } catch (e) {
       cardMsgKey = "err";
       applyCardMsg();
+      return;
     }
+
+    const hasShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+    let cardFile = null;
+    if (hasShare && typeof File === "function" && typeof navigator.canShare === "function") {
+      try {
+        // Build the PNG synchronously so navigator.share stays inside the tap gesture (needed on iOS Safari)
+        const blob = dataUrlToBlob(c.toDataURL("image/png"));
+        const file = new File([blob], "ray-stairs-record.png", { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) cardFile = file;
+      } catch (e) { cardFile = null; }
+    }
+
+    if (hasShare && cardFile) {
+      gaEvent("share_click", { method: "native_share_file", lang: lang, floor: score });
+      try {
+        const p = navigator.share({ files: [cardFile], title: title, text: text });
+        if (p && p.then) {
+          p.then(function () {
+            cardMsgKey = "shared";
+            applyCardMsg();
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            fallbackCardAndCopy(c, text);
+          });
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        fallbackCardAndCopy(c, text);
+      }
+      return;
+    }
+
+    if (hasShare) {
+      // Text-only share sheet + save the card (URL already lives inside the challenge text, so don't pass url again)
+      gaEvent("share_click", { method: "native_share_text", lang: lang, floor: score });
+      try { downloadRecordCard(c); } catch (e) {}
+      try {
+        const p = navigator.share({ title: title, text: text });
+        if (p && p.then) {
+          p.then(function () {
+            cardMsgKey = "shared";
+            applyCardMsg();
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            copyChallengeText(text);
+            cardMsgKey = "dlCopy";
+            applyCardMsg();
+          });
+        } else {
+          cardMsgKey = "shared";
+          applyCardMsg();
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        copyChallengeText(text);
+        cardMsgKey = "dlCopy";
+        applyCardMsg();
+      }
+      return;
+    }
+
+    // PC / in-app browsers: save the card image and copy the challenge text
+    gaEvent("share_click", { method: "download_copy", lang: lang, floor: score });
+    fallbackCardAndCopy(c, text);
+    sfxUi();
+  }
+
+  function copyChallengeLink() {
+    const S = L10N[lang];
+    gaEvent("share_click", { method: "copy_link", lang: lang, floor: score });
+    copyChallengeText(S.challengeText(score)).then(function (ok) {
+      showShareToast(ok ? S.toastCopyOk : S.toastCopyErr);
+    });
+    sfxUi();
   }
 
   /* ============================================================
@@ -4000,7 +4206,8 @@
   document.getElementById("startBtn").addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
   reviveBtn.addEventListener("click", openRewardedAd);
-  shareCardBtn.addEventListener("click", saveRecordCard);
+  shareCardBtn.addEventListener("click", shareRecordCard);
+  copyChallengeBtn.addEventListener("click", copyChallengeLink);
   adSkipBtn.addEventListener("click", cancelAd);
 
   // GA4: Litt.ly checkout link clicks (static <a> anchors stay untouched)
