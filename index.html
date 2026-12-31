@@ -98,17 +98,27 @@
   }
 
   /* ---------- HUD ---------- */
+  /* v4.0: the HUD is a 2-row column — row 1 = score (left) + icon buttons (right), row 2 = full-width stat chips (BEST · COMBO · 🍖 coins · 🛡️ shield).
+     That keeps 5 icon buttons (🏆 ranking added) on one clean line even on 360px screens and gives the extra coin/shield chips room without touching the timer bar. */
   .hud {
     position: absolute;
     top: calc(var(--safe-t) + 12px);
     left: 14px;
     right: 14px;
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     pointer-events: none;
     z-index: 9; /* v2.1: keeps the HUD buttons (incl. KR/EN toggle) tappable above the start / game-over overlays (z 8) and below the modals (z 12+) */
+  }
+
+  .hud-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
   }
 
   .hud-left {
@@ -177,6 +187,32 @@
     background: rgba(112, 42, 10, 0.66);
   }
 
+  /* v4.0: snack coin counter chip + shield active badge */
+  .stat-chip.coin-chip {
+    background: rgba(88, 60, 4, 0.7);
+    box-shadow: inset 0 0 0 1px rgba(255, 212, 59, 0.55);
+  }
+
+  .stat-chip.shield-chip {
+    background: rgba(18, 70, 140, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(116, 192, 252, 0.9), 0 0 8px rgba(116, 192, 252, 0.65);
+  }
+
+  .stat-chip.shield-chip.hidden {
+    display: none;
+  }
+
+  .stat-chip.pop {
+    animation: chipPop 0.32s ease;
+  }
+
+  /* v4.0: a brightness pulse only — never a transform/scale, so the chip can't grow into its neighbours */
+  @keyframes chipPop {
+    0% { filter: brightness(1); }
+    45% { filter: brightness(1.6) drop-shadow(0 0 5px rgba(255, 212, 59, 0.95)); }
+    100% { filter: brightness(1); }
+  }
+
   .stat-chip .stat-ico {
     flex: 0 0 auto;
     font-size: 11px;
@@ -235,7 +271,14 @@
     min-width: 44px;
   }
 
-  /* 3 HUD buttons + EN labels: keep the row from crowding on 360px-wide screens */
+  /* v4: ranking button — compact 🏆 with the same 44px touch target as the other HUD buttons */
+  .rank-btn {
+    padding: 0;
+    min-width: 44px;
+    font-size: 20px;
+  }
+
+  /* 5 HUD buttons + EN labels: keep the row from crowding on 360px-wide screens */
   @media (max-width: 374px) {
     .stat-row { gap: 5px; }
     .stat-chip { font-size: 10px; padding: 0 7px; gap: 3px; height: 21px; }
@@ -780,6 +823,244 @@
     font-weight: 800;
     cursor: pointer;
   }
+
+  /* ---------- v4.0: TOP 10 ranking modal ---------- */
+  .rank-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.3;
+    background: #eef2f9;
+    color: #334155;
+  }
+
+  .rank-status.local { background: #e8f1ff; color: #1d4ed8; }
+  .rank-status.online { background: #e6f8ec; color: #15803d; }
+  .rank-status.offline { background: #fff1e6; color: #b45309; }
+  .rank-status.loading { background: #f1f5f9; color: #475569; }
+
+  .rank-mine {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .rank-mine-box {
+    background: #fff7e0;
+    border: 1.5px solid #f0c24b;
+    border-radius: 16px;
+    padding: 8px 8px 9px;
+    text-align: center;
+  }
+
+  .rank-mine-box .lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #8a5a00;
+  }
+
+  .rank-mine-box .val {
+    margin-top: 2px;
+    font-family: var(--jua);
+    font-size: 23px;
+    line-height: 1.1;
+    color: #b45309;
+  }
+
+  .rank-nick-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rank-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--pre);
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .rank-input:focus {
+    border-color: #f59e0b;
+  }
+
+  .rank-save {
+    flex: 0 0 auto;
+    height: 44px;
+    min-width: 64px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #ffd43b, #f59e0b);
+    box-shadow: 0 3px 0 #b45309;
+    color: #4a3000;
+    font-family: var(--jua);
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .rank-save:active {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 #b45309;
+  }
+
+  .rank-nick-msg {
+    margin: 5px 0 0;
+    min-height: 15px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #15803d;
+    text-align: left;
+  }
+
+  .rank-list-head {
+    display: grid;
+    grid-template-columns: 44px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+    padding: 4px 12px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    text-align: left;
+  }
+
+  .rank-list-head span:last-child { text-align: right; }
+
+  .rank-list {
+    border-radius: 16px;
+    background: #f5f7fc;
+    padding: 4px;
+  }
+
+  .rank-row {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 8px;
+    border-radius: 12px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rank-row + .rank-row { margin-top: 2px; }
+
+  .rank-row.me {
+    background: #fff3c4;
+    box-shadow: inset 0 0 0 1.5px #f0c24b;
+  }
+
+  .rank-pos {
+    font-family: var(--jua);
+    font-size: 16px;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+
+  .rank-row.me .rank-pos,
+  .rank-row .rank-pos { line-height: 1.2; }
+
+  .rank-nick {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .rank-me-tag {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #ff6b35;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: 1px;
+  }
+
+  .rank-floor {
+    font-family: var(--jua);
+    font-size: 16px;
+    color: #1d4ed8;
+    white-space: nowrap;
+  }
+
+  .rank-row.me .rank-floor { color: #b45309; }
+
+  .rank-empty {
+    padding: 18px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  #rankModal .note-small {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 11.5px;
+  }
+
+  /* v4: snack-coin revive button (game over) — gold, sits right below the ad revive */
+  .ad-btn.coin-btn {
+    background: linear-gradient(180deg, #ffd43b, #f59e0b);
+    box-shadow: 0 5px 0 #b45309;
+    color: #4a2800;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    margin-top: -2px;
+  }
+
+  .ad-btn.coin-btn:active {
+    box-shadow: 0 1px 0 #b45309;
+  }
+
+  .ad-btn.coin-btn.used {
+    background: #e2e8f0;
+    box-shadow: 0 5px 0 #94a3b8;
+    color: #64748b;
+    text-shadow: none;
+  }
+
+  .rank-view-btn {
+    width: 100%;
+    min-height: 42px;
+    margin-bottom: 8px;
+    border: 2px solid #f0c24b;
+    border-radius: 16px;
+    background: #fffbea;
+    color: #7c4a00;
+    font-family: var(--jua);
+    font-size: 17px;
+    cursor: pointer;
+    padding: 0 10px;
+  }
+
+  .rank-view-btn:active {
+    background: #fff3c4;
+  }
+
+  #overOverlay .rank-view-btn { margin-bottom: 8px; }
 
   .sec-title {
     margin: 14px 0 7px;
@@ -1528,9 +1809,11 @@
     box-shadow: 0 1px 0 var(--accent-dark);
   }
 
-  /* HUD: keep the 4 buttons (광고판 · EN/KR · sound · ?) on one clean row on phones */
+  /* HUD: keep the 5 buttons (🏆 · 광고판 · EN/KR · sound · ?) on one clean row on phones */
   @media (max-width: 430px) {
-    .hud { left: 10px; right: 10px; gap: 6px; }
+    .hud { left: 10px; right: 10px; gap: 5px; }
+    .hud-top { gap: 6px; }
+    .rank-btn { padding: 0; }
     .stat-row { gap: 5px; }
     .stat-chip { font-size: 10.5px; padding: 0 7px; gap: 3px; height: 21px; }
     .stat-chip .stat-num { font-size: 12.5px; }
@@ -1542,13 +1825,16 @@
 
   @media (max-width: 374px) {
     .hud { gap: 4px; }
+    .hud-top { gap: 4px; }
     .stat-row { gap: 4px; }
     .stat-chip { font-size: 10px; padding: 0 6px; gap: 2px; height: 20px; }
     .stat-chip .stat-num { font-size: 12px; }
     .hud-right { gap: 4px; }
     .icon-btn { padding: 0 7px; font-size: 14px; }
+    .rank-btn { padding: 0; font-size: 19px; }
     .lang-btn { padding: 0 5px; font-size: 13px; }
     .help-btn { padding: 0; font-size: 18px; }
+    #boardBtn { padding: 0 6px; font-size: 13px; }
     .tut-stage { height: 164px; }
     .tut-art.ray { height: 112px; }
     .tut-title { font-size: 24px; }
@@ -1574,6 +1860,8 @@
     #overOverlay .step-hit { margin-bottom: 5px; padding: 5px 10px; font-size: 11px; }
     #overOverlay .ad-btn { min-height: 40px; margin-bottom: 5px; font-size: 16px; box-shadow: 0 4px 0 #1b6b2e; }
     #overOverlay .ad-btn .mini-tag { font-size: 9.5px; }
+    #overOverlay .ad-btn.coin-btn { box-shadow: 0 4px 0 #b45309; }
+    #overOverlay .rank-view-btn { min-height: 34px; margin-bottom: 5px; font-size: 15px; }
     #overOverlay .primary-btn { height: 40px; font-size: 18px; box-shadow: 0 4px 0 var(--accent-dark); }
     #overOverlay .secondary-btn { min-height: 35px; margin-top: 5px; font-size: 14px; }
     #overOverlay .copy-challenge-btn { min-height: 30px; margin-top: 4px; font-size: 12.5px; }
@@ -1771,21 +2059,26 @@
   <canvas id="game"></canvas>
 
   <div class="hud">
-    <div class="hud-left">
-      <div class="score-wrap">
-        <div id="scoreNum" class="score-num">0</div>
-        <div class="score-unit" data-i18n="unitFloor">층</div>
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="score-wrap">
+          <div id="scoreNum" class="score-num">0</div>
+          <div class="score-unit" data-i18n="unitFloor">층</div>
+        </div>
       </div>
-      <div class="stat-row">
-        <div class="stat-chip best-chip"><span class="stat-ico" aria-hidden="true">🏆</span><span data-i18n="bestPrefix">최고</span><span id="bestNum" class="stat-num">0</span><span class="stat-unit" data-i18n="unitFloor">층</span></div>
-        <div class="stat-chip combo-chip"><span class="stat-ico" aria-hidden="true">🔥</span><span data-i18n="comboPrefix">콤보</span><span id="comboNum" class="stat-num">0</span></div>
+      <div class="hud-right">
+        <button id="rankBtn" class="icon-btn rank-btn" type="button" aria-label="TOP 10 랭킹" data-i18n-aria="rankAria">🏆</button>
+        <button id="boardBtn" class="icon-btn" type="button" aria-label="광고판 현황" data-i18n="boardBtn" data-i18n-aria="boardAria">광고판</button>
+        <button id="langBtn" class="icon-btn lang-btn" type="button" aria-label="Switch to English" data-i18n-aria="langAria">EN</button>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="소리 토글" data-i18n-aria="muteAria">🔊</button>
+        <button id="helpBtn" class="icon-btn help-btn" type="button" aria-label="튜토리얼 다시 보기" data-i18n-aria="helpAria">?</button>
       </div>
     </div>
-    <div class="hud-right">
-      <button id="boardBtn" class="icon-btn" type="button" aria-label="광고판 현황" data-i18n="boardBtn" data-i18n-aria="boardAria">광고판</button>
-      <button id="langBtn" class="icon-btn lang-btn" type="button" aria-label="Switch to English" data-i18n-aria="langAria">EN</button>
-      <button id="muteBtn" class="icon-btn" type="button" aria-label="소리 토글" data-i18n-aria="muteAria">🔊</button>
-      <button id="helpBtn" class="icon-btn help-btn" type="button" aria-label="튜토리얼 다시 보기" data-i18n-aria="helpAria">?</button>
+    <div class="stat-row">
+      <div class="stat-chip best-chip"><span class="stat-ico" aria-hidden="true">🏆</span><span data-i18n="bestPrefix">최고</span><span id="bestNum" class="stat-num">0</span><span class="stat-unit" data-i18n="unitFloor">층</span></div>
+      <div class="stat-chip combo-chip"><span class="stat-ico" aria-hidden="true">🔥</span><span data-i18n="comboPrefix">콤보</span><span id="comboNum" class="stat-num">0</span></div>
+      <div id="coinChip" class="stat-chip coin-chip"><span class="stat-ico" aria-hidden="true">🍖</span><span data-i18n="coinLbl">간식</span><span id="coinNum" class="stat-num">0</span></div>
+      <div id="shieldChip" class="stat-chip shield-chip hidden"><span class="stat-ico" aria-hidden="true">🛡️</span><span data-i18n="shieldLbl">방어막</span></div>
     </div>
   </div>
 
@@ -1851,6 +2144,8 @@
       </button>
       <div id="overStepInfo" class="step-hit"></div>
       <button id="reviveBtn" class="ad-btn" type="button">▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span></button>
+      <button id="coinReviveBtn" class="ad-btn coin-btn" type="button"></button>
+      <button id="rankFromOverBtn" class="rank-view-btn" type="button" data-i18n="rankFromOver">🏆 랭킹 보기</button>
       <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
       <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📤 카톡·친구에게 기록 자랑하기</button>
       <button id="copyChallengeBtn" class="copy-challenge-btn" type="button" data-i18n="copyChallengeBtn">🔗 도전장 문구·링크 복사</button>
@@ -1910,6 +2205,35 @@
         <a id="buyAdLinkUrlKo" class="buy-ad-url lang-ko" href="https://litt.ly/saju.2027/sale/mDlvbO2" target="_blank" rel="noopener noreferrer">https://litt.ly/saju.2027/sale/mDlvbO2</a>
         <a id="buyAdLinkUrlEn" class="buy-ad-url lang-en" href="https://litt.ly/saju.2027/sale/Ww937Xa" target="_blank" rel="noopener noreferrer">https://litt.ly/saju.2027/sale/Ww937Xa</a>
       </div>
+    </div>
+  </div>
+
+  <!-- v4.0 TOP 10 ranking modal (local device records by default · weekly challenge · Firebase slot when FIREBASE_DB_URL is set) -->
+  <div id="rankModal" class="modal-bg hidden">
+    <div class="modal rank-modal">
+      <div class="modal-head">
+        <h2 data-i18n="rankTitle">🏆 TOP 10 랭킹</h2>
+        <button id="closeRankBtn" class="close-btn" type="button" aria-label="닫기" data-i18n-aria="closeAria">✕</button>
+      </div>
+      <div id="rankStatus" class="rank-status local">📱 로컬 기기 기록 · 주간 챌린지</div>
+      <div class="rank-mine">
+        <div class="rank-mine-box">
+          <div class="lbl" data-i18n="rankMyBest">내 최고 기록</div>
+          <div class="val"><span id="rankBestVal">0</span><span data-i18n="unitFloor">층</span></div>
+        </div>
+        <div class="rank-mine-box">
+          <div class="lbl" data-i18n="rankMyRank">내 순위</div>
+          <div class="val" id="rankMyRank">-</div>
+        </div>
+      </div>
+      <div class="rank-nick-row">
+        <input id="rankNickInput" class="rank-input" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="닉네임 (최대 10자)" data-i18n-ph="rankNickPh" />
+        <button id="rankNickSave" class="rank-save" type="button" data-i18n="rankNickSave">저장</button>
+      </div>
+      <p id="rankNickMsg" class="rank-nick-msg" aria-live="polite"></p>
+      <div class="rank-list-head"><span data-i18n="rankColRank">순위</span><span data-i18n="rankColNick">닉네임</span><span data-i18n="rankColFloor">기록</span></div>
+      <div id="rankList" class="rank-list"></div>
+      <p id="rankWeekNote" class="note-small" data-i18n="rankWeekNoteLocal">매주 월요일 리셋 · 이 기기의 TOP 10 기록</p>
     </div>
   </div>
 
@@ -2060,6 +2384,44 @@
   const LS_SEEN_TUT = "ray_stairs_seen_tutorial";
   const TEXT_MAX = 14;
   const TAG_MAX = 18;
+
+  /* ============================================================
+   * v4.0 — ITEMS (🛡️ shield / 🚀 rocket / 🍖 snack coin) + TOP 10 ranking storage
+   * ============================================================ */
+  const LS_COINS = "ray_ad_stairs_coins";        // snack coin wallet (accumulates across runs)
+  const LS_NICK = "ray_ad_stairs_nick";          // ranking nickname (max 10 chars)
+  const LS_RANK = "ray_ad_stairs_rank";          // this device's weekly TOP 10 runs (JSON)
+  const LS_CID = "ray_ad_stairs_cid";            // anonymous client id (Firebase rank entry key)
+  const COIN_REVIVE_COST = 15;                   // 🍖 snack coins for an instant revive
+  const COIN_CHANCE = 0.22;                      // coin spawn chance on an eligible stair
+  const ROCKET_STEPS = 5;                        // 🚀 auto-climbs this many stairs
+  const ROCKET_DUR = 0.55;                       // seconds for the 5-stair rocket blast
+  const SHIELD_GAP_MIN = 8, SHIELD_GAP_MAX = 12; // guaranteed shield spacing (floors)
+  const ROCKET_GAP_MIN = 12, ROCKET_GAP_MAX = 18; // guaranteed rocket spacing (floors)
+  const ITEM_MIN_FLOOR = 3;                      // floors 1~2 stay clean (tutorial stairs)
+
+  /* IAP_HOOK_POINT — in-app purchase (Google Play .aab build)
+   * The snack-coin revive (coinRevive) and the coin wallet above are the free, ad-free path.
+   * Later paid packs (skins / revive tickets / coin bundles) hook in right here:
+   *   1) grantPaidRevivePack(): add coins, save with lsSet(LS_COINS, coins), call updateCoinUI(true).
+   *   2) applyPaidSkin(id): store the skin id in localStorage and read it in drawRay()/drawStair().
+   *   3) The purchase button (game-over sheet) -> Play Billing -> onPurchasesUpdated -> grantPaid*.()
+   * Search for "IAP_HOOK_POINT" to find every swap spot.
+   * ============================================================ */
+
+  /* ============================================================
+   * v4.0 — FIREBASE RANKING SLOT (Realtime Database, free tier, REST only)
+   * Leave FIREBASE_DB_URL as "" to stay on THIS DEVICE's local records + weekly challenge.
+   * To switch to the live worldwide TOP 10 (no code changes needed):
+   *   1) console.firebase.google.com -> create a project -> Build > Realtime Database > Create Database
+   *      (pick a region, start in "locked mode")
+   *   2) Rules: allow read/write on /rank only, e.g.
+   *      { "rules": { "rank": { ".read": true, ".write": true, ".indexOn": ["floor"] } } }
+   *   3) Copy the database URL (https://<project>-default-rtdb.firebaseio.com) and paste it below.
+   * Data shape: /rank/{YYYY-Www}/{clientId} = { floor, nick, ts, cid }
+   * ============================================================ */
+  const FIREBASE_DB_URL = ""; // e.g. "https://ray-ad-stairs-default-rtdb.firebaseio.com"
+  let rankFetchTimer = null;
 
   function lsGet(k, fallback) {
     try {
@@ -2332,7 +2694,41 @@
       tut2Title: "방향 전환",
       tut2Desc: "<b>↺ 방향 전환</b> 버튼 — 계단이 반대쪽으로 꺾이면 방향 전환!",
       tut3Title: "광고판 & 레용이",
-      tut3Desc: "10층마다 <b>레용이 응원 보너스</b>! 원하는 계단에 <b>내 광고</b>도 올릴 수 있어요."
+      tut3Desc: "10층마다 <b>레용이 응원 보너스</b>! 원하는 계단에 <b>내 광고</b>도 올릴 수 있어요.",
+      // v4.0 — items (shield / rocket / coin) & TOP 10 ranking
+      rankAria: "TOP 10 랭킹 열기",
+      coinLbl: "간식",
+      shieldLbl: "방어막",
+      rankTitle: "🏆 TOP 10 랭킹",
+      rankStatusLocal: "📱 로컬 기기 기록 · 주간 챌린지",
+      rankStatusOnline: "🌐 글로벌 실시간 랭킹",
+      rankStatusOffline: "⚠️ 온라인 연결 실패 · 로컬 기기 기록 표시 중",
+      rankStatusLoading: "🌐 불러오는 중…",
+      rankMyBest: "내 최고 기록",
+      rankMyRank: "내 순위",
+      rankNoRank: "-",
+      rankRankOf: function (n) { return n + "위"; },
+      rankNickPh: "닉네임 (최대 10자)",
+      rankNickSave: "저장",
+      rankNickSaved: "✅ 닉네임 저장됨!",
+      rankColRank: "순위",
+      rankColNick: "닉네임",
+      rankColFloor: "기록",
+      rankEmpty: "아직 기록이 없어요. 첫 판을 올려 TOP 1에 도전해 보세요!",
+      rankMe: "나",
+      rankWeekNoteLocal: "매주 월요일 리셋 · 이 기기의 TOP 10 기록",
+      rankWeekNoteOnline: "매주 월요일 리셋 · 전 세계 실시간 TOP 10",
+      rankDefaultNick: "레이팬",
+      rankFromOver: "🏆 랭킹 보기",
+      coinReviveMain: function (c) { return "🪙 " + c + "개로 이어하기"; },
+      coinReviveTag: function (c) { return "🍖 간식 코인 " + c + "개 사용"; },
+      coinReviveShort: function (c, have) { return "🍖 간식 코인 " + c + "개 필요 · 보유 " + have + "개"; },
+      coinReviveToast: "🍖 간식 파워! 코인 15개로 이어서 올라가요!",
+      toastShieldGet: "🛡️ 실수 방어막 획득! 한 번은 실수를 막아줘요",
+      toastShieldSave: "🛡️ 방어막 발동! 실수를 막았어요",
+      toastShieldStack: "🛡️ 이미 보유 중! 간식 +2로 바꿨어요",
+      toastRocket: "🚀 5칸 로켓 점프!",
+      toastCoin: function (n) { return "🍖 간식 +" + n; }
     },
     en: {
       docTitle: "Ray's Ad Stairs",
@@ -2472,7 +2868,41 @@
       tut2Title: "Turn",
       tut2Desc: "Tap <b>↺ TURN</b> when the next stair switches sides!",
       tut3Title: "Billboards & Reyong",
-      tut3Desc: "Reyong cheers every 10F with <b>bonus time</b>! Tap 'Ad' to own a <b>real billboard stair</b>."
+      tut3Desc: "Reyong cheers every 10F with <b>bonus time</b>! Tap 'Ad' to own a <b>real billboard stair</b>.",
+      // v4.0 — items (shield / rocket / coin) & TOP 10 ranking
+      rankAria: "Open TOP 10 ranking",
+      coinLbl: "SNACKS",
+      shieldLbl: "SHIELD",
+      rankTitle: "🏆 TOP 10 Ranking",
+      rankStatusLocal: "📱 Local device records · Weekly challenge",
+      rankStatusOnline: "🌐 Live global ranking",
+      rankStatusOffline: "⚠️ Offline · showing local records",
+      rankStatusLoading: "🌐 Loading…",
+      rankMyBest: "My best",
+      rankMyRank: "My rank",
+      rankNoRank: "-",
+      rankRankOf: function (n) { return "#" + n; },
+      rankNickPh: "Nickname (max 10)",
+      rankNickSave: "Save",
+      rankNickSaved: "✅ Nickname saved!",
+      rankColRank: "Rank",
+      rankColNick: "Nickname",
+      rankColFloor: "Score",
+      rankEmpty: "No records yet — play a run to claim #1!",
+      rankMe: "ME",
+      rankWeekNoteLocal: "Resets every Monday · Top 10 runs on this device",
+      rankWeekNoteOnline: "Resets every Monday · live global Top 10",
+      rankDefaultNick: "RayFan",
+      rankFromOver: "🏆 View Ranking",
+      coinReviveMain: function (c) { return "🪙 Revive with " + c + " coins"; },
+      coinReviveTag: function (c) { return "🍖 Use " + c + " snack coins"; },
+      coinReviveShort: function (c, have) { return "🍖 Need " + c + " snack coins · have " + have; },
+      coinReviveToast: "🍖 Snack power! Revived with 15 coins!",
+      toastShieldGet: "🛡️ Shield acquired! Blocks one mistake",
+      toastShieldSave: "🛡️ Shield saved you!",
+      toastShieldStack: "🛡️ Already holding one — converted to +2 snacks",
+      toastRocket: "🚀 5-stair rocket jump!",
+      toastCoin: function (n) { return "🍖 Snack +" + n; }
     }
   };
 
@@ -2743,6 +3173,31 @@
       for (let i = 0; i < up.length; i++) synth(midiFreq(up[i]), t0 + i * 0.05, 0.14, "triangle", 0.06);
     } catch (e) {}
   }
+  /* v4.0 — item pickups */
+  function sfxItemGet() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      synth(midiFreq(79), t0, 0.08, "triangle", 0.07);
+      synth(midiFreq(84), t0 + 0.06, 0.12, "triangle", 0.07);
+    } catch (e) {}
+  }
+  function sfxCoinGet() { sfx(1040, 1320, 0.07, "square", 0.035); }
+  function sfxShieldSave() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      synth(680, t0, 0.14, "triangle", 0.08, 240);
+      synth(920, t0 + 0.05, 0.16, "triangle", 0.06, 500);
+    } catch (e) {}
+  }
+  function sfxRocket() {
+    if (!audioCtx || muted) return;
+    try {
+      const t0 = audioCtx.currentTime;
+      for (let i = 0; i < 5; i++) synth(360 + i * 110, t0 + i * 0.09, 0.1, "sawtooth", 0.045, 620 + i * 120);
+    } catch (e) {}
+  }
 
   /* ============================================================
    * 4. DOM refs
@@ -2802,6 +3257,36 @@
   const msHead = document.getElementById("msHead");
   const msBonus = document.getElementById("msBonus");
   const msTag = document.getElementById("msTag");
+  /* v4.0 refs — item HUD, coin revive, ranking modal */
+  const rankBtn = document.getElementById("rankBtn");
+  const coinChip = document.getElementById("coinChip");
+  const coinNum = document.getElementById("coinNum");
+  const shieldChip = document.getElementById("shieldChip");
+  const coinReviveBtn = document.getElementById("coinReviveBtn");
+  const rankFromOverBtn = document.getElementById("rankFromOverBtn");
+  const rankModal = document.getElementById("rankModal");
+  const rankStatus = document.getElementById("rankStatus");
+  const rankBestVal = document.getElementById("rankBestVal");
+  const rankMyRankEl = document.getElementById("rankMyRank");
+  const rankNickInput = document.getElementById("rankNickInput");
+  const rankNickSave = document.getElementById("rankNickSave");
+  const rankNickMsg = document.getElementById("rankNickMsg");
+  const rankList = document.getElementById("rankList");
+  const rankWeekNote = document.getElementById("rankWeekNote");
+  const closeRankBtn = document.getElementById("closeRankBtn");
+
+  /* v4.0 — item + ranking state (coins / nick / weekly board are read lazily; boot never writes storage) */
+  let coins = Math.max(0, parseInt(lsGet(LS_COINS, "0"), 10) || 0);
+  let shieldHeld = false;
+  let rocketSeq = null;            // { remaining, t } while the 🚀 rocket auto-climbs
+  let itemPlan = {};               // floor -> "shield" | "rocket" | "coin" (per run)
+  let nextShieldFloor = 0;
+  let nextRocketFloor = 0;
+  let rankOpen = false;
+  let localRank = loadLocalRank();
+  let rankOnline = null;           // entries from Firebase (only when FIREBASE_DB_URL is set)
+  let rankLoading = false;
+  let rankErr = false;
 
   bestNum.textContent = String(bestScore);
   muteBtn.textContent = muted ? "🔇" : "🔊";
@@ -2867,6 +3352,11 @@
     applyAdSaveMsg();
     updateTutorialUI();
     if (msOn) renderMilestoneSlide(msFloor);
+    // v4.0
+    updateCoinUI(false);
+    updateShieldUI();
+    if (rankNickMsg.textContent) rankNickMsg.textContent = S.rankNickSaved;
+    renderRankModal();
   }
 
   function refreshLocalizedAds() {
@@ -3001,7 +3491,7 @@
     }
   }
   function updateTickerVisibility() {
-    const on = state === "playing" && !boardOpen && !tutOpen && !adOpen;
+    const on = state === "playing" && !boardOpen && !rankOpen && !tutOpen && !adOpen;
     if (on !== tickerShown) {
       tickerShown = on;
       skyTicker.classList.toggle("show", on);
@@ -3043,7 +3533,8 @@
   function resetStairs() {
     const sz = stepSize();
     const dx = sz.dx, dy = sz.dy;
-    stairs = [{ floor: 0, x: 0, y: 0, dir: 1, ad: null, cheer: true }];
+    stairs = [{ floor: 0, x: 0, y: 0, dir: 1, ad: null, cheer: true, item: null }];
+    resetItemPlan(); // v4.0: fresh item spawn plan for this run
     const forced = { 1: 1, 2: -1, 3: -1 }; // tutorial: ▲, ↺, ▲
     let curDir = 1, streak = 0;
     for (let i = 1; i <= 260; i++) {
@@ -3065,7 +3556,8 @@
         y: prev.y - dy,
         dir: curDir,
         ad: getAdForFloor(i),
-        cheer: i > 0 && i % 10 === 0
+        cheer: i > 0 && i % 10 === 0,
+        item: makeItemForFloor(i)
       });
     }
   }
@@ -3083,9 +3575,66 @@
         y: prev.y - dy,
         dir: curDir,
         ad: getAdForFloor(nextFloor),
-        cheer: nextFloor % 10 === 0
+        cheer: nextFloor % 10 === 0,
+        item: makeItemForFloor(nextFloor)
       });
     }
+  }
+
+  /* ============================================================
+   * 5c. v4.0 — stair item spawn plan (🛡️ shield / 🚀 rocket / 🍖 coin)
+   *  - floors 1-2 never carry an item (tutorial stairs)
+   *  - landmark floors (10/20/30/50/100F) stay clean (marquee + floor badge keep that spot)
+   *  - shield: guaranteed every 8-12 floors, rocket: every 12-18 floors, coin: 22% per eligible floor
+   *  - one item per stair, so two items can never overlap
+   * ============================================================ */
+  /* next item floor: f + a random gap in [minG, maxG]; landmark floors (whose marquee badge owns the spot) and
+     floors already taken by the other item line are skipped by shifting ±1..±D while staying inside [minG, maxG],
+     so the real spacing is always guaranteed to sit inside that range. */
+  function nextGapFloor(f, minG, maxG, blocked) {
+    const bad = function (x) { return LANDMARKS.indexOf(x) >= 0 || !!(blocked && blocked[x]); };
+    const gap = minG + Math.floor(Math.random() * (maxG - minG + 1));
+    if (!bad(f + gap)) return f + gap;
+    for (let d = 1; d <= maxG - minG + 1; d++) {
+      if (gap + d <= maxG && !bad(f + gap + d)) return f + gap + d;
+      if (gap - d >= minG && !bad(f + gap - d)) return f + gap - d;
+    }
+    return f + maxG;
+  }
+  function resetItemPlan() {
+    itemPlan = {};
+    // 1) shield line: guaranteed every 8-12 floors
+    let f = 0;
+    for (let n = 0; n < 500; n++) {
+      const nf = nextGapFloor(f, SHIELD_GAP_MIN, SHIELD_GAP_MAX, null);
+      if (nf > 1200) break;
+      itemPlan[nf] = "shield";
+      f = nf;
+    }
+    // 2) rocket line: guaranteed every 12-18 floors (never sharing a floor with a shield)
+    f = 0;
+    for (let n = 0; n < 500; n++) {
+      const nf = nextGapFloor(f, ROCKET_GAP_MIN, ROCKET_GAP_MAX, itemPlan);
+      if (nf > 1200) break;
+      itemPlan[nf] = "rocket";
+      f = nf;
+    }
+    // 3) coins: 22% on every remaining eligible floor (pre-rolled for the first 600 floors)
+    for (let fl = ITEM_MIN_FLOOR; fl <= 600; fl++) {
+      if (LANDMARKS.indexOf(fl) >= 0 || itemPlan[fl]) continue;
+      if (Math.random() < COIN_CHANCE) itemPlan[fl] = "coin";
+    }
+  }
+  function itemTypeForFloor(f) {
+    if (f < ITEM_MIN_FLOOR) return null;
+    if (LANDMARKS.indexOf(f) >= 0) return null;
+    if (itemPlan[f]) return itemPlan[f];
+    if (f > 600 && Math.random() < COIN_CHANCE) { itemPlan[f] = "coin"; return "coin"; } // far beyond the planned board: coins keep rolling
+    return null;
+  }
+  function makeItemForFloor(f) {
+    const t = itemTypeForFloor(f);
+    return t ? { type: t, taken: false } : null;
   }
 
   /* ============================================================
@@ -3121,6 +3670,12 @@
       const zs = S.zones;
       for (let i = 0; i < zs.length; i++) if (zs[i].key === toastSpec.key) txt = zs[i].msg;
     } else if (toastSpec.kind === "revive") txt = S.toastRevive;
+    else if (toastSpec.kind === "shieldGet") txt = S.toastShieldGet;
+    else if (toastSpec.kind === "shieldSave") txt = S.toastShieldSave;
+    else if (toastSpec.kind === "shieldStack") txt = S.toastShieldStack;
+    else if (toastSpec.kind === "rocket") txt = S.toastRocket;
+    else if (toastSpec.kind === "coin") txt = S.toastCoin(toastSpec.n);
+    else if (toastSpec.kind === "coinRevive") txt = S.coinReviveToast;
     adToast.textContent = txt;
   }
 
@@ -4023,6 +4578,49 @@
       }
       drawSprite(IMG.reyong, AR.reyong, rx, sy + 9 + bob, rh, dir);
     }
+
+    // v4.0: pickup item sitting on this stair's deck (🛡️ shield / 🚀 rocket / 🍖 coin)
+    if (s.item && !s.item.taken) drawStairItem(s, sx, sy, now);
+  }
+
+  /* v4.0 — draw a small cute item badge sitting right on the middle of the stair deck.
+     The deck centre is the one spot no other element uses: the floor tag owns a top corner, the next-stair pointer
+     floats above, Reyong stands beside the stair, and the stair above is offset sideways far enough (>= half a stair)
+     that it never paints over the badge. */
+  function drawStairItem(s, sx, sy, now) {
+    const it = s.item;
+    const bob = Math.sin(now * 4.4 + s.floor * 1.9) * 2.0;
+    const r = 13;
+    const ix = sx;
+    const iy = sy - 6 + bob;
+    const isShield = it.type === "shield", isRocket = it.type === "rocket";
+    const ring = isShield ? "#1c7ed6" : isRocket ? "#d9480f" : "#e8590c";
+    ctx.save();
+    // soft halo so the item pops against any billboard colour
+    const g = ctx.createRadialGradient(ix, iy, 2, ix, iy, r + 11);
+    g.addColorStop(0, isShield ? "rgba(116,192,252,0.88)" : isRocket ? "rgba(255,169,77,0.88)" : "rgba(255,224,102,0.9)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(ix, iy, r + 11, 0, Math.PI * 2);
+    ctx.fill();
+    // white badge disc + coloured rim
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(ix, iy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = ring;
+    ctx.beginPath();
+    ctx.arc(ix, iy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    // emoji glyph
+    ctx.font = '15px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#111827";
+    ctx.fillText(isShield ? "🛡️" : isRocket ? "🚀" : "🍖", ix, iy + 1.5);
+    ctx.restore();
   }
 
   function drawRay(now, originX, originY) {
@@ -4072,6 +4670,32 @@
     ctx.save();
     ctx.translate(sx, sy + 6 - hop);
     ctx.scale(playerDir < 0 ? -1 : 1, 1);
+    if (rocketSeq && state === "playing") {
+      // v4.0 🚀 rocket flame burst behind Ray
+      const fl = 0.72 + 0.28 * Math.sin(now * 42);
+      const fg = ctx.createRadialGradient(-16, -20, 2, -16, -20, 28 * fl);
+      fg.addColorStop(0, "rgba(255,236,150,0.96)");
+      fg.addColorStop(0.45, "rgba(255,138,61,0.8)");
+      fg.addColorStop(1, "rgba(255,107,53,0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.arc(-16, -20, 28 * fl, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ff6b35";
+      ctx.beginPath();
+      ctx.moveTo(-6, -28);
+      ctx.lineTo(-30 * fl - 8, -18);
+      ctx.lineTo(-6, -10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ffe066";
+      ctx.beginPath();
+      ctx.moveTo(-6, -24);
+      ctx.lineTo(-18 * fl - 6, -18);
+      ctx.lineTo(-6, -13);
+      ctx.closePath();
+      ctx.fill();
+    }
     if (state === "over" && failReason === "miss" && failT > 0) {
       ctx.translate(0, failT * 24);
       ctx.rotate(failT * 0.5 * (playerDir < 0 ? -1 : 1));
@@ -4116,6 +4740,15 @@
       reviveBtn.classList.remove("used");
       reviveBtn.innerHTML = S.reviveBtnHtml;
     }
+    // v4.0: 🍖 snack-coin revive — enabled only while the wallet can pay the COIN_REVIVE_COST price (15)
+    if (coinReviveBtn) {
+      const can = coins >= COIN_REVIVE_COST;
+      coinReviveBtn.disabled = !can;
+      coinReviveBtn.classList.toggle("used", !can);
+      coinReviveBtn.innerHTML = can
+        ? S.coinReviveMain(COIN_REVIVE_COST) + ' <span class="mini-tag">' + S.coinReviveTag(COIN_REVIVE_COST) + '</span>'
+        : S.coinReviveShort(COIN_REVIVE_COST, coins);
+    }
   }
 
   function startGame() {
@@ -4143,6 +4776,10 @@
     landFlashT = 0;
     hideMilestoneSlide();
     reviveUsed = false;
+    shieldHeld = false;       // v4.0: items reset every run (the 🍖 coin wallet persists)
+    rocketSeq = null;
+    updateShieldUI();
+    updateCoinUI(false);
     runAds = [];
     newBest = false;
     zoneShown = {};
@@ -4187,6 +4824,8 @@
       newBest = true;
     }
     bestNum.textContent = String(bestScore);
+    rocketSeq = null;
+    recordRanking(score);   // v4.0: register this run on the weekly TOP 10 (+ Firebase when configured)
 
     overTitle.textContent = reason === "time" ? L10N[lang].overTitleTime : L10N[lang].overTitleMiss;
     finalScore.textContent = String(score);
@@ -4209,18 +4848,41 @@
       return;
     }
     if (state !== "playing") return;
+    if (rocketSeq) return; // v4.0: during the 🚀 rocket blast Ray is on rails — button taps are ignored
 
     const nextDir = isTurn ? -playerDir : playerDir;
     const nextStair = stairs[playerStep + 1];
     if (!nextStair) return;
 
     if (nextDir !== nextStair.dir) {
+      // v4.0 🛡️: with a shield held, a wrong tap breaks the shield instead of ending the run —
+      // Ray is auto-corrected onto the right stair and keeps climbing.
+      if (shieldHeld) { shieldSave(nextStair, isTurn); return; }
       failGame("miss");
       return;
     }
 
-    // Success!
-    playerDir = nextDir;
+    landOnStair(nextStair, isTurn, false);
+  }
+
+  /* v4.0 🛡️ shield save — breaks the shield, auto-recovers onto the correct stair and keeps going */
+  function shieldSave(nextStair, isTurn) {
+    shieldHeld = false;
+    updateShieldUI();
+    gaEvent("shield_save", { floor: score + 1 });
+    spawnParticles(nextStair.x, nextStair.y - 16, "#74c0fc", 20);
+    spawnStars(nextStair.x, nextStair.y - 22, 10);
+    addRing(nextStair.x, nextStair.y - 10, "#74c0fc");
+    addFloat(nextStair.x, nextStair.y - 46, "🛡️", "#74c0fc", 22, "shieldSave", 0.9, 28);
+    sfxShieldSave();
+    landOnStair(nextStair, isTurn, false);
+    showToast(L10N[lang].toastShieldSave, { kind: "shieldSave" });
+  }
+
+  /* v4.0 — one successful landing: the single code path for a normal tap, a shield auto-recovery and each 🚀 rocket stair.
+     Every landing scores +1, raises the combo, refills energy, tosses the fly-badge and collects the stair's item. */
+  function landOnStair(nextStair, isTurn, viaRocket) {
+    playerDir = nextStair.dir;
     playerStep++;
     score++;
     combo++;
@@ -4305,6 +4967,66 @@
         }
       }
     }
+
+    // v4.0: the item sitting on this stair (🛡️ shield / 🚀 rocket / 🍖 coin) — its toast is the last message shown
+    collectItem(nextStair);
+  }
+
+  /* ============================================================
+   * 9b. v4.0 — items: HUD helpers + pickup effects
+   * ============================================================ */
+  function updateCoinUI(pop) {
+    coinNum.textContent = String(coins);
+    if (pop) {
+      coinChip.classList.remove("pop");
+      void coinChip.offsetWidth;
+      coinChip.classList.add("pop");
+    }
+  }
+  function updateShieldUI() {
+    shieldChip.classList.toggle("hidden", !shieldHeld);
+  }
+  function addCoins(n, st) {
+    coins = Math.max(0, coins + n);
+    lsSet(LS_COINS, coins);
+    updateCoinUI(true);
+    if (st) addFloat(st.x, st.y - 46, "+" + n + " 🍖", "#ffe066", 16, "coin", 0.75, 28);
+  }
+  function collectItem(st) {
+    const it = st.item;
+    if (!it || it.taken) return;
+    it.taken = true;
+    const S = L10N[lang];
+    if (it.type === "shield") {
+      if (!shieldHeld) {
+        shieldHeld = true;
+        updateShieldUI();
+        gaEvent("item_pickup", { item_type: "shield", floor: st.floor });
+        spawnStars(st.x, st.y - 18, 10);
+        addRing(st.x, st.y - 12, "#74c0fc");
+        addFloat(st.x, st.y - 46, "🛡️", "#74c0fc", 20, "shieldGet", 0.8, 26);
+        sfxItemGet();
+        showToast(S.toastShieldGet, { kind: "shieldGet", f: st.floor });
+      } else {
+        // already holding one (max 1) — convert the spare shield into snacks
+        addCoins(2, st);
+        showToast(S.toastShieldStack, { kind: "shieldStack", f: st.floor });
+      }
+    } else if (it.type === "rocket") {
+      gaEvent("item_pickup", { item_type: "rocket", floor: st.floor });
+      if (rocketSeq) rocketSeq.remaining += ROCKET_STEPS;
+      else rocketSeq = { remaining: ROCKET_STEPS, t: 0 };
+      spawnFlames(st.x, st.y - 8, 14);
+      addRing(st.x, st.y - 12, "#ff8a3d");
+      addFloat(st.x, st.y - 46, "🚀 x" + ROCKET_STEPS, "#ffa94d", 18, "rocket", 0.8, 28);
+      sfxRocket();
+      showToast(S.toastRocket, { kind: "rocket", f: st.floor });
+    } else if (it.type === "coin") {
+      const gain = combo >= 10 ? 2 : 1; // combo 10+ doubles the snack
+      addCoins(gain, st);
+      gaEvent("item_pickup", { item_type: "coin", floor: st.floor, amount: gain });
+      sfxCoinGet();
+    }
   }
 
   /* ============================================================
@@ -4366,11 +5088,7 @@
     sfxUi();
   }
 
-  function grantRevive() {
-    if (state !== "ad") return;
-    // ADMOB_HOOK_POINT (reward): call grantRevive() from AdMob's onUserEarnedReward callback in the .aab build.
-    adOpen = false;
-    reviveUsed = true;
+  function applyRevive(fromCoin) {
     state = "playing";
     adModal.classList.add("hidden");
     overOverlay.classList.add("hidden");
@@ -4380,18 +5098,38 @@
     jumpT = 1;
     failT = 0;
     failReason = "";
+    rocketSeq = null;
     const cur = stairs[playerStep] || { x: 0, y: 0 };
     const aboveR = stairs[playerStep + 1];
     const sideR = aboveR && aboveR.dir === 1 ? -1 : 1;
-    addFloat(cur.x + sideR * (stairW() / 2 + 30), cur.y - 40, L10N[lang].floatRevive, "#69db7c", 17, "revive", 0.95, 30);
+    addFloat(cur.x + sideR * (stairW() / 2 + 30), cur.y - 40, L10N[lang].floatRevive, "#69db7c", 17, fromCoin ? "reviveCoin" : "revive", 0.95, 30);
     spawnStars(cur.x, cur.y - 24, 16);
     addRing(cur.x, cur.y - 8, "#69db7c");
     sfxRevive();
     sfxAdReward();
-    showToast(L10N[lang].toastRevive, { kind: "revive" });
+    showToast(fromCoin ? L10N[lang].coinReviveToast : L10N[lang].toastRevive, { kind: fromCoin ? "coinRevive" : "revive" });
     updateReviveBtn();
     updateGuideUI();
     startMusic();
+  }
+
+  function grantRevive() {
+    if (state !== "ad") return;
+    // ADMOB_HOOK_POINT (reward): call grantRevive() from AdMob's onUserEarnedReward callback in the .aab build.
+    adOpen = false;
+    reviveUsed = true;
+    applyRevive(false);
+  }
+
+  /* v4.0 — 🍖 snack-coin revive: spend COIN_REVIVE_COST (15) coins to continue instantly, no ad needed */
+  function coinRevive() {
+    if (state !== "over") return;
+    if (coins < COIN_REVIVE_COST) return;
+    coins -= COIN_REVIVE_COST;
+    lsSet(LS_COINS, coins);
+    updateCoinUI(true);
+    gaEvent("coin_revive", { floor: score, cost: COIN_REVIVE_COST });
+    applyRevive(true);
   }
 
   /* ============================================================
@@ -4947,6 +5685,196 @@
   }
 
   /* ============================================================
+   * 12c. v4.0 — TOP 10 ranking
+   *  - default: THIS DEVICE's weekly TOP 10 runs (localStorage: ray_ad_stairs_rank), resets every Monday
+   *  - honest: no fake players are ever invented; every row is a real run played on this device
+   *  - when FIREBASE_DB_URL is filled in, the same modal switches to the live worldwide TOP 10 via REST
+   * ============================================================ */
+  function currentWeekKey(d) {
+    const dt = d ? new Date(d) : new Date();
+    const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
+    const day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    const week = Math.ceil(((t - yearStart) / 86400000 + 1) / 7);
+    return t.getUTCFullYear() + "-W" + (week < 10 ? "0" : "") + week;
+  }
+  function rankCmp(a, b) {
+    if (b.floor !== a.floor) return b.floor - a.floor;
+    return (a.ts || 0) - (b.ts || 0);
+  }
+  function loadLocalRank() {
+    const week = currentWeekKey();
+    try {
+      const raw = lsGet(LS_RANK, "");
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && obj.week === week && Array.isArray(obj.entries)) {
+          return { week: week, entries: obj.entries.filter(function (e) { return e && e.floor > 0; }).slice().sort(rankCmp).slice(0, 10) };
+        }
+      }
+    } catch (e) {}
+    return { week: week, entries: [] }; // read only — a week reset is written only when the next run is recorded
+  }
+  function saveLocalRank() {
+    try { lsSet(LS_RANK, JSON.stringify(localRank)); } catch (e) {}
+  }
+  function ensureCid() {
+    let cid = lsGet(LS_CID, "");
+    if (!cid) {
+      cid = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      lsSet(LS_CID, cid);
+    }
+    return cid;
+  }
+  function currentNick() {
+    const n = String(lsGet(LS_NICK, "") || "").trim();
+    return (n || L10N[lang].rankDefaultNick).slice(0, 10);
+  }
+  function recordRanking(runScore) {
+    if (!(runScore > 0)) return;
+    const week = currentWeekKey();
+    if (localRank.week !== week) localRank = { week: week, entries: [] };
+    const entry = { floor: runScore, nick: currentNick(), ts: Date.now(), cid: ensureCid() };
+    localRank.entries.push(entry);
+    localRank.entries.sort(rankCmp);
+    if (localRank.entries.length > 10) localRank.entries.length = 10;
+    saveLocalRank();
+    const online = !!FIREBASE_DB_URL;
+    gaEvent("rank_submit", { floor: runScore, mode: online ? "online" : "local" });
+    if (online) fbSubmitRank(entry);
+  }
+  function rankMedal(i) { return i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1); }
+
+  /* --- Firebase Realtime Database REST helpers (only used when FIREBASE_DB_URL is set) --- */
+  function fbRankUrl(week) { return String(FIREBASE_DB_URL).replace(/\/+$/, "") + "/rank/" + encodeURIComponent(week) + ".json"; }
+  function normalizeFbEntries(data) {
+    const arr = [];
+    if (data && typeof data === "object") {
+      const keys = Object.keys(data);
+      for (let i = 0; i < keys.length; i++) {
+        const e = data[keys[i]];
+        if (!e || typeof e !== "object") continue;
+        const fl = Math.floor(Number(e.floor));
+        if (!isFinite(fl) || fl <= 0) continue;
+        arr.push({ floor: fl, nick: String(e.nick || "?").slice(0, 10), ts: Number(e.ts) || 0, cid: String(e.cid || keys[i]) });
+      }
+    }
+    return arr.sort(rankCmp);
+  }
+  function fbGetRank(week, cb) {
+    if (!FIREBASE_DB_URL) { cb([], "disabled"); return; }
+    // FIREBASE_DB_URL slot: REST GET — /rank/{week}.json returns every player's entry for this week
+    try {
+      fetch(fbRankUrl(week), { method: "GET", cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { cb(normalizeFbEntries(data), null); })
+        .catch(function (err) { cb(null, String((err && err.message) || err)); });
+    } catch (err) { cb(null, String((err && err.message) || err)); }
+  }
+  function fbSubmitRank(entry) {
+    if (!FIREBASE_DB_URL) return;
+    // FIREBASE_DB_URL slot: REST PUT — one entry per client id, so a player's best replaces their own row
+    try {
+      let best = entry;
+      for (let i = 0; i < localRank.entries.length; i++) {
+        if (localRank.entries[i].cid === entry.cid) { best = localRank.entries[i]; break; }
+      }
+      const body = JSON.stringify({ floor: best.floor, nick: entry.nick, ts: entry.ts, cid: entry.cid });
+      fetch(fbRankUrl(currentWeekKey()) + "/" + encodeURIComponent(entry.cid) + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: body
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
+  function renderRankModal() {
+    if (!rankModal || !rankStatus) return;
+    const S = L10N[lang];
+    const online = !!FIREBASE_DB_URL;
+    let st = S.rankStatusLocal, cls = "local";
+    if (online) {
+      if (rankLoading) { st = S.rankStatusLoading; cls = "loading"; }
+      else if (rankErr) { st = S.rankStatusOffline; cls = "offline"; }
+      else { st = S.rankStatusOnline; cls = "online"; }
+    }
+    rankStatus.textContent = st;
+    rankStatus.className = "rank-status " + cls;
+    rankBestVal.textContent = String(bestScore);
+    rankWeekNote.textContent = (online && !rankErr) ? S.rankWeekNoteOnline : S.rankWeekNoteLocal;
+
+    const usingOnline = online && !!rankOnline && !rankErr;
+    const list = (usingOnline ? rankOnline : localRank.entries).slice().sort(rankCmp).slice(0, 10);
+    const myCidNow = lsGet(LS_CID, "");
+    let myRank = -1;
+    if (bestScore > 0) {
+      if (usingOnline) {
+        const all = rankOnline.slice().sort(rankCmp);
+        for (let i = 0; i < all.length; i++) if (myCidNow && all[i].cid === myCidNow) { myRank = i + 1; break; }
+      } else if (!online) {
+        for (let i = 0; i < list.length; i++) if (list[i].floor === bestScore) { myRank = i + 1; break; }
+      }
+    }
+    rankMyRankEl.textContent = myRank > 0 ? S.rankRankOf(myRank) : S.rankNoRank;
+
+    let html = "";
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      const isMe = usingOnline ? (!!myCidNow && e.cid === myCidNow) : (i === myRank - 1);
+      html += '<div class="rank-row' + (isMe ? ' me' : '') + '">' +
+        '<span class="rank-pos">' + rankMedal(i) + '</span>' +
+        '<span class="rank-nick">' + escapeHtml(e.nick || "?") + (isMe ? '<span class="rank-me-tag">' + escapeHtml(S.rankMe) + '</span>' : '') + '</span>' +
+        '<span class="rank-floor">' + e.floor + 'F</span>' +
+        '</div>';
+    }
+    if (!list.length) html = '<div class="rank-empty">' + escapeHtml(S.rankEmpty) + '</div>';
+    rankList.innerHTML = html;
+  }
+
+  function openRank() {
+    hideMilestoneSlide();
+    rankOpen = true;
+    rankNickMsg.textContent = "";
+    rankNickInput.value = lsGet(LS_NICK, "") || "";
+    gaEvent("rank_open", { mode: FIREBASE_DB_URL ? "online" : "local", from: state === "over" ? "gameover" : "hud" });
+    if (FIREBASE_DB_URL) {
+      ensureCid();
+      rankLoading = true;
+      rankErr = false;
+      rankOnline = null;
+      renderRankModal();
+      fbGetRank(currentWeekKey(), function (entries, err) {
+        rankLoading = false;
+        if (err) { rankErr = true; rankOnline = null; }
+        else { rankErr = false; rankOnline = (entries || []).slice().sort(rankCmp).slice(0, 10); }
+        if (rankOpen) renderRankModal();
+      });
+    } else {
+      renderRankModal();
+    }
+    rankModal.classList.remove("hidden");
+    sfxUi();
+  }
+  function closeRank() {
+    rankOpen = false;
+    rankModal.classList.add("hidden");
+  }
+  function saveNick() {
+    const raw = String(rankNickInput.value || "").trim().slice(0, 10);
+    if (!raw) return;
+    lsSet(LS_NICK, raw);
+    // local rows belong to this device's player — keep them under the new nickname
+    if (!FIREBASE_DB_URL) {
+      for (let i = 0; i < localRank.entries.length; i++) localRank.entries[i].nick = raw;
+      saveLocalRank();
+    }
+    rankNickMsg.textContent = L10N[lang].rankNickSaved;
+    renderRankModal();
+    sfxUi();
+  }
+
+  /* ============================================================
    * 13. Main loop
    * ============================================================ */
   function tick(ts) {
@@ -4958,7 +5886,7 @@
       hitstopT = Math.max(0, hitstopT - realDt);
       dt = 0;
     }
-    if (boardOpen || state === "ad" || tutOpen) dt = 0;
+    if (boardOpen || rankOpen || state === "ad" || tutOpen) dt = 0;
     const now = ts / 1000;
     const sky = skyParams(score);
 
@@ -4971,8 +5899,8 @@
       }
     }
 
-    // Energy drain while playing
-    if (state === "playing" && score > 0 && dt > 0) {
+    // Energy drain while playing (v4.0: paused while the 🚀 rocket is auto-climbing)
+    if (state === "playing" && score > 0 && dt > 0 && !rocketSeq) {
       const drain = 19 + Math.min(28, score * 0.32);
       energy -= drain * dt;
       if (energy <= 0) {
@@ -4981,6 +5909,25 @@
       }
       timerBar.style.width = Math.max(0, energy) + "%";
       timerBar.classList.toggle("danger", energy < 32);
+    }
+
+    // v4.0 🚀 rocket: auto-climb the next ROCKET_STEPS stairs in ROCKET_DUR seconds (invincible, energy paused)
+    if (state === "playing" && rocketSeq && dt > 0) {
+      rocketSeq.t += dt;
+      const stepDur = ROCKET_DUR / ROCKET_STEPS;
+      while (rocketSeq && rocketSeq.t >= stepDur && rocketSeq.remaining > 0) {
+        rocketSeq.t -= stepDur;
+        const nsr = stairs[playerStep + 1];
+        if (!nsr) { rocketSeq = null; break; }
+        const isTurnR = nsr.dir !== playerDir;
+        rocketSeq.remaining--;
+        landOnStair(nsr, isTurnR, true);
+        if (rocketSeq && rocketSeq.remaining <= 0) rocketSeq = null;
+      }
+      if (rocketSeq && state === "playing") {
+        const curR = stairs[playerStep];
+        if (curR) spawnFlames(curR.x, curR.y - 6, 2);
+      }
     }
 
     if (jumpT < 1 && dt > 0) jumpT = Math.min(1, jumpT + dt * 5.6);
@@ -5275,6 +6222,17 @@
   copyChallengeBtn.addEventListener("click", copyChallengeLink);
   adSkipBtn.addEventListener("click", cancelAd);
 
+  // v4.0: 🏆 TOP 10 ranking modal + 🍖 snack-coin revive
+  rankBtn.addEventListener("click", openRank);
+  rankFromOverBtn.addEventListener("click", openRank);
+  closeRankBtn.addEventListener("click", closeRank);
+  rankModal.addEventListener("click", function (e) { if (e.target === rankModal) closeRank(); });
+  rankNickSave.addEventListener("click", saveNick);
+  rankNickInput.addEventListener("keydown", function (e) {
+    if (e.code === "Enter") { e.preventDefault(); saveNick(); rankNickInput.blur(); }
+  });
+  coinReviveBtn.addEventListener("click", coinRevive);
+
   // v3: game-over sponsor banner → GA4 sponsor_banner_click + open the sponsor board modal
   const sponsorBanner = document.getElementById("sponsorBanner");
   if (sponsorBanner) {
@@ -5335,6 +6293,10 @@
   bindPad(climbBtn, false);
 
   window.addEventListener("keydown", function (e) {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+      if (e.code === "Escape") e.target.blur();
+      return;
+    }
     if (tutOpen) {
       if (e.code === "Escape") {
         e.preventDefault();
@@ -5349,6 +6311,10 @@
           updateTutorialUI();
         }
       }
+      return;
+    }
+    if (rankOpen) {
+      if (e.code === "Escape") closeRank();
       return;
     }
     if (boardOpen) {
