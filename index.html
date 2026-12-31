@@ -144,19 +144,55 @@
     color: rgba(255, 255, 255, 0.92);
   }
 
-  .best-pill {
-    display: inline-flex;
+  /* v3.2.1: BEST / COMBO are separate chips — each a flex item with its own padding & gap, so the numbers
+     can grow to 3 digits (100~260) on 375px screens without ever touching each other or the score row */
+  .stat-row {
+    display: flex;
     align-items: center;
     gap: 6px;
     align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(15, 25, 48, 0.42);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    backdrop-filter: blur(6px);
+    min-width: 0;
     white-space: nowrap;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgba(10, 20, 44, 0.6);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(8, 14, 30, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  .stat-chip.combo-chip {
+    background: rgba(112, 42, 10, 0.66);
+  }
+
+  .stat-chip .stat-ico {
+    flex: 0 0 auto;
+    font-size: 11px;
+    line-height: 1;
+    text-shadow: none;
+  }
+
+  .stat-chip .stat-num {
+    font-family: var(--jua);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .stat-chip .stat-unit {
+    margin-left: -2px;
   }
 
   .hud-right {
@@ -201,7 +237,9 @@
 
   /* 3 HUD buttons + EN labels: keep the row from crowding on 360px-wide screens */
   @media (max-width: 374px) {
-    .best-pill { font-size: 11px; padding: 3px 8px; gap: 4px; }
+    .stat-row { gap: 5px; }
+    .stat-chip { font-size: 10px; padding: 0 7px; gap: 3px; height: 21px; }
+    .stat-chip .stat-num { font-size: 12px; }
     .hud-right { gap: 6px; }
     .icon-btn { padding: 0 9px; }
   }
@@ -237,7 +275,7 @@
   /* ---------- Sponsor step toast ---------- */
   .ad-toast {
     position: absolute;
-    top: calc(var(--safe-t) + 198px); /* v3.2: sits below the fixed ticker (110–138) + milestone slide (142–~190) */
+    top: calc(var(--safe-t) + 146px); /* v3.2.1: right below the fixed ticker (110–138); never shown together with the milestone slide */
     left: 50%;
     transform: translateX(-50%) translateY(-8px);
     padding: 7px 14px;
@@ -1493,7 +1531,9 @@
   /* HUD: keep the 4 buttons (광고판 · EN/KR · sound · ?) on one clean row on phones */
   @media (max-width: 430px) {
     .hud { left: 10px; right: 10px; gap: 6px; }
-    .best-pill { font-size: 11px; padding: 3px 8px; gap: 3px; }
+    .stat-row { gap: 5px; }
+    .stat-chip { font-size: 10.5px; padding: 0 7px; gap: 3px; height: 21px; }
+    .stat-chip .stat-num { font-size: 12.5px; }
     .hud-right { gap: 6px; }
     .icon-btn { padding: 0 9px; }
     .lang-btn { padding: 0 6px; }
@@ -1502,7 +1542,9 @@
 
   @media (max-width: 374px) {
     .hud { gap: 4px; }
-    .best-pill { font-size: 10px; padding: 3px 6px; gap: 2px; }
+    .stat-row { gap: 4px; }
+    .stat-chip { font-size: 10px; padding: 0 6px; gap: 2px; height: 20px; }
+    .stat-chip .stat-num { font-size: 12px; }
     .hud-right { gap: 4px; }
     .icon-btn { padding: 0 7px; font-size: 14px; }
     .lang-btn { padding: 0 5px; font-size: 13px; }
@@ -1651,6 +1693,10 @@
     transform: translateX(-50%) translateY(0) scale(1);
   }
 
+  .ms-slide.snap-off {
+    transition: none;
+  }
+
   .ms-slide .ms-badge {
     flex: 0 0 auto;
     min-width: 43px;
@@ -1690,11 +1736,22 @@
     text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
   }
 
+  .ms-slide .ms-bonus {
+    font-family: var(--jua);
+    font-size: 13px;
+    line-height: 1.15;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  }
+
   .ms-slide .ms-tag {
     font-size: 11px;
     font-weight: 700;
     line-height: 1.2;
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.88);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1704,6 +1761,7 @@
     .sky-ticker { font-size: 12px; padding: 0 3px 0 9px; }
     .sky-ticker .sky-badge { font-size: 8.5px; padding: 4px 6px 3px; }
     .ms-slide .ms-head { font-size: 13px; }
+    .ms-slide .ms-bonus { font-size: 12px; }
     .ms-slide .ms-tag { font-size: 10.5px; }
   }
 </style>
@@ -1718,7 +1776,10 @@
         <div id="scoreNum" class="score-num">0</div>
         <div class="score-unit" data-i18n="unitFloor">층</div>
       </div>
-      <div class="best-pill">🏆 <span data-i18n="bestPrefix">최고</span> <span id="bestNum">0</span><span data-i18n="unitFloor">층</span> · 🔥 <span data-i18n="comboPrefix">콤보</span> <span id="comboNum">0</span></div>
+      <div class="stat-row">
+        <div class="stat-chip best-chip"><span class="stat-ico" aria-hidden="true">🏆</span><span data-i18n="bestPrefix">최고</span><span id="bestNum" class="stat-num">0</span><span class="stat-unit" data-i18n="unitFloor">층</span></div>
+        <div class="stat-chip combo-chip"><span class="stat-ico" aria-hidden="true">🔥</span><span data-i18n="comboPrefix">콤보</span><span id="comboNum" class="stat-num">0</span></div>
+      </div>
     </div>
     <div class="hud-right">
       <button id="boardBtn" class="icon-btn" type="button" aria-label="광고판 현황" data-i18n="boardBtn" data-i18n-aria="boardAria">광고판</button>
@@ -1747,6 +1808,7 @@
     <span id="msIcon" class="ms-icon">🎉</span>
     <span class="ms-copy">
       <span id="msHead" class="ms-head">10F 돌파! · Powered by DK풋살파크</span>
+      <span id="msBonus" class="ms-bonus">⚡ 레용이 응원 +시간 보너스</span>
       <span id="msTag" class="ms-tag">평택 장당동 풋살장 · 친구들과 한 판!</span>
     </span>
   </div>
@@ -2159,11 +2221,11 @@
       tickerBadge: CURRENT_SPONSOR.badge,
       tickerAria: "스폰서 전광판 · 광고판 열기",
       milestone: {
-        10: { icon: "🎉", head: "10F 돌파! · Powered by DK풋살파크", tag: "평택 장당동 풋살장 · 친구들과 한 판!" },
-        20: { icon: "⚽", head: "20F 돌파! · Powered by DK풋살파크", tag: "주말 대관 환영 · DK풋살파크" },
-        30: { icon: "🔥", head: "30F 돌파! · Powered by DK풋살파크", tag: "평택 장당동 · 풋살 한 판 어때요?" },
-        50: { icon: "👑", head: "50F VIP 돌파! · DK풋살파크", tag: "50F VIP를 독점한 브랜드 스폰서" },
-        100: { icon: "🏆", head: "100F 왕관 돌파! · DK풋살파크", tag: "DK풋살파크가 함께합니다 · 평택 장당동" }
+        10: { icon: "🎉", head: "10F 돌파! · Powered by DK풋살파크", bonus: "⚡ 레용이 응원 +시간 보너스", tag: "평택 장당동 풋살장 · 친구들과 한 판!" },
+        20: { icon: "⚽", head: "20F 돌파! · Powered by DK풋살파크", bonus: "⚡ 레용이 응원 +시간 보너스", tag: "주말 대관 환영 · DK풋살파크" },
+        30: { icon: "🔥", head: "30F 돌파! · Powered by DK풋살파크", bonus: "⚡ 레용이 응원 +시간 보너스", tag: "평택 장당동 · 풋살 한 판 어때요?" },
+        50: { icon: "👑", head: "50F VIP 돌파! · DK풋살파크", bonus: "⚡ VIP 보너스 +시간", tag: "50F VIP를 독점한 브랜드 스폰서" },
+        100: { icon: "🏆", head: "100F 왕관 돌파! · DK풋살파크", bonus: "⚡ 왕관 보너스 +시간", tag: "DK풋살파크가 함께합니다 · 평택 장당동" }
       },
       watermark: CURRENT_SPONSOR.watermark.ko,
       reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
@@ -2299,11 +2361,11 @@
       tickerBadge: CURRENT_SPONSOR.badge,
       tickerAria: "Sponsor ticker · open sponsor board",
       milestone: {
-        10: { icon: "🎉", head: "10F! · Powered by DK Futsal Park", tag: "Pyeongtaek Jangdang-dong · Grab a futsal match!" },
-        20: { icon: "⚽", head: "20F! · Powered by DK Futsal Park", tag: "Book a match · DK Futsal Park" },
-        30: { icon: "🔥", head: "30F! · Powered by DK Futsal Park", tag: "Pyeongtaek Jangdang-dong · Your pitch awaits" },
-        50: { icon: "👑", head: "50F VIP! · Powered by DK Futsal Park", tag: "50F VIP spot claimed by DK Futsal Park" },
-        100: { icon: "🏆", head: "100F Crown! · DK Futsal Park", tag: "Proudly sponsored by DK Futsal Park" }
+        10: { icon: "🎉", head: "10F! · Powered by DK Futsal Park", bonus: "⚡ Reyong cheers · +time bonus", tag: "Pyeongtaek Jangdang-dong · Grab a futsal match!" },
+        20: { icon: "⚽", head: "20F! · Powered by DK Futsal Park", bonus: "⚡ Reyong cheers · +time bonus", tag: "Book a match · DK Futsal Park" },
+        30: { icon: "🔥", head: "30F! · Powered by DK Futsal Park", bonus: "⚡ Reyong cheers · +time bonus", tag: "Pyeongtaek Jangdang-dong · Your pitch awaits" },
+        50: { icon: "👑", head: "50F VIP! · Powered by DK Futsal Park", bonus: "⚡ VIP bonus · +time", tag: "50F VIP spot claimed by DK Futsal Park" },
+        100: { icon: "🏆", head: "100F Crown! · DK Futsal Park", bonus: "⚡ Crown bonus · +time", tag: "Proudly sponsored by DK Futsal Park" }
       },
       watermark: CURRENT_SPONSOR.watermark.en,
       reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
@@ -2737,6 +2799,7 @@
   const msBadge = document.getElementById("msBadge");
   const msIcon = document.getElementById("msIcon");
   const msHead = document.getElementById("msHead");
+  const msBonus = document.getElementById("msBonus");
   const msTag = document.getElementById("msTag");
 
   bestNum.textContent = String(bestScore);
@@ -2847,7 +2910,7 @@
   /* ============================================================
    * 5. Game state & geometry
    * ============================================================ */
-  let W = 0, H = 0, DPR = 1;
+  let W = 0, H = 0, DPR = 1, SAFE_TOP = 0;
   let state = "ready";             // ready | playing | over | ad
   let stairs = [];
   let playerStep = 0;
@@ -2901,6 +2964,7 @@
     msBadge.textContent = floor + "F";
     msIcon.textContent = m.icon;
     msHead.textContent = m.head;
+    msBonus.textContent = m.bonus || "";
     msTag.textContent = m.tag;
   }
   function showMilestoneSlide(floor) {
@@ -2913,10 +2977,18 @@
     if (msTimer) clearTimeout(msTimer);
     msTimer = setTimeout(function () { hideMilestoneSlide(); }, MS_SHOW_MS);
   }
-  function hideMilestoneSlide() {
+  function hideMilestoneSlide(instant) {
     msOn = false;
     if (msTimer) { clearTimeout(msTimer); msTimer = null; }
-    msSlide.classList.remove("on");
+    if (instant) {
+      // v3.2.1: cleared by the player's next step — vanish at once so the next toast never cross-fades over the slide
+      msSlide.classList.add("snap-off");
+      msSlide.classList.remove("on");
+      void msSlide.offsetWidth;
+      msSlide.classList.remove("snap-off");
+    } else {
+      msSlide.classList.remove("on");
+    }
   }
   function updateTickerVisibility() {
     const on = state === "playing" && !boardOpen && !tutOpen && !adOpen;
@@ -2930,6 +3002,7 @@
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth || 390;
     H = window.innerHeight || 844;
+    try { SAFE_TOP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-t")) || 0; } catch (e) { SAFE_TOP = 0; }
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -3015,6 +3088,11 @@
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { adToast.classList.remove("show"); toastSpec = null; }, 1500);
   }
+  function hideToast() {
+    adToast.classList.remove("show");
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    toastSpec = null;
+  }
   function applyToastLang() {
     if (!toastSpec) return;
     const S = L10N[lang];
@@ -3089,8 +3167,10 @@
   function addRing(wx, wy, color) {
     rings.push({ x: wx, y: wy, r: 10, vr: 230, life: 0.5, age: 0, color: color });
   }
-  function addFloat(wx, wy, text, color, size, key) {
-    floats.push({ x: wx, y: wy, text: text, color: color || "#fff", size: size || 15, age: 0, life: 0.82, key: key || null });
+  function addFloat(wx, wy, text, color, size, key, life, rise) {
+    // v3.2.1: at most 2 popups on screen — the oldest is dropped so Ray and the stair labels stay readable
+    while (floats.length >= 2) floats.shift();
+    floats.push({ x: wx, y: wy, text: text, color: color || "#fff", size: size || 13, age: 0, life: life || 0.62, rise: rise || 26, key: key || null });
   }
   function drawStarShape(g, cx, cy, r1, r2, n, color) {
     g.beginPath();
@@ -3390,6 +3470,33 @@
   /* ============================================================
    * 8. Stairs, guides, marquee, characters
    * ============================================================ */
+  /* v3.2.1: top scrim — repaints the current sky colour over the HUD (0–106px) and the sky ticker (110–138px),
+     then fades out ~48px below the ticker. Stairs, shadows and particles passing behind the score, buttons,
+     BEST/COMBO chips, energy bar or ticker are fully hidden, so the top of the screen always stays clean. */
+  function drawTopScrim(sky) {
+    const solidEnd = SAFE_TOP + 140;
+    const fadeEnd = solidEnd + 48;
+    if (fadeEnd <= 0 || H <= 0) return;
+    const cA = sky.top, cB = sky.bot;
+    function colAt(y) {
+      const t = clamp(y / H, 0, 1);
+      return Math.round(lerp(cA[0], cB[0], t)) + "," + Math.round(lerp(cA[1], cB[1], t)) + "," + Math.round(lerp(cA[2], cB[2], t));
+    }
+    const g = ctx.createLinearGradient(0, 0, 0, fadeEnd);
+    const s = clamp(solidEnd / fadeEnd, 0.02, 0.98);
+    g.addColorStop(0, "rgba(" + colAt(0) + ",1)");
+    g.addColorStop(s, "rgba(" + colAt(solidEnd) + ",1)");
+    g.addColorStop(1, "rgba(" + colAt(fadeEnd) + ",0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, fadeEnd);
+    // faint dark tint at the very top so white HUD text keeps contrast on a bright noon sky
+    const d = ctx.createLinearGradient(0, 0, 0, SAFE_TOP + 72);
+    d.addColorStop(0, "rgba(10, 22, 48, 0.16)");
+    d.addColorStop(1, "rgba(10, 22, 48, 0)");
+    ctx.fillStyle = d;
+    ctx.fillRect(0, 0, W, SAFE_TOP + 72);
+  }
+
   function drawGuideBadge(cx, cy, kind, big, now) {
     const r = big ? 20 : 15;
     cy += big ? Math.sin(now * 6) * 3 : 0;
@@ -3705,17 +3812,28 @@
       }
     }
 
-    // Floor tag (normal stairs)
+    // v3.2.1: Floor tag (normal stairs) — slim 34×14 pill sitting 5px above the deck on the top corner
+    // AWAY from the stair above (stairs alternate sides, so that corner is always open sky → clear of the upper stair)
     if (s.floor > 0 && !landmark) {
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = isAd ? "rgba(15,23,42,0.86)" : "rgba(15,23,42,0.66)";
+      const above = stairs[s.floor + 1];
+      const onRight = !!above && above.x < s.x;
+      const tagW = 34, tagH = 14;
+      const tagX = onRight ? (sx + bw / 2 - tagW - 2) : (sx - bw / 2 + 2);
+      const tagY = sy - tagH - 5;
+      ctx.fillStyle = isAd ? "rgba(15,23,42,0.88)" : "rgba(15,23,42,0.74)";
       ctx.beginPath();
-      ctx.roundRect(sx - bw / 2 + 3, sy - 22, 36, 15, 5);
+      ctx.roundRect(tagX, tagY, tagW, tagH, 5);
       ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.6)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(tagX, tagY, tagW, tagH, 5);
+      ctx.stroke();
       ctx.fillStyle = "#ffffff";
       ctx.font = '800 10px "Pretendard", sans-serif';
-      ctx.fillText(s.floor + "F", sx - bw / 2 + 21, sy - 14);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.floor + "F", tagX + tagW / 2, tagY + tagH / 2 + 0.5);
     }
 
     // Landmark marquee + big gold floor badge + crown/star (v3.2: clearly distinct from normal stairs)
@@ -4034,35 +4152,34 @@
 
     const S = L10N[lang];
     const isLandmark = LANDMARKS.indexOf(nextStair.floor) >= 0;
+    // v3.2.1: the open sky side beside the landed stair (opposite of where the stair above goes) — floats live there
+    const stairAboveLanded = stairs[playerStep + 1];
+    const openSide = stairAboveLanded && stairAboveLanded.dir === 1 ? -1 : 1;
     if (isLandmark) {
+      // v3.2.1: ONE clean message. The milestone slide carries the headline, the +time bonus and the sponsor tag;
+      // the old canvas "10F 돌파!" banner and the #adToast are NOT shown at the same time (they collided 3-way).
       hitstopT = nextStair.floor >= 100 ? 0.24 : nextStair.floor >= 50 ? 0.18 : 0.12;
       flashT = 0.22;
       spawnStars(nextStair.x, nextStair.y - 24, 26);
       addRing(nextStair.x, nextStair.y - 8, "#ffe066");
-      banner = {
-        floor: nextStair.floor,
-        text: S.bannerText(nextStair.floor),
-        sub: S.bannerSub(nextStair.floor),
-        age: 0,
-        life: 1.2
-      };
       sfxMilestone();
       sfxCheer();
+      hideToast();
       showMilestoneSlide(nextStair.floor);
-    } else if (nextStair.cheer) {
-      spawnStars(nextStair.x, nextStair.y - 24, 10);
-      sfxCheer();
+    } else {
+      if (msOn) hideMilestoneSlide(true); // the slide is a one-moment message; the next step clears it before its own toast
+      if (nextStair.cheer) {
+        spawnStars(nextStair.x, nextStair.y - 24, 10);
+        sfxCheer();
+      }
+      // v3.2.1: short floating popups on the open side only, never over Ray or the next stairs
+      if (nextStair.cheer) addFloat(nextStair.x + openSide * (stairW() / 2 + 30), nextStair.y - 50, S.floatCheer, "#ffd43b", 15, "cheer", 0.68, 26);
+      if (ad && !ad.empty) addFloat(nextStair.x + openSide * (stairW() / 2 + 30), nextStair.y - 28, ad.text, "#ffffff", 13, ad.custom ? null : "ad:" + nextStair.floor, 0.6, 24);
     }
-
-    if (nextStair.cheer) {
-      addFloat(nextStair.x, nextStair.y - 100, S.floatCheer, "#ffd43b", 17, "cheer");
-    }
-    if (ad) addFloat(nextStair.x, nextStair.y - 84, ad.text, "#ffffff", 14, ad.custom ? null : "ad:" + nextStair.floor);
 
     let toasted = false;
     if (isLandmark) {
-      showToast(S.toastMilestone(nextStair.floor), { kind: "milestone", f: nextStair.floor });
-      toasted = true;
+      toasted = true; // v3.2.1: the milestone slide already announces the floor + bonus (no duplicate toast)
     } else if (nextStair.cheer) {
       showToast(S.toastCheer(nextStair.floor), { kind: "cheer", f: nextStair.floor });
       toasted = true;
@@ -4158,7 +4275,9 @@
     failT = 0;
     failReason = "";
     const cur = stairs[playerStep] || { x: 0, y: 0 };
-    addFloat(cur.x, cur.y - 104, L10N[lang].floatRevive, "#69db7c", 19, "revive");
+    const aboveR = stairs[playerStep + 1];
+    const sideR = aboveR && aboveR.dir === 1 ? -1 : 1;
+    addFloat(cur.x + sideR * (stairW() / 2 + 30), cur.y - 40, L10N[lang].floatRevive, "#69db7c", 17, "revive", 0.95, 30);
     spawnStars(cur.x, cur.y - 24, 16);
     addRing(cur.x, cur.y - 8, "#69db7c");
     sfxRevive();
@@ -4839,19 +4958,24 @@
     }
     ctx.globalAlpha = 1;
 
-    // Floating texts
+    // Floating texts (v3.2.1: max 2, short rise, hold-then-fade alpha, dark outline, clamped inside the screen)
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i];
       f.age += dt;
       if (f.age >= f.life) { floats.splice(i, 1); continue; }
-      const a = 1 - f.age / f.life;
+      const ft = f.age / f.life;
+      const a = ft < 0.4 ? 1 : Math.max(0, 1 - (ft - 0.4) / 0.6);
       ctx.globalAlpha = a;
       ctx.font = '400 ' + f.size + 'px "Jua", "Pretendard", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      const fx = originX + f.x, fy = originY + f.y - f.age * 52;
-      ctx.fillStyle = "rgba(15,23,42,0.55)";
-      ctx.fillText(f.text, fx + 1.5, fy + 1.5);
+      const fy = originY + f.y - f.age * f.rise;
+      const tw = ctx.measureText(f.text).width;
+      const fx = clamp(originX + f.x, tw / 2 + 8, W - tw / 2 - 8);
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(15,23,42,0.72)";
+      ctx.strokeText(f.text, fx, fy);
       ctx.fillStyle = f.color;
       ctx.fillText(f.text, fx, fy);
     }
@@ -4884,6 +5008,9 @@
       ctx.fillText(banner.sub, 0, 34);
       ctx.restore();
     }
+
+    // v3.2.1: top scrim over the HUD + sky ticker area (drawn after every canvas layer so nothing shows through)
+    drawTopScrim(sky);
 
     // White flash on milestone
     if (flashT > 0) {
