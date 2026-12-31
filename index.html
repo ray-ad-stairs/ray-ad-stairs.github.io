@@ -1918,7 +1918,7 @@
     <div class="ad-box">
       <div class="ad-top">
         <span class="ad-badge" data-i18n="adBadge">AD · 체험용</span>
-        <span class="ad-timer"><span id="adCount">3</span><span data-i18n="adSecUnit">초</span></span>
+        <span class="ad-timer"><span id="adCount">10</span><span data-i18n="adSecUnit">초</span></span>
       </div>
       <div class="ad-creative">
         <div class="ad-big" id="adCreativeTitle">평택 DK풋살파크</div>
@@ -1926,7 +1926,7 @@
         <div class="ad-creative-tag" data-i18n="adCreativeTag">지금은 체험용 가짜 광고예요</div>
       </div>
       <div class="ad-progress"><div id="adBar" class="ad-progress-fill"></div></div>
-      <p class="ad-note" data-i18n-html="adNoteHtml">3초 뒤 자동으로 보상(+시간 보너스)이 지급되고 그 자리에서 부활해요.<br/>실제 출시 시 이 자리에 AdMob 보상형 광고가 연결돼요.</p>
+      <p class="ad-note" data-i18n-html="adNoteHtml">10초 뒤 자동으로 보상(+시간 보너스)이 지급되고 그 자리에서 부활해요.<br/>실제 출시 시 이 자리에 AdMob 보상형 광고가 연결돼요.</p>
       <button id="adSkipBtn" class="secondary-btn" type="button" data-i18n="adSkipBtn">광고 그만 보기 (보상 없음)</button>
     </div>
   </div>
@@ -2039,13 +2039,14 @@
 
   /* ============================================================
    * ADMOB_HOOK_POINT — rewarded ad (Google Play .aab build)
-   * The game-over "광고 보고 이어하기 (3초 체험)" button runs a 3-second demo
+   * The game-over "광고 보고 이어하기 (10초 체험)" button runs a 10-second demo
    * simulation (openRewardedAd -> grantRevive). In the Android .aab build:
    *   1) openRewardedAd(): stop the demo timer and call AdMob Rewarded load/show.
    *   2) grantRevive():    call it from the AdMob onUserEarnedReward callback.
    *   3) cancelAd():       call it from onUserClosed / load-failed (no reward).
    * Search for "ADMOB_HOOK_POINT" to find the exact swap spots.
    * ============================================================ */
+  const AD_DEMO_DURATION = 10; // seconds — demo rewarded-ad countdown
 
   /* ============================================================
    * 0. Storage (key-by-key; boot only READS, never writes)
@@ -2260,7 +2261,7 @@
       adBadge: "AD · 체험용",
       adSecUnit: "초",
       adCreativeTag: "지금은 체험용 가짜 광고예요",
-      adNoteHtml: "3초 뒤 자동으로 보상(+시간 보너스)이 지급되고 그 자리에서 부활해요.<br/>실제 출시 시 이 자리에 AdMob 보상형 광고가 연결돼요.",
+      adNoteHtml: "10초 뒤 자동으로 보상(+시간 보너스)이 지급되고 그 자리에서 부활해요.<br/>실제 출시 시 이 자리에 AdMob 보상형 광고가 연결돼요.",
       adSkipBtn: "광고 그만 보기 (보상 없음)",
       turnMain: "↺ 방향 전환",
       turnSub: "반대 칸 + 오르기",
@@ -2400,7 +2401,7 @@
       adBadge: "AD · Demo",
       adSecUnit: "s",
       adCreativeTag: "This is a demo ad for now",
-      adNoteHtml: "After 3 seconds, the reward (+time bonus) is granted automatically and you revive right here.<br/>At launch, this slot will serve an AdMob rewarded ad.",
+      adNoteHtml: "After 10 seconds, the reward (+time bonus) is granted automatically and you revive right here.<br/>At launch, this slot will serve an AdMob rewarded ad.",
       adSkipBtn: "Stop watching (no reward)",
       turnMain: "↺ TURN",
       turnSub: "Opposite side + climb",
@@ -2910,7 +2911,7 @@
   /* ============================================================
    * 5. Game state & geometry
    * ============================================================ */
-  let W = 0, H = 0, DPR = 1, SAFE_TOP = 0;
+  let W = 0, H = 0, DPR = 1, SAFE_TOP = 0, SAFE_BOT = 0;
   let state = "ready";             // ready | playing | over | ad
   let stairs = [];
   let playerStep = 0;
@@ -2928,6 +2929,7 @@
   let failReason = "";
   let particles = [];
   let floats = [];
+  let flyBadges = [];
   let rings = [];
   let banner = null;
   let clouds = [];
@@ -2943,10 +2945,15 @@
   let tutPage = 0;
   let adOpen = false;
   let adTimer = null;
-  let adRemain = 3;
+  let adRemain = AD_DEMO_DURATION;
   let shoot = null;
   /* v3.2: landing glow + milestone sponsor slide + ticker state */
   const LAND_FLASH_DUR = 0.4;
+  /* v3.3: step fly-badge — a tiny brand pill tossed off every landed stair into the open sky */
+  const FLY_BADGE_LIFE = 0.47;   // seconds on screen
+  const FLY_BADGE_MAX = 3;       // at most 3 alive at once (the oldest is dropped)
+  const FLY_BADGE_H = 24;        // pill height (px)
+  const FLY_BADGE_FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
   const MS_SHOW_MS = 2600;
   let landFlashStep = -1;
   let landFlashT = 0;
@@ -3003,6 +3010,7 @@
     W = window.innerWidth || 390;
     H = window.innerHeight || 844;
     try { SAFE_TOP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-t")) || 0; } catch (e) { SAFE_TOP = 0; }
+    try { SAFE_BOT = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-b")) || 0; } catch (e) { SAFE_BOT = 0; }
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -3171,6 +3179,98 @@
     // v3.2.1: at most 2 popups on screen — the oldest is dropped so Ray and the stair labels stay readable
     while (floats.length >= 2) floats.shift();
     floats.push({ x: wx, y: wy, text: text, color: color || "#fff", size: size || 13, age: 0, life: life || 0.62, rise: rise || 26, key: key || null });
+  }
+
+  /* v3.3: step fly-badge — the brand label / short name of the stair just landed on (max 11 chars + its emoji icon),
+     tossed to the OPEN sky side of the stair (away from the next stair above), max 3 alive, ~0.47s glide + fade. */
+  function flyBadgeSpec(ad, floor) {
+    let label = "";
+    if (ad && !ad.empty) label = String(ad.text || "");
+    else if (ad && ad.empty) label = String(ad.text || "");
+    else label = String(L10N[lang].stairOpen(floor));
+    if (label.length > 11) label = label.slice(0, 10).trim() + "…";
+    if (ad && !ad.empty) {
+      const gold = LANDMARKS.indexOf(floor) >= 0;
+      return { text: label, icon: ad.icon || "", color: ad.color, fg: ad.fg || pickFg(ad.color), gold: gold };
+    }
+    if (ad && ad.empty) {
+      return { text: label, icon: ad.icon || "", color: "#f8fafc", fg: "#334155", gold: false };
+    }
+    return { text: label, icon: "", color: "#334155", fg: "#ffffff", gold: false };
+  }
+
+  function spawnFlyBadge(stair, openSide) {
+    if (!stair) return;
+    const spec = flyBadgeSpec(stair.ad || null, stair.floor);
+    while (flyBadges.length >= FLY_BADGE_MAX) flyBadges.shift();
+    const bw = stairW();
+    const lane = stair.floor % 3;                          // 3 vertical lanes: consecutive badges (max 3 alive) never sit on top of each other
+    const laneY = lane === 0 ? -18 : lane === 1 ? 0 : 18;
+    flyBadges.push({
+      // screen-space anchor beside the landed stair at its resting (centered) spot: the badge keeps its own glide even if the camera moves on
+      sx0: W / 2 + openSide * (bw / 2 + 10),
+      sy0: H * 0.62 + 6 + laneY,
+      side: openSide,
+      dist: 40 + lane * 8,
+      pop: 9,
+      age: 0,
+      life: FLY_BADGE_LIFE,
+      text: spec.text,
+      icon: spec.icon,
+      color: spec.color,
+      fg: spec.fg,
+      gold: spec.gold
+    });
+  }
+
+  function drawFlyBadge(x, y, pw, ph, scale, alpha, b, label, now) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    // pill body with a soft drop shadow so it reads on any sky
+    ctx.save();
+    ctx.shadowColor = "rgba(8,16,40,0.38)";
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+    ctx.fill();
+    ctx.restore();
+    if (b.gold) {
+      // landmark / premium sponsor stair: gold rim + live sparkle glint
+      const gl = 0.55 + 0.45 * Math.sin(now * 22 + b.sx0 * 0.05);
+      ctx.save();
+      ctx.shadowColor = "rgba(255,224,102," + (0.85 * gl).toFixed(2) + ")";
+      ctx.shadowBlur = 10 * gl;
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+      ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,251,217,0.95)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(-pw / 2 + 1.8, -ph / 2 + 1.8, pw - 3.6, ph - 3.6, (ph - 3.6) / 2);
+      ctx.stroke();
+      drawStarShape(ctx, pw / 2 - 2.5, -ph / 2 + 0.5, 3.8 + 1.8 * gl, 1.4, 4, "#fffbe6");
+    } else {
+      // thin white rim (dark hairline on pale boards so the edge stays visible)
+      const pale = lumOfHex(b.color) > 0.6;
+      ctx.strokeStyle = pale ? "rgba(51,65,85,0.62)" : "rgba(255,255,255,0.95)";
+      ctx.lineWidth = pale ? 1.4 : 1.6;
+      ctx.beginPath();
+      ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+      ctx.stroke();
+    }
+    ctx.font = "800 12px " + FLY_BADGE_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = b.fg;
+    ctx.fillText(label, 0, 0.5);
+    ctx.restore();
   }
   function drawStarShape(g, cx, cy, r1, r2, n, color) {
     g.beginPath();
@@ -4031,6 +4131,7 @@
     failReason = "";
     particles = [];
     floats = [];
+    flyBadges = [];
     rings = [];
     banner = null;
     shoot = null;
@@ -4155,6 +4256,7 @@
     // v3.2.1: the open sky side beside the landed stair (opposite of where the stair above goes) — floats live there
     const stairAboveLanded = stairs[playerStep + 1];
     const openSide = stairAboveLanded && stairAboveLanded.dir === 1 ? -1 : 1;
+    spawnFlyBadge(nextStair, openSide); // v3.3: tiny brand pill pops off the landed stair into the open sky
     if (isLandmark) {
       // v3.2.1: ONE clean message. The milestone slide carries the headline, the +time bonus and the sponsor tag;
       // the old canvas "10F 돌파!" banner and the #adToast are NOT shown at the same time (they collided 3-way).
@@ -4208,8 +4310,8 @@
     const S = L10N[lang];
     const sec = Math.max(0, Math.ceil(adRemain));
     adCount.textContent = String(sec);
-    adBar.style.width = Math.round(clamp(1 - adRemain / 3, 0, 1) * 100) + "%";
-    const idx = clamp(3 - sec, 0, 2);
+    adBar.style.width = Math.round(clamp(1 - adRemain / AD_DEMO_DURATION, 0, 1) * 100) + "%";
+    const idx = clamp(Math.floor((AD_DEMO_DURATION - sec) / (AD_DEMO_DURATION / 3)), 0, 2);
     adCreativeTitle.textContent = S.adCreatives[idx].t;
     adCreativeSub.textContent = S.adCreatives[idx].s;
   }
@@ -4222,12 +4324,12 @@
     adOpen = true;
     adModal.classList.remove("hidden");
     overOverlay.classList.add("hidden");
-    // ADMOB_HOOK_POINT (show): in the Google Play .aab build, skip the 3s demo timer below
+    // ADMOB_HOOK_POINT (show): in the Google Play .aab build, skip the 10s demo timer below
     // and call AdMob Rewarded load/show here — reward lands in grantRevive() via onUserEarnedReward.
-    adRemain = 3;
+    adRemain = AD_DEMO_DURATION;
     updateAdModalUI();
     sfxAdTick();
-    let lastSec = 3;
+    let lastSec = AD_DEMO_DURATION;
     if (adTimer) clearInterval(adTimer);
     adTimer = setInterval(function () {
       adRemain -= 0.05;
@@ -4980,6 +5082,50 @@
       ctx.fillText(f.text, fx, fy);
     }
     ctx.globalAlpha = 1;
+
+    // v3.3: step fly-badges — tiny brand pills tossed into the open sky (max 3, ~0.47s): pop up a little, then glide out + slow down + fade
+    if (flyBadges.length) {
+      const fbw = stairW();
+      const nsNext = stairs[playerStep + 1];
+      const nsLm = nsNext && LANDMARKS.indexOf(nsNext.floor) >= 0;
+      const nsRect = nsNext ? {
+        l: originX + nsNext.x - fbw / 2 - 6,
+        r: originX + nsNext.x + fbw / 2 + 6,
+        t: originY + nsNext.y - (nsLm ? 46 : 36),
+        b: originY + nsNext.y + 58
+      } : null;
+      const topSafe = SAFE_TOP + 140 + 48 + 6;              // below the top HUD + sky ticker scrim (never covers them)
+      const botSafe = H - (12 + 76 + 14 + SAFE_BOT + 8);   // above the bottom controls (thumb zone)
+      for (let i = flyBadges.length - 1; i >= 0; i--) {
+        const b = flyBadges[i];
+        b.age += dt;
+        if (b.age >= b.life) { flyBadges.splice(i, 1); continue; }
+        const ft = b.age / b.life;
+        const e = 1 - Math.pow(1 - ft, 3);                           // quick out, then slows down
+        const lift = 1 - Math.pow(1 - Math.min(1, ft / 0.34), 2);    // small pop up, then level glide
+        const sx = b.sx0 + b.side * b.dist * e;
+        const sy = b.sy0 - b.pop * lift;
+        const scale = ft < 0.25 ? 0.9 + 0.15 * (ft / 0.25) : 1.05 - 0.10 * ((ft - 0.25) / 0.75);
+        const alpha = ft < 0.55 ? 1 : Math.max(0, 1 - (ft - 0.55) / 0.45);
+        const label = (b.icon ? b.icon + " " : "") + b.text;
+        ctx.font = "800 12px " + FLY_BADGE_FONT;
+        const tw = ctx.measureText(label).width;
+        const ph = FLY_BADGE_H;
+        const pw = Math.min(Math.min(172, W - 16), Math.ceil(tw) + 18);
+        const hw = (pw * scale) / 2;
+        const hh = (ph * scale) / 2;
+        let px = clamp(sx, hw + 6, W - hw - 6);
+        let py = clamp(sy, topSafe + hh, botSafe - hh);
+        if (nsRect) {
+          if (px + hw + 4 > nsRect.l && px - hw - 4 < nsRect.r && py + hh + 4 > nsRect.t && py - hh - 4 < nsRect.b) {
+            py = py < (nsRect.t + nsRect.b) / 2 ? nsRect.t - hh - 5 : nsRect.b + hh + 5;
+            py = clamp(py, topSafe + hh, botSafe - hh);
+          }
+        }
+        drawFlyBadge(px, py, pw, ph, scale, alpha, b, label, now);
+      }
+      ctx.globalAlpha = 1;
+    }
 
     // Milestone banner
     if (banner) {
