@@ -5718,7 +5718,12 @@
       fbGetRank(currentWeekKey(), function (entries, err) {
         rankLoading = false;
         if (err) { rankErr = true; rankOnline = null; }
-        else { rankErr = false; rankOnline = (entries || []).slice().sort(rankCmp).slice(0, 10); }
+        else {
+          rankErr = false;
+          rankOnline = (entries || []).slice().sort(rankCmp).slice(0, 10);
+          // v4.1.1: a nickname saved while this list was loading (or before this fix) wins over the stale server row
+          if (applySavedNickToOwnRows(rankOnline)) fbPatchNick(lsGet(LS_NICK, ""));
+        }
         if (rankOpen) renderRankModal();
       });
     } else {
@@ -5731,15 +5736,53 @@
     rankOpen = false;
     rankModal.classList.add("hidden");
   }
+  /* v4.1.1: PATCH only { nick, ts } on this week's own row — the floor recorded at game over is never overwritten */
+  function fbPatchNick(nick) {
+    if (!FIREBASE_DB_URL) return;
+    try {
+      const cid = ensureCid();
+      const n = String(nick || "").trim().slice(0, 10);
+      if (!n) return;
+      fetch(fbRankUrl(currentWeekKey()).replace(/\.json$/, "") + "/" + encodeURIComponent(cid) + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nick: n, ts: Date.now() })
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  /* v4.1.1: this device's own rows in the loaded online list follow the saved nickname.
+   * Returns true when a row was stale (e.g. a save landed while the online list was still loading). */
+  function applySavedNickToOwnRows(entries) {
+    const saved = String(lsGet(LS_NICK, "") || "").trim().slice(0, 10);
+    if (!saved || !entries) return false;
+    const myCid = ensureCid();
+    let changed = false;
+    for (let i = 0; i < entries.length; i++) {
+      if (entries[i] && entries[i].cid === myCid && entries[i].nick !== saved) { entries[i].nick = saved; changed = true; }
+    }
+    return changed;
+  }
   function saveNick() {
     const raw = String(rankNickInput.value || "").trim().slice(0, 10);
     if (!raw) return;
     lsSet(LS_NICK, raw);
-    // local rows belong to this device's player — keep them under the new nickname
-    if (!FIREBASE_DB_URL) {
-      for (let i = 0; i < localRank.entries.length; i++) localRank.entries[i].nick = raw;
-      saveLocalRank();
+    // v4.1.1: online or not — this device's local weekly rows always take the new nickname
+    const myCid = ensureCid();
+    let hasLocalMine = false;
+    for (let i = 0; i < localRank.entries.length; i++) {
+      localRank.entries[i].nick = raw;
+      if (!localRank.entries[i].cid || localRank.entries[i].cid === myCid) hasLocalMine = true;
     }
+    if (localRank.entries.length) saveLocalRank();
+    // v4.1.1: rows already loaded in the online modal change right now, before the server answers
+    let hasOnlineMine = false;
+    if (rankOnline) {
+      for (let i = 0; i < rankOnline.length; i++) {
+        if (rankOnline[i] && rankOnline[i].cid === myCid) { rankOnline[i].nick = raw; hasOnlineMine = true; }
+      }
+    }
+    // v4.1.1: sync to Firebase only when this week already has a record of this device (never creates a floor-less row)
+    if (FIREBASE_DB_URL && (hasLocalMine || hasOnlineMine)) fbPatchNick(raw);
     rankNickMsg.textContent = L10N[lang].rankNickSaved;
     renderRankModal();
     sfxUi();
