@@ -2404,7 +2404,8 @@
    *   2) Rules: allow read/write on /rank only, e.g.
    *      { "rules": { "rank": { ".read": true, ".write": true, ".indexOn": ["floor"] } } }
    *   3) Copy the database URL (https://<project>-default-rtdb.firebaseio.com) and paste it below.
-   * Data shape: /rank/{YYYY-Www}/{clientId} = { floor, nick, ts, cid }
+   * Data shape (v4.1.2): /rank/{YYYY-Www}/{pushKey} = { floor, nick, ts, cid } — every run is its own row (POST).
+   *   Legacy rows written up to v4.1.1 live under /rank/{YYYY-Www}/{clientId} and still read/patch as usual.
    * ============================================================ */
   const FIREBASE_DB_URL = "https://ray-ad-stairs-default-rtdb.asia-southeast1.firebasedatabase.app"; // ray-ad-stairs Realtime DB (asia-southeast1)
   let rankFetchTimer = null;
@@ -5628,7 +5629,8 @@
         if (!e || typeof e !== "object") continue;
         const fl = Math.floor(Number(e.floor));
         if (!isFinite(fl) || fl <= 0) continue;
-        arr.push({ floor: fl, nick: String(e.nick || "?").slice(0, 10), ts: Number(e.ts) || 0, cid: String(e.cid || keys[i]) });
+        // v4.1.2: keep the Firebase key too, so a nickname PATCH reaches the exact row (legacy {cid} or push key)
+        arr.push({ key: keys[i], floor: fl, nick: String(e.nick || "?").slice(0, 10), ts: Number(e.ts) || 0, cid: String(e.cid || keys[i]) });
       }
     }
     return arr.sort(rankCmp);
@@ -5645,15 +5647,12 @@
   }
   function fbSubmitRank(entry) {
     if (!FIREBASE_DB_URL) return;
-    // FIREBASE_DB_URL slot: REST PUT — one entry per client id, so a player's best replaces their own row
+    // v4.1.2: REST POST to /rank/{week}.json — Firebase mints a push key, so EVERY run is its own row
+    // (dying at 5F is saved as 5F even when this player already has a 431F row; best is never overwritten)
     try {
-      let best = entry;
-      for (let i = 0; i < localRank.entries.length; i++) {
-        if (localRank.entries[i].cid === entry.cid) { best = localRank.entries[i]; break; }
-      }
-      const body = JSON.stringify({ floor: best.floor, nick: entry.nick, ts: entry.ts, cid: entry.cid });
-      fetch(fbRankUrl(currentWeekKey()).replace(/\.json$/, "") + "/" + encodeURIComponent(entry.cid) + ".json", {
-        method: "PUT",
+      const body = JSON.stringify({ floor: entry.floor, nick: entry.nick, ts: Date.now(), cid: entry.cid });
+      fetch(fbRankUrl(currentWeekKey()), {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: body
       }).catch(function () {});
@@ -5720,7 +5719,8 @@
         if (err) { rankErr = true; rankOnline = null; }
         else {
           rankErr = false;
-          rankOnline = (entries || []).slice().sort(rankCmp).slice(0, 10);
+          // v4.1.2: keep the whole week's list in memory (display still slices TOP 10) so a nickname PATCH reaches ALL of this device's rows
+          rankOnline = (entries || []).slice().sort(rankCmp);
           // v4.1.1: a nickname saved while this list was loading (or before this fix) wins over the stale server row
           if (applySavedNickToOwnRows(rankOnline)) fbPatchNick(lsGet(LS_NICK, ""));
         }
@@ -5736,18 +5736,36 @@
     rankOpen = false;
     rankModal.classList.add("hidden");
   }
-  /* v4.1.1: PATCH only { nick, ts } on this week's own row — the floor recorded at game over is never overwritten */
+  /* v4.1.2: PATCH only { nick, ts } on EVERY row of this device for this week
+   * (legacy {cid} row + all new POST push-key rows). The floor recorded at game over is never overwritten. */
   function fbPatchNick(nick) {
     if (!FIREBASE_DB_URL) return;
     try {
       const cid = ensureCid();
       const n = String(nick || "").trim().slice(0, 10);
       if (!n) return;
-      fetch(fbRankUrl(currentWeekKey()).replace(/\.json$/, "") + "/" + encodeURIComponent(cid) + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nick: n, ts: Date.now() })
-      }).catch(function () {});
+      const base = fbRankUrl(currentWeekKey()).replace(/\.json$/, "");
+      const patchKeys = function (entries) {
+        const keys = [];
+        for (let i = 0; i < (entries || []).length; i++) {
+          const e = entries[i];
+          if (e && e.cid === cid && e.key && keys.indexOf(e.key) < 0) keys.push(e.key);
+        }
+        const ts = Date.now();
+        for (let i = 0; i < keys.length; i++) {
+          fetch(base + "/" + encodeURIComponent(keys[i]) + ".json", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nick: n, ts: ts })
+          }).catch(function () {});
+        }
+      };
+      if (rankOnline && !rankErr) { patchKeys(rankOnline); return; }
+      // online list not loaded yet: read this week's rows first, then patch the ones that are ours (never creates a row)
+      fetch(fbRankUrl(currentWeekKey()), { method: "GET", cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (data) { patchKeys(normalizeFbEntries(data)); })
+        .catch(function () {});
     } catch (err) {}
   }
   /* v4.1.1: this device's own rows in the loaded online list follow the saved nickname.
