@@ -2406,7 +2406,7 @@
    *   3) Copy the database URL (https://<project>-default-rtdb.firebaseio.com) and paste it below.
    * Data shape: /rank/{YYYY-Www}/{clientId} = { floor, nick, ts, cid }
    * ============================================================ */
-  const FIREBASE_DB_URL = ""; // e.g. "https://ray-ad-stairs-default-rtdb.firebaseio.com"
+  const FIREBASE_DB_URL = "https://ray-ad-stairs-default-rtdb.asia-southeast1.firebasedatabase.app"; // ray-ad-stairs Realtime DB (asia-southeast1)
   let rankFetchTimer = null;
 
   function lsGet(k, fallback) {
@@ -5652,7 +5652,7 @@
         if (localRank.entries[i].cid === entry.cid) { best = localRank.entries[i]; break; }
       }
       const body = JSON.stringify({ floor: best.floor, nick: entry.nick, ts: entry.ts, cid: entry.cid });
-      fetch(fbRankUrl(currentWeekKey()) + "/" + encodeURIComponent(entry.cid) + ".json", {
+      fetch(fbRankUrl(currentWeekKey()).replace(/\.json$/, "") + "/" + encodeURIComponent(entry.cid) + ".json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: body
