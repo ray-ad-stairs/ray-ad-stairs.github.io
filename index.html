@@ -2386,7 +2386,7 @@
   const TAG_MAX = 18;
 
   /* ============================================================
-   * v4.0 — ITEMS (🛡️ shield / 🚀 rocket / 🍖 snack coin) + TOP 10 ranking storage
+   * v4.0 — ITEMS (🛡️ shield / 🍖 snack coin) + TOP 10 ranking storage
    * ============================================================ */
   const LS_COINS = "ray_ad_stairs_coins";        // snack coin wallet (accumulates across runs)
   const LS_NICK = "ray_ad_stairs_nick";          // ranking nickname (max 10 chars)
@@ -2394,10 +2394,7 @@
   const LS_CID = "ray_ad_stairs_cid";            // anonymous client id (Firebase rank entry key)
   const COIN_REVIVE_COST = 15;                   // 🍖 snack coins for an instant revive
   const COIN_CHANCE = 0.22;                      // coin spawn chance on an eligible stair
-  const ROCKET_STEPS = 5;                        // 🚀 auto-climbs this many stairs
-  const ROCKET_DUR = 0.55;                       // seconds for the 5-stair rocket blast
   const SHIELD_GAP_MIN = 8, SHIELD_GAP_MAX = 12; // guaranteed shield spacing (floors)
-  const ROCKET_GAP_MIN = 12, ROCKET_GAP_MAX = 18; // guaranteed rocket spacing (floors)
   const ITEM_MIN_FLOOR = 3;                      // floors 1~2 stay clean (tutorial stairs)
 
   /* IAP_HOOK_POINT — in-app purchase (Google Play .aab build)
@@ -2695,7 +2692,7 @@
       tut2Desc: "<b>↺ 방향 전환</b> 버튼 — 계단이 반대쪽으로 꺾이면 방향 전환!",
       tut3Title: "광고판 & 레용이",
       tut3Desc: "10층마다 <b>레용이 응원 보너스</b>! 원하는 계단에 <b>내 광고</b>도 올릴 수 있어요.",
-      // v4.0 — items (shield / rocket / coin) & TOP 10 ranking
+      // v4.0 — items (shield / coin) & TOP 10 ranking
       rankAria: "TOP 10 랭킹 열기",
       coinLbl: "간식",
       shieldLbl: "방어막",
@@ -2727,7 +2724,6 @@
       toastShieldGet: "🛡️ 실수 방어막 획득! 한 번은 실수를 막아줘요",
       toastShieldSave: "🛡️ 방어막 발동! 실수를 막았어요",
       toastShieldStack: "🛡️ 이미 보유 중! 간식 +2로 바꿨어요",
-      toastRocket: "🚀 5칸 로켓 점프!",
       toastCoin: function (n) { return "🍖 간식 +" + n; }
     },
     en: {
@@ -2869,7 +2865,7 @@
       tut2Desc: "Tap <b>↺ TURN</b> when the next stair switches sides!",
       tut3Title: "Billboards & Reyong",
       tut3Desc: "Reyong cheers every 10F with <b>bonus time</b>! Tap 'Ad' to own a <b>real billboard stair</b>.",
-      // v4.0 — items (shield / rocket / coin) & TOP 10 ranking
+      // v4.0 — items (shield / coin) & TOP 10 ranking
       rankAria: "Open TOP 10 ranking",
       coinLbl: "SNACKS",
       shieldLbl: "SHIELD",
@@ -2901,7 +2897,6 @@
       toastShieldGet: "🛡️ Shield acquired! Blocks one mistake",
       toastShieldSave: "🛡️ Shield saved you!",
       toastShieldStack: "🛡️ Already holding one — converted to +2 snacks",
-      toastRocket: "🚀 5-stair rocket jump!",
       toastCoin: function (n) { return "🍖 Snack +" + n; }
     }
   };
@@ -3191,13 +3186,6 @@
       synth(920, t0 + 0.05, 0.16, "triangle", 0.06, 500);
     } catch (e) {}
   }
-  function sfxRocket() {
-    if (!audioCtx || muted) return;
-    try {
-      const t0 = audioCtx.currentTime;
-      for (let i = 0; i < 5; i++) synth(360 + i * 110, t0 + i * 0.09, 0.1, "sawtooth", 0.045, 620 + i * 120);
-    } catch (e) {}
-  }
 
   /* ============================================================
    * 4. DOM refs
@@ -3278,10 +3266,7 @@
   /* v4.0 — item + ranking state (coins / nick / weekly board are read lazily; boot never writes storage) */
   let coins = Math.max(0, parseInt(lsGet(LS_COINS, "0"), 10) || 0);
   let shieldHeld = false;
-  let rocketSeq = null;            // { remaining, t } while the 🚀 rocket auto-climbs
-  let itemPlan = {};               // floor -> "shield" | "rocket" | "coin" (per run)
-  let nextShieldFloor = 0;
-  let nextRocketFloor = 0;
+  let itemPlan = {};               // floor -> "shield" | "coin" (per run)
   let rankOpen = false;
   let localRank = loadLocalRank();
   let rankOnline = null;           // entries from Firebase (only when FIREBASE_DB_URL is set)
@@ -3582,10 +3567,10 @@
   }
 
   /* ============================================================
-   * 5c. v4.0 — stair item spawn plan (🛡️ shield / 🚀 rocket / 🍖 coin)
+   * 5c. v4.0 — stair item spawn plan (🛡️ shield / 🍖 coin)
    *  - floors 1-2 never carry an item (tutorial stairs)
    *  - landmark floors (10/20/30/50/100F) stay clean (marquee + floor badge keep that spot)
-   *  - shield: guaranteed every 8-12 floors, rocket: every 12-18 floors, coin: 22% per eligible floor
+   *  - shield: guaranteed every 8-12 floors, coin: 22% per eligible floor
    *  - one item per stair, so two items can never overlap
    * ============================================================ */
   /* next item floor: f + a random gap in [minG, maxG]; landmark floors (whose marquee badge owns the spot) and
@@ -3611,15 +3596,7 @@
       itemPlan[nf] = "shield";
       f = nf;
     }
-    // 2) rocket line: guaranteed every 12-18 floors (never sharing a floor with a shield)
-    f = 0;
-    for (let n = 0; n < 500; n++) {
-      const nf = nextGapFloor(f, ROCKET_GAP_MIN, ROCKET_GAP_MAX, itemPlan);
-      if (nf > 1200) break;
-      itemPlan[nf] = "rocket";
-      f = nf;
-    }
-    // 3) coins: 22% on every remaining eligible floor (pre-rolled for the first 600 floors)
+    // 2) coins: 22% on every remaining eligible floor (pre-rolled for the first 600 floors)
     for (let fl = ITEM_MIN_FLOOR; fl <= 600; fl++) {
       if (LANDMARKS.indexOf(fl) >= 0 || itemPlan[fl]) continue;
       if (Math.random() < COIN_CHANCE) itemPlan[fl] = "coin";
@@ -3673,7 +3650,6 @@
     else if (toastSpec.kind === "shieldGet") txt = S.toastShieldGet;
     else if (toastSpec.kind === "shieldSave") txt = S.toastShieldSave;
     else if (toastSpec.kind === "shieldStack") txt = S.toastShieldStack;
-    else if (toastSpec.kind === "rocket") txt = S.toastRocket;
     else if (toastSpec.kind === "coin") txt = S.toastCoin(toastSpec.n);
     else if (toastSpec.kind === "coinRevive") txt = S.coinReviveToast;
     adToast.textContent = txt;
@@ -4579,7 +4555,7 @@
       drawSprite(IMG.reyong, AR.reyong, rx, sy + 9 + bob, rh, dir);
     }
 
-    // v4.0: pickup item sitting on this stair's deck (🛡️ shield / 🚀 rocket / 🍖 coin)
+    // v4.0: pickup item sitting on this stair's deck (🛡️ shield / 🍖 coin)
     if (s.item && !s.item.taken) drawStairItem(s, sx, sy, now);
   }
 
@@ -4593,12 +4569,12 @@
     const r = 13;
     const ix = sx;
     const iy = sy - 6 + bob;
-    const isShield = it.type === "shield", isRocket = it.type === "rocket";
-    const ring = isShield ? "#1c7ed6" : isRocket ? "#d9480f" : "#e8590c";
+    const isShield = it.type === "shield";
+    const ring = isShield ? "#1c7ed6" : "#e8590c";
     ctx.save();
     // soft halo so the item pops against any billboard colour
     const g = ctx.createRadialGradient(ix, iy, 2, ix, iy, r + 11);
-    g.addColorStop(0, isShield ? "rgba(116,192,252,0.88)" : isRocket ? "rgba(255,169,77,0.88)" : "rgba(255,224,102,0.9)");
+    g.addColorStop(0, isShield ? "rgba(116,192,252,0.88)" : "rgba(255,224,102,0.9)");
     g.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -4619,7 +4595,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#111827";
-    ctx.fillText(isShield ? "🛡️" : isRocket ? "🚀" : "🍖", ix, iy + 1.5);
+    ctx.fillText(isShield ? "🛡️" : "🍖", ix, iy + 1.5);
     ctx.restore();
   }
 
@@ -4670,32 +4646,6 @@
     ctx.save();
     ctx.translate(sx, sy + 6 - hop);
     ctx.scale(playerDir < 0 ? -1 : 1, 1);
-    if (rocketSeq && state === "playing") {
-      // v4.0 🚀 rocket flame burst behind Ray
-      const fl = 0.72 + 0.28 * Math.sin(now * 42);
-      const fg = ctx.createRadialGradient(-16, -20, 2, -16, -20, 28 * fl);
-      fg.addColorStop(0, "rgba(255,236,150,0.96)");
-      fg.addColorStop(0.45, "rgba(255,138,61,0.8)");
-      fg.addColorStop(1, "rgba(255,107,53,0)");
-      ctx.fillStyle = fg;
-      ctx.beginPath();
-      ctx.arc(-16, -20, 28 * fl, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ff6b35";
-      ctx.beginPath();
-      ctx.moveTo(-6, -28);
-      ctx.lineTo(-30 * fl - 8, -18);
-      ctx.lineTo(-6, -10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = "#ffe066";
-      ctx.beginPath();
-      ctx.moveTo(-6, -24);
-      ctx.lineTo(-18 * fl - 6, -18);
-      ctx.lineTo(-6, -13);
-      ctx.closePath();
-      ctx.fill();
-    }
     if (state === "over" && failReason === "miss" && failT > 0) {
       ctx.translate(0, failT * 24);
       ctx.rotate(failT * 0.5 * (playerDir < 0 ? -1 : 1));
@@ -4777,7 +4727,6 @@
     hideMilestoneSlide();
     reviveUsed = false;
     shieldHeld = false;       // v4.0: items reset every run (the 🍖 coin wallet persists)
-    rocketSeq = null;
     updateShieldUI();
     updateCoinUI(false);
     runAds = [];
@@ -4824,7 +4773,6 @@
       newBest = true;
     }
     bestNum.textContent = String(bestScore);
-    rocketSeq = null;
     recordRanking(score);   // v4.0: register this run on the weekly TOP 10 (+ Firebase when configured)
 
     overTitle.textContent = reason === "time" ? L10N[lang].overTitleTime : L10N[lang].overTitleMiss;
@@ -4848,7 +4796,6 @@
       return;
     }
     if (state !== "playing") return;
-    if (rocketSeq) return; // v4.0: during the 🚀 rocket blast Ray is on rails — button taps are ignored
 
     const nextDir = isTurn ? -playerDir : playerDir;
     const nextStair = stairs[playerStep + 1];
@@ -4862,7 +4809,7 @@
       return;
     }
 
-    landOnStair(nextStair, isTurn, false);
+    landOnStair(nextStair, isTurn);
   }
 
   /* v4.0 🛡️ shield save — breaks the shield, auto-recovers onto the correct stair and keeps going */
@@ -4875,13 +4822,13 @@
     addRing(nextStair.x, nextStair.y - 10, "#74c0fc");
     addFloat(nextStair.x, nextStair.y - 46, "🛡️", "#74c0fc", 22, "shieldSave", 0.9, 28);
     sfxShieldSave();
-    landOnStair(nextStair, isTurn, false);
+    landOnStair(nextStair, isTurn);
     showToast(L10N[lang].toastShieldSave, { kind: "shieldSave" });
   }
 
-  /* v4.0 — one successful landing: the single code path for a normal tap, a shield auto-recovery and each 🚀 rocket stair.
+  /* v4.0 — one successful landing: the single code path for a normal tap and a shield auto-recovery.
      Every landing scores +1, raises the combo, refills energy, tosses the fly-badge and collects the stair's item. */
-  function landOnStair(nextStair, isTurn, viaRocket) {
+  function landOnStair(nextStair, isTurn) {
     playerDir = nextStair.dir;
     playerStep++;
     score++;
@@ -4968,7 +4915,7 @@
       }
     }
 
-    // v4.0: the item sitting on this stair (🛡️ shield / 🚀 rocket / 🍖 coin) — its toast is the last message shown
+    // v4.0: the item sitting on this stair (🛡️ shield / 🍖 coin) — its toast is the last message shown
     collectItem(nextStair);
   }
 
@@ -5012,15 +4959,6 @@
         addCoins(2, st);
         showToast(S.toastShieldStack, { kind: "shieldStack", f: st.floor });
       }
-    } else if (it.type === "rocket") {
-      gaEvent("item_pickup", { item_type: "rocket", floor: st.floor });
-      if (rocketSeq) rocketSeq.remaining += ROCKET_STEPS;
-      else rocketSeq = { remaining: ROCKET_STEPS, t: 0 };
-      spawnFlames(st.x, st.y - 8, 14);
-      addRing(st.x, st.y - 12, "#ff8a3d");
-      addFloat(st.x, st.y - 46, "🚀 x" + ROCKET_STEPS, "#ffa94d", 18, "rocket", 0.8, 28);
-      sfxRocket();
-      showToast(S.toastRocket, { kind: "rocket", f: st.floor });
     } else if (it.type === "coin") {
       const gain = combo >= 10 ? 2 : 1; // combo 10+ doubles the snack
       addCoins(gain, st);
@@ -5098,7 +5036,6 @@
     jumpT = 1;
     failT = 0;
     failReason = "";
-    rocketSeq = null;
     const cur = stairs[playerStep] || { x: 0, y: 0 };
     const aboveR = stairs[playerStep + 1];
     const sideR = aboveR && aboveR.dir === 1 ? -1 : 1;
@@ -5899,8 +5836,8 @@
       }
     }
 
-    // Energy drain while playing (v4.0: paused while the 🚀 rocket is auto-climbing)
-    if (state === "playing" && score > 0 && dt > 0 && !rocketSeq) {
+    // Energy drain while playing
+    if (state === "playing" && score > 0 && dt > 0) {
       const drain = 19 + Math.min(28, score * 0.32);
       energy -= drain * dt;
       if (energy <= 0) {
@@ -5909,25 +5846,6 @@
       }
       timerBar.style.width = Math.max(0, energy) + "%";
       timerBar.classList.toggle("danger", energy < 32);
-    }
-
-    // v4.0 🚀 rocket: auto-climb the next ROCKET_STEPS stairs in ROCKET_DUR seconds (invincible, energy paused)
-    if (state === "playing" && rocketSeq && dt > 0) {
-      rocketSeq.t += dt;
-      const stepDur = ROCKET_DUR / ROCKET_STEPS;
-      while (rocketSeq && rocketSeq.t >= stepDur && rocketSeq.remaining > 0) {
-        rocketSeq.t -= stepDur;
-        const nsr = stairs[playerStep + 1];
-        if (!nsr) { rocketSeq = null; break; }
-        const isTurnR = nsr.dir !== playerDir;
-        rocketSeq.remaining--;
-        landOnStair(nsr, isTurnR, true);
-        if (rocketSeq && rocketSeq.remaining <= 0) rocketSeq = null;
-      }
-      if (rocketSeq && state === "playing") {
-        const curR = stairs[playerStep];
-        if (curR) spawnFlames(curR.x, curR.y - 6, 2);
-      }
     }
 
     if (jumpT < 1 && dt > 0) jumpT = Math.min(1, jumpT + dt * 5.6);
