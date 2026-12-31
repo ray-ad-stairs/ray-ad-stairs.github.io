@@ -2949,10 +2949,13 @@
   let shoot = null;
   /* v3.2: landing glow + milestone sponsor slide + ticker state */
   const LAND_FLASH_DUR = 0.4;
-  /* v3.3: step fly-badge — a tiny brand pill tossed off every landed stair into the open sky */
-  const FLY_BADGE_LIFE = 0.47;   // seconds on screen
-  const FLY_BADGE_MAX = 3;       // at most 3 alive at once (the oldest is dropped)
-  const FLY_BADGE_H = 24;        // pill height (px)
+  /* v3.3.1: step fly-badge — a tiny brand pill tossed off every landed stair into the open sky (slower, bigger, readable) */
+  const FLY_BADGE_LIFE = 1.15;   // seconds on screen (v4: was 0.47 — the text flew by before it could be read)
+  const FLY_BADGE_MAX = 4;       // at most 4 alive at once (the oldest is dropped) — a longer life needs one more slot
+  const FLY_BADGE_H = 28;        // pill height (px)
+  const FLY_BADGE_FONT_PX = 13;  // label font size (px, weight 800)
+  const FLY_BADGE_HOLD = 0.78;   // fraction of the life at full opacity (alpha 1.0) before the fade-out begins
+  const FLY_BADGE_LANE_PITCH = 50; // px between the 4 vertical lanes (28px pill + pop/float lag never reaches the next lane)
   const FLY_BADGE_FONT = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
   const MS_SHOW_MS = 2600;
   let landFlashStep = -1;
@@ -3182,7 +3185,7 @@
   }
 
   /* v3.3: step fly-badge — the brand label / short name of the stair just landed on (max 11 chars + its emoji icon),
-     tossed to the OPEN sky side of the stair (away from the next stair above), max 3 alive, ~0.47s glide + fade. */
+     tossed to the OPEN sky side of the stair (away from the next stair above), max 4 alive, 1.15s: pop up, then a slow drift + late fade. */
   function flyBadgeSpec(ad, floor) {
     let label = "";
     if (ad && !ad.empty) label = String(ad.text || "");
@@ -3204,15 +3207,16 @@
     const spec = flyBadgeSpec(stair.ad || null, stair.floor);
     while (flyBadges.length >= FLY_BADGE_MAX) flyBadges.shift();
     const bw = stairW();
-    const lane = stair.floor % 3;                          // 3 vertical lanes: consecutive badges (max 3 alive) never sit on top of each other
-    const laneY = lane === 0 ? -18 : lane === 1 ? 0 : 18;
+    const lane = stair.floor % 4;                          // 4 vertical lanes: consecutive badges (max 4 alive) never sit on top of each other
+    const laneY = (lane - 1.5) * FLY_BADGE_LANE_PITCH;     // 4 lanes at -75 / -25 / +25 / +75px: no two pills ever share a row
     flyBadges.push({
       // screen-space anchor beside the landed stair at its resting (centered) spot: the badge keeps its own glide even if the camera moves on
       sx0: W / 2 + openSide * (bw / 2 + 10),
       sy0: H * 0.62 + 6 + laneY,
       side: openSide,
-      dist: 40 + lane * 8,
-      pop: 9,
+      lane: lane,
+      dist: 52 + lane * 6,                                 // 52..70px slow drift out to the open sky
+      pop: 10,
       age: 0,
       life: FLY_BADGE_LIFE,
       text: spec.text,
@@ -3230,9 +3234,9 @@
     ctx.scale(scale, scale);
     // pill body with a soft drop shadow so it reads on any sky
     ctx.save();
-    ctx.shadowColor = "rgba(8,16,40,0.38)";
-    ctx.shadowBlur = 7;
-    ctx.shadowOffsetY = 3;
+    ctx.shadowColor = "rgba(8,16,40,0.46)";
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 3.5;
     ctx.fillStyle = b.color;
     ctx.beginPath();
     ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
@@ -3265,7 +3269,7 @@
       ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
       ctx.stroke();
     }
-    ctx.font = "800 12px " + FLY_BADGE_FONT;
+    ctx.font = "800 " + FLY_BADGE_FONT_PX + "px " + FLY_BADGE_FONT;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = b.fg;
@@ -5083,7 +5087,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // v3.3: step fly-badges — tiny brand pills tossed into the open sky (max 3, ~0.47s): pop up a little, then glide out + slow down + fade
+    // v3.3.1: step fly-badges — brand pills tossed into the open sky (max 4, 1.15s): quick pop up, then a slow ease-out drift; alpha 1.0 for the first 78%, fade only at the end
     if (flyBadges.length) {
       const fbw = stairW();
       const nsNext = stairs[playerStep + 1];
@@ -5096,32 +5100,50 @@
       } : null;
       const topSafe = SAFE_TOP + 140 + 48 + 6;              // below the top HUD + sky ticker scrim (never covers them)
       const botSafe = H - (12 + 76 + 14 + SAFE_BOT + 8);   // above the bottom controls (thumb zone)
+      // v3.3.1: with 4 pills alive at once, place them newest-first on their lane, then slide the older ones to the nearest
+      // free height (never over the next stair, the HUD/ticker, the bottom controls, or another pill)
+      for (let i = flyBadges.length - 1; i >= 0; i--) {
+        flyBadges[i].age += dt;
+        if (flyBadges[i].age >= flyBadges[i].life) flyBadges.splice(i, 1);
+      }
+      const placedFly = [];
       for (let i = flyBadges.length - 1; i >= 0; i--) {
         const b = flyBadges[i];
-        b.age += dt;
-        if (b.age >= b.life) { flyBadges.splice(i, 1); continue; }
         const ft = b.age / b.life;
-        const e = 1 - Math.pow(1 - ft, 3);                           // quick out, then slows down
-        const lift = 1 - Math.pow(1 - Math.min(1, ft / 0.34), 2);    // small pop up, then level glide
+        const e = 1 - Math.pow(1 - ft, 2);                           // gentle ease-out: drifts out, then lingers slowly
+        const lift = 1 - Math.pow(1 - Math.min(1, ft / 0.16), 2);    // quick little pop up at the start, then levelled out
         const sx = b.sx0 + b.side * b.dist * e;
-        const sy = b.sy0 - b.pop * lift;
-        const scale = ft < 0.25 ? 0.9 + 0.15 * (ft / 0.25) : 1.05 - 0.10 * ((ft - 0.25) / 0.75);
-        const alpha = ft < 0.55 ? 1 : Math.max(0, 1 - (ft - 0.55) / 0.45);
+        const sy = b.sy0 - b.pop * lift - 8 * e;                     // slight upward float as it drifts
+        const scale = ft < 0.2 ? 0.92 + 0.14 * (ft / 0.2) : 1.06 - 0.08 * ((ft - 0.2) / 0.8);
+        const alpha = ft < FLY_BADGE_HOLD ? 1 : Math.max(0, 1 - (ft - FLY_BADGE_HOLD) / (1 - FLY_BADGE_HOLD));
         const label = (b.icon ? b.icon + " " : "") + b.text;
-        ctx.font = "800 12px " + FLY_BADGE_FONT;
+        ctx.font = "800 " + FLY_BADGE_FONT_PX + "px " + FLY_BADGE_FONT;
         const tw = ctx.measureText(label).width;
         const ph = FLY_BADGE_H;
-        const pw = Math.min(Math.min(172, W - 16), Math.ceil(tw) + 18);
+        const pw = Math.min(Math.min(186, W - 16), Math.ceil(tw) + 22);
         const hw = (pw * scale) / 2;
         const hh = (ph * scale) / 2;
-        let px = clamp(sx, hw + 6, W - hw - 6);
-        let py = clamp(sy, topSafe + hh, botSafe - hh);
-        if (nsRect) {
-          if (px + hw + 4 > nsRect.l && px - hw - 4 < nsRect.r && py + hh + 4 > nsRect.t && py - hh - 4 < nsRect.b) {
-            py = py < (nsRect.t + nsRect.b) / 2 ? nsRect.t - hh - 5 : nsRect.b + hh + 5;
-            py = clamp(py, topSafe + hh, botSafe - hh);
+        const px = clamp(sx, hw + 6, W - hw - 6);
+        const minY = topSafe + hh, maxY = botSafe - hh;
+        const flyBlocked = function (yy) {
+          const lt = px - hw - 3, rt = px + hw + 3, tt = yy - hh - 3, bb = yy + hh + 3;
+          if (nsRect && rt > nsRect.l && lt < nsRect.r && bb > nsRect.t && tt < nsRect.b) return true;
+          for (let k = 0; k < placedFly.length; k++) {
+            const q = placedFly[k];
+            if (rt > q.l && lt < q.r && bb > q.t && tt < q.b) return true;
+          }
+          return false;
+        };
+        let py = clamp(sy, minY, maxY);
+        if (flyBlocked(py)) {
+          const dir = b.lane < 2 ? -1 : 1;                           // upper lanes hop up first, lower lanes hop down first
+          for (let d = 4; d <= (maxY - minY) + 4; d += 4) {
+            const up = py + dir * d, dn = py - dir * d;
+            if (up >= minY && up <= maxY && !flyBlocked(up)) { py = up; break; }
+            if (dn >= minY && dn <= maxY && !flyBlocked(dn)) { py = dn; break; }
           }
         }
+        placedFly.push({ l: px - hw - 3, r: px + hw + 3, t: py - hh - 3, b: py + hh + 3 });
         drawFlyBadge(px, py, pw, ph, scale, alpha, b, label, now);
       }
       ctx.globalAlpha = 1;
