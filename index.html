@@ -98,8 +98,8 @@
   }
 
   /* ---------- HUD ---------- */
-  /* v4.0: the HUD is a 2-row column — row 1 = score (left) + icon buttons (right), row 2 = full-width stat chips (BEST · COMBO · 🍖 coins · 🛡️ shield).
-     That keeps 5 icon buttons (🏆 ranking added) on one clean line even on 360px screens and gives the extra coin/shield chips room without touching the timer bar. */
+  /* v4.0.2: the HUD is a 2-row column — row 1 = score (left) + icon buttons (right), row 2 = stat chips (BEST · COMBO · 🛡️ shield when held).
+     That keeps 5 icon buttons (🏆 ranking added) on one clean line even on 360px screens without touching the timer bar. */
   .hud {
     position: absolute;
     top: calc(var(--safe-t) + 12px);
@@ -187,12 +187,7 @@
     background: rgba(112, 42, 10, 0.66);
   }
 
-  /* v4.0: snack coin counter chip + shield active badge */
-  .stat-chip.coin-chip {
-    background: rgba(88, 60, 4, 0.7);
-    box-shadow: inset 0 0 0 1px rgba(255, 212, 59, 0.55);
-  }
-
+  /* v4.0.2: shield active badge (only shown while a shield is held) */
   .stat-chip.shield-chip {
     background: rgba(18, 70, 140, 0.78);
     box-shadow: inset 0 0 0 1px rgba(116, 192, 252, 0.9), 0 0 8px rgba(116, 192, 252, 0.65);
@@ -1022,24 +1017,19 @@
     font-size: 11.5px;
   }
 
-  /* v4: snack-coin revive button (game over) — gold, sits right below the ad revive */
-  .ad-btn.coin-btn {
-    background: linear-gradient(180deg, #ffd43b, #f59e0b);
-    box-shadow: 0 5px 0 #b45309;
-    color: #4a2800;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-    margin-top: -2px;
+  /* v4.0.2: hidden state for the game-over revive buttons (ad revive ↔ revive-ticket swap) */
+  .ad-btn.hidden {
+    display: none;
   }
 
-  .ad-btn.coin-btn:active {
-    box-shadow: 0 1px 0 #b45309;
+  /* v4.0.2: revive-ticket (IAP) button — violet, shown on the 2nd game over once the 1-per-run ad revive is spent */
+  .ad-btn.iap-btn {
+    background: linear-gradient(180deg, #8b5cf6, #6d28d9);
+    box-shadow: 0 5px 0 #4c1d95;
   }
 
-  .ad-btn.coin-btn.used {
-    background: #e2e8f0;
-    box-shadow: 0 5px 0 #94a3b8;
-    color: #64748b;
-    text-shadow: none;
+  .ad-btn.iap-btn:active {
+    box-shadow: 0 1px 0 #4c1d95;
   }
 
   .rank-view-btn {
@@ -1860,7 +1850,7 @@
     #overOverlay .step-hit { margin-bottom: 5px; padding: 5px 10px; font-size: 11px; }
     #overOverlay .ad-btn { min-height: 40px; margin-bottom: 5px; font-size: 16px; box-shadow: 0 4px 0 #1b6b2e; }
     #overOverlay .ad-btn .mini-tag { font-size: 9.5px; }
-    #overOverlay .ad-btn.coin-btn { box-shadow: 0 4px 0 #b45309; }
+    #overOverlay .ad-btn.iap-btn { box-shadow: 0 4px 0 #4c1d95; }
     #overOverlay .rank-view-btn { min-height: 34px; margin-bottom: 5px; font-size: 15px; }
     #overOverlay .primary-btn { height: 40px; font-size: 18px; box-shadow: 0 4px 0 var(--accent-dark); }
     #overOverlay .secondary-btn { min-height: 35px; margin-top: 5px; font-size: 14px; }
@@ -2077,7 +2067,6 @@
     <div class="stat-row">
       <div class="stat-chip best-chip"><span class="stat-ico" aria-hidden="true">🏆</span><span data-i18n="bestPrefix">최고</span><span id="bestNum" class="stat-num">0</span><span class="stat-unit" data-i18n="unitFloor">층</span></div>
       <div class="stat-chip combo-chip"><span class="stat-ico" aria-hidden="true">🔥</span><span data-i18n="comboPrefix">콤보</span><span id="comboNum" class="stat-num">0</span></div>
-      <div id="coinChip" class="stat-chip coin-chip"><span class="stat-ico" aria-hidden="true">🍖</span><span data-i18n="coinLbl">간식</span><span id="coinNum" class="stat-num">0</span></div>
       <div id="shieldChip" class="stat-chip shield-chip hidden"><span class="stat-ico" aria-hidden="true">🛡️</span><span data-i18n="shieldLbl">방어막</span></div>
     </div>
   </div>
@@ -2144,7 +2133,7 @@
       </button>
       <div id="overStepInfo" class="step-hit"></div>
       <button id="reviveBtn" class="ad-btn" type="button">▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span></button>
-      <button id="coinReviveBtn" class="ad-btn coin-btn" type="button"></button>
+      <button id="iapReviveBtn" class="ad-btn iap-btn hidden" type="button"></button>
       <button id="rankFromOverBtn" class="rank-view-btn" type="button" data-i18n="rankFromOver">🏆 랭킹 보기</button>
       <button id="retryBtn" class="primary-btn" type="button" data-i18n="retryBtn">한 판 더!</button>
       <button id="shareCardBtn" class="secondary-btn" type="button" data-i18n="shareCardBtn">📤 카톡·친구에게 기록 자랑하기</button>
@@ -2386,23 +2375,23 @@
   const TAG_MAX = 18;
 
   /* ============================================================
-   * v4.0 — ITEMS (🛡️ shield / 🍖 snack coin) + TOP 10 ranking storage
+   * v4.0.2 — ITEMS (🛡️ shield only) + TOP 10 ranking storage
    * ============================================================ */
-  const LS_COINS = "ray_ad_stairs_coins";        // snack coin wallet (accumulates across runs)
   const LS_NICK = "ray_ad_stairs_nick";          // ranking nickname (max 10 chars)
   const LS_RANK = "ray_ad_stairs_rank";          // this device's weekly TOP 10 runs (JSON)
   const LS_CID = "ray_ad_stairs_cid";            // anonymous client id (Firebase rank entry key)
-  const COIN_REVIVE_COST = 15;                   // 🍖 snack coins for an instant revive
-  const COIN_CHANCE = 0.22;                      // coin spawn chance on an eligible stair
   const SHIELD_GAP_MIN = 8, SHIELD_GAP_MAX = 12; // guaranteed shield spacing (floors)
   const ITEM_MIN_FLOOR = 3;                      // floors 1~2 stay clean (tutorial stairs)
 
   /* IAP_HOOK_POINT — in-app purchase (Google Play .aab build)
-   * The snack-coin revive (coinRevive) and the coin wallet above are the free, ad-free path.
-   * Later paid packs (skins / revive tickets / coin bundles) hook in right here:
-   *   1) grantPaidRevivePack(): add coins, save with lsSet(LS_COINS, coins), call updateCoinUI(true).
-   *   2) applyPaidSkin(id): store the skin id in localStorage and read it in drawRay()/drawStair().
-   *   3) The purchase button (game-over sheet) -> Play Billing -> onPurchasesUpdated -> grantPaid*.()
+   * Revive flow (v4.0.2): 1st game over of a run -> rewarded ad revive (10s demo).
+   * 2nd game over of the same run -> #iapReviveBtn "부활권으로 이어하기" (5 tickets · ₩1,100 · $0.99).
+   * The ticket button is honest for now: it only announces "available after launch" and never grants a free revive.
+   * In the .aab build hook Play Billing right here:
+   *   1) iapReviveTap(): launchBillingFlow(revive_ticket_5) instead of the toast.
+   *   2) onPurchasesUpdated -> add the ticket count, consume/acknowledge the purchase.
+   *   3) On ticket use -> grantRevive() (the same path as the rewarded ad).
+   *   4) applyPaidSkin(id): store the skin id in localStorage and read it in drawRay()/drawStair().
    * Search for "IAP_HOOK_POINT" to find every swap spot.
    * ============================================================ */
 
@@ -2589,7 +2578,8 @@
       },
       watermark: CURRENT_SPONSOR.watermark.ko,
       reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
-      reviveUsed: "광고 이어하기 사용 완료",
+      iapReviveHtml: '🎟️ 부활권으로 이어하기 <span class="mini-tag">앱 출시 후 5장 1,100원 · $0.99</span>',
+      iapReviveSoon: "정식 앱 출시 후 Google Play 인앱결제로 구매할 수 있어요",
       retryBtn: "한 판 더!",
       shareCardBtn: "📤 카톡·친구에게 기록 자랑하기",
       copyChallengeBtn: "🔗 도전장 문구·링크 복사",
@@ -2692,9 +2682,8 @@
       tut2Desc: "<b>↺ 방향 전환</b> 버튼 — 계단이 반대쪽으로 꺾이면 방향 전환!",
       tut3Title: "광고판 & 레용이",
       tut3Desc: "10층마다 <b>레용이 응원 보너스</b>! 원하는 계단에 <b>내 광고</b>도 올릴 수 있어요.",
-      // v4.0 — items (shield / coin) & TOP 10 ranking
+      // v4.0.2 — items (shield only) & TOP 10 ranking
       rankAria: "TOP 10 랭킹 열기",
-      coinLbl: "간식",
       shieldLbl: "방어막",
       rankTitle: "🏆 TOP 10 랭킹",
       rankStatusLocal: "📱 로컬 기기 기록 · 주간 챌린지",
@@ -2717,14 +2706,9 @@
       rankWeekNoteOnline: "매주 월요일 리셋 · 전 세계 실시간 TOP 10",
       rankDefaultNick: "레이팬",
       rankFromOver: "🏆 랭킹 보기",
-      coinReviveMain: function (c) { return "🪙 " + c + "개로 이어하기"; },
-      coinReviveTag: function (c) { return "🍖 간식 코인 " + c + "개 사용"; },
-      coinReviveShort: function (c, have) { return "🍖 간식 코인 " + c + "개 필요 · 보유 " + have + "개"; },
-      coinReviveToast: "🍖 간식 파워! 코인 15개로 이어서 올라가요!",
       toastShieldGet: "🛡️ 실수 방어막 획득! 한 번은 실수를 막아줘요",
       toastShieldSave: "🛡️ 방어막 발동! 실수를 막았어요",
-      toastShieldStack: "🛡️ 이미 보유 중! 간식 +2로 바꿨어요",
-      toastCoin: function (n) { return "🍖 간식 +" + n; }
+      toastShieldStack: "🛡️ 이미 보유 중!",
     },
     en: {
       docTitle: "Ray's Ad Stairs",
@@ -2762,7 +2746,8 @@
       },
       watermark: CURRENT_SPONSOR.watermark.en,
       reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
-      reviveUsed: "Revive ad used",
+      iapReviveHtml: '🎟️ Continue with Revive Ticket <span class="mini-tag">5 for ₩1,100 · $0.99 after launch</span>',
+      iapReviveSoon: "Revive tickets will be available via Google Play in-app purchase after launch.",
       retryBtn: "Play Again!",
       shareCardBtn: "📤 Share Score & Challenge Friends",
       copyChallengeBtn: "🔗 Copy Challenge Link",
@@ -2865,9 +2850,8 @@
       tut2Desc: "Tap <b>↺ TURN</b> when the next stair switches sides!",
       tut3Title: "Billboards & Reyong",
       tut3Desc: "Reyong cheers every 10F with <b>bonus time</b>! Tap 'Ad' to own a <b>real billboard stair</b>.",
-      // v4.0 — items (shield / coin) & TOP 10 ranking
+      // v4.0.2 — items (shield only) & TOP 10 ranking
       rankAria: "Open TOP 10 ranking",
-      coinLbl: "SNACKS",
       shieldLbl: "SHIELD",
       rankTitle: "🏆 TOP 10 Ranking",
       rankStatusLocal: "📱 Local device records · Weekly challenge",
@@ -2890,14 +2874,9 @@
       rankWeekNoteOnline: "Resets every Monday · live global Top 10",
       rankDefaultNick: "RayFan",
       rankFromOver: "🏆 View Ranking",
-      coinReviveMain: function (c) { return "🪙 Revive with " + c + " coins"; },
-      coinReviveTag: function (c) { return "🍖 Use " + c + " snack coins"; },
-      coinReviveShort: function (c, have) { return "🍖 Need " + c + " snack coins · have " + have; },
-      coinReviveToast: "🍖 Snack power! Revived with 15 coins!",
       toastShieldGet: "🛡️ Shield acquired! Blocks one mistake",
       toastShieldSave: "🛡️ Shield saved you!",
-      toastShieldStack: "🛡️ Already holding one — converted to +2 snacks",
-      toastCoin: function (n) { return "🍖 Snack +" + n; }
+      toastShieldStack: "🛡️ Already holding one!",
     }
   };
 
@@ -3177,7 +3156,6 @@
       synth(midiFreq(84), t0 + 0.06, 0.12, "triangle", 0.07);
     } catch (e) {}
   }
-  function sfxCoinGet() { sfx(1040, 1320, 0.07, "square", 0.035); }
   function sfxShieldSave() {
     if (!audioCtx || muted) return;
     try {
@@ -3245,12 +3223,10 @@
   const msHead = document.getElementById("msHead");
   const msBonus = document.getElementById("msBonus");
   const msTag = document.getElementById("msTag");
-  /* v4.0 refs — item HUD, coin revive, ranking modal */
+  /* v4.0.2 refs — shield HUD, revive-ticket button, ranking modal */
   const rankBtn = document.getElementById("rankBtn");
-  const coinChip = document.getElementById("coinChip");
-  const coinNum = document.getElementById("coinNum");
   const shieldChip = document.getElementById("shieldChip");
-  const coinReviveBtn = document.getElementById("coinReviveBtn");
+  const iapReviveBtn = document.getElementById("iapReviveBtn");
   const rankFromOverBtn = document.getElementById("rankFromOverBtn");
   const rankModal = document.getElementById("rankModal");
   const rankStatus = document.getElementById("rankStatus");
@@ -3263,10 +3239,9 @@
   const rankWeekNote = document.getElementById("rankWeekNote");
   const closeRankBtn = document.getElementById("closeRankBtn");
 
-  /* v4.0 — item + ranking state (coins / nick / weekly board are read lazily; boot never writes storage) */
-  let coins = Math.max(0, parseInt(lsGet(LS_COINS, "0"), 10) || 0);
+  /* v4.0.2 — item + ranking state (nick / weekly board are read lazily; boot never writes storage) */
   let shieldHeld = false;
-  let itemPlan = {};               // floor -> "shield" | "coin" (per run)
+  let itemPlan = {};               // floor -> "shield" (per run)
   let rankOpen = false;
   let localRank = loadLocalRank();
   let rankOnline = null;           // entries from Firebase (only when FIREBASE_DB_URL is set)
@@ -3337,8 +3312,7 @@
     applyAdSaveMsg();
     updateTutorialUI();
     if (msOn) renderMilestoneSlide(msFloor);
-    // v4.0
-    updateCoinUI(false);
+    // v4.0.2
     updateShieldUI();
     if (rankNickMsg.textContent) rankNickMsg.textContent = S.rankNickSaved;
     renderRankModal();
@@ -3567,17 +3541,15 @@
   }
 
   /* ============================================================
-   * 5c. v4.0 — stair item spawn plan (🛡️ shield / 🍖 coin)
+   * 5c. v4.0.2 — stair item spawn plan (🛡️ shield only)
    *  - floors 1-2 never carry an item (tutorial stairs)
    *  - landmark floors (10/20/30/50/100F) stay clean (marquee + floor badge keep that spot)
-   *  - shield: guaranteed every 8-12 floors, coin: 22% per eligible floor
-   *  - one item per stair, so two items can never overlap
+   *  - shield: guaranteed every 8-12 floors — the only stair item left (snack coins & rocket removed)
    * ============================================================ */
-  /* next item floor: f + a random gap in [minG, maxG]; landmark floors (whose marquee badge owns the spot) and
-     floors already taken by the other item line are skipped by shifting ±1..±D while staying inside [minG, maxG],
-     so the real spacing is always guaranteed to sit inside that range. */
-  function nextGapFloor(f, minG, maxG, blocked) {
-    const bad = function (x) { return LANDMARKS.indexOf(x) >= 0 || !!(blocked && blocked[x]); };
+  /* next shield floor: f + a random gap in [minG, maxG]; landmark floors (whose marquee badge owns the spot) are
+     skipped by shifting ±1..±D while staying inside [minG, maxG], so the real spacing always sits inside that range. */
+  function nextGapFloor(f, minG, maxG) {
+    const bad = function (x) { return LANDMARKS.indexOf(x) >= 0; };
     const gap = minG + Math.floor(Math.random() * (maxG - minG + 1));
     if (!bad(f + gap)) return f + gap;
     for (let d = 1; d <= maxG - minG + 1; d++) {
@@ -3588,26 +3560,19 @@
   }
   function resetItemPlan() {
     itemPlan = {};
-    // 1) shield line: guaranteed every 8-12 floors
+    // shield line: guaranteed every 8-12 floors
     let f = 0;
     for (let n = 0; n < 500; n++) {
-      const nf = nextGapFloor(f, SHIELD_GAP_MIN, SHIELD_GAP_MAX, null);
+      const nf = nextGapFloor(f, SHIELD_GAP_MIN, SHIELD_GAP_MAX);
       if (nf > 1200) break;
       itemPlan[nf] = "shield";
       f = nf;
-    }
-    // 2) coins: 22% on every remaining eligible floor (pre-rolled for the first 600 floors)
-    for (let fl = ITEM_MIN_FLOOR; fl <= 600; fl++) {
-      if (LANDMARKS.indexOf(fl) >= 0 || itemPlan[fl]) continue;
-      if (Math.random() < COIN_CHANCE) itemPlan[fl] = "coin";
     }
   }
   function itemTypeForFloor(f) {
     if (f < ITEM_MIN_FLOOR) return null;
     if (LANDMARKS.indexOf(f) >= 0) return null;
-    if (itemPlan[f]) return itemPlan[f];
-    if (f > 600 && Math.random() < COIN_CHANCE) { itemPlan[f] = "coin"; return "coin"; } // far beyond the planned board: coins keep rolling
-    return null;
+    return itemPlan[f] || null;
   }
   function makeItemForFloor(f) {
     const t = itemTypeForFloor(f);
@@ -3618,12 +3583,12 @@
    * 6. Helpers: toast, particles, floats, rings
    * ============================================================ */
   let toastSpec = null; // what the currently visible toast is about, so a KR/EN toggle can re-word it
-  function showToast(text, spec) {
+  function showToast(text, spec, ms) {
     adToast.textContent = text;
     toastSpec = spec || null;
     adToast.classList.add("show");
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { adToast.classList.remove("show"); toastSpec = null; }, 1500);
+    toastTimer = setTimeout(function () { adToast.classList.remove("show"); toastSpec = null; }, ms || 1500);
   }
   function hideToast() {
     adToast.classList.remove("show");
@@ -3650,8 +3615,7 @@
     else if (toastSpec.kind === "shieldGet") txt = S.toastShieldGet;
     else if (toastSpec.kind === "shieldSave") txt = S.toastShieldSave;
     else if (toastSpec.kind === "shieldStack") txt = S.toastShieldStack;
-    else if (toastSpec.kind === "coin") txt = S.toastCoin(toastSpec.n);
-    else if (toastSpec.kind === "coinRevive") txt = S.coinReviveToast;
+    else if (toastSpec.kind === "iapSoon") txt = S.iapReviveSoon;
     adToast.textContent = txt;
   }
 
@@ -4555,26 +4519,23 @@
       drawSprite(IMG.reyong, AR.reyong, rx, sy + 9 + bob, rh, dir);
     }
 
-    // v4.0: pickup item sitting on this stair's deck (🛡️ shield / 🍖 coin)
+    // v4.0.2: pickup item sitting on this stair's deck (🛡️ shield only)
     if (s.item && !s.item.taken) drawStairItem(s, sx, sy, now);
   }
 
-  /* v4.0 — draw a small cute item badge sitting right on the middle of the stair deck.
+  /* v4.0.2 — draw the 🛡️ shield badge sitting right on the middle of the stair deck.
      The deck centre is the one spot no other element uses: the floor tag owns a top corner, the next-stair pointer
      floats above, Reyong stands beside the stair, and the stair above is offset sideways far enough (>= half a stair)
      that it never paints over the badge. */
   function drawStairItem(s, sx, sy, now) {
-    const it = s.item;
     const bob = Math.sin(now * 4.4 + s.floor * 1.9) * 2.0;
     const r = 13;
     const ix = sx;
     const iy = sy - 6 + bob;
-    const isShield = it.type === "shield";
-    const ring = isShield ? "#1c7ed6" : "#e8590c";
     ctx.save();
-    // soft halo so the item pops against any billboard colour
+    // soft halo so the badge pops against any billboard colour
     const g = ctx.createRadialGradient(ix, iy, 2, ix, iy, r + 11);
-    g.addColorStop(0, isShield ? "rgba(116,192,252,0.88)" : "rgba(255,224,102,0.9)");
+    g.addColorStop(0, "rgba(116,192,252,0.88)");
     g.addColorStop(1, "rgba(255,255,255,0)");
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -4586,7 +4547,7 @@
     ctx.arc(ix, iy, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.lineWidth = 2.4;
-    ctx.strokeStyle = ring;
+    ctx.strokeStyle = "#1c7ed6";
     ctx.beginPath();
     ctx.arc(ix, iy, r, 0, Math.PI * 2);
     ctx.stroke();
@@ -4595,7 +4556,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#111827";
-    ctx.fillText(isShield ? "🛡️" : "🍖", ix, iy + 1.5);
+    ctx.fillText("🛡️", ix, iy + 1.5);
     ctx.restore();
   }
 
@@ -4681,23 +4642,18 @@
 
   function updateReviveBtn() {
     const S = L10N[lang];
+    // v4.0.2: 1st game over of a run -> rewarded ad revive; after the 1-per-run ad revive is spent -> revive-ticket (IAP) button only
     if (reviveUsed) {
       reviveBtn.disabled = true;
-      reviveBtn.classList.add("used");
-      reviveBtn.innerHTML = S.reviveUsed;
+      reviveBtn.classList.add("used", "hidden");
+      reviveBtn.innerHTML = S.reviveBtnHtml;
+      iapReviveBtn.classList.remove("hidden");
+      iapReviveBtn.innerHTML = S.iapReviveHtml;
     } else {
       reviveBtn.disabled = false;
-      reviveBtn.classList.remove("used");
+      reviveBtn.classList.remove("used", "hidden");
       reviveBtn.innerHTML = S.reviveBtnHtml;
-    }
-    // v4.0: 🍖 snack-coin revive — enabled only while the wallet can pay the COIN_REVIVE_COST price (15)
-    if (coinReviveBtn) {
-      const can = coins >= COIN_REVIVE_COST;
-      coinReviveBtn.disabled = !can;
-      coinReviveBtn.classList.toggle("used", !can);
-      coinReviveBtn.innerHTML = can
-        ? S.coinReviveMain(COIN_REVIVE_COST) + ' <span class="mini-tag">' + S.coinReviveTag(COIN_REVIVE_COST) + '</span>'
-        : S.coinReviveShort(COIN_REVIVE_COST, coins);
+      iapReviveBtn.classList.add("hidden");
     }
   }
 
@@ -4726,9 +4682,8 @@
     landFlashT = 0;
     hideMilestoneSlide();
     reviveUsed = false;
-    shieldHeld = false;       // v4.0: items reset every run (the 🍖 coin wallet persists)
+    shieldHeld = false;       // v4.0.2: the shield resets every run
     updateShieldUI();
-    updateCoinUI(false);
     runAds = [];
     newBest = false;
     zoneShown = {};
@@ -4915,55 +4870,34 @@
       }
     }
 
-    // v4.0: the item sitting on this stair (🛡️ shield / 🍖 coin) — its toast is the last message shown
+    // v4.0.2: the 🛡️ shield sitting on this stair — its toast is the last message shown
     collectItem(nextStair);
   }
 
   /* ============================================================
-   * 9b. v4.0 — items: HUD helpers + pickup effects
+   * 9b. v4.0.2 — items: HUD helper + pickup effects (🛡️ shield only)
    * ============================================================ */
-  function updateCoinUI(pop) {
-    coinNum.textContent = String(coins);
-    if (pop) {
-      coinChip.classList.remove("pop");
-      void coinChip.offsetWidth;
-      coinChip.classList.add("pop");
-    }
-  }
   function updateShieldUI() {
     shieldChip.classList.toggle("hidden", !shieldHeld);
-  }
-  function addCoins(n, st) {
-    coins = Math.max(0, coins + n);
-    lsSet(LS_COINS, coins);
-    updateCoinUI(true);
-    if (st) addFloat(st.x, st.y - 46, "+" + n + " 🍖", "#ffe066", 16, "coin", 0.75, 28);
   }
   function collectItem(st) {
     const it = st.item;
     if (!it || it.taken) return;
     it.taken = true;
+    if (it.type !== "shield") return;
     const S = L10N[lang];
-    if (it.type === "shield") {
-      if (!shieldHeld) {
-        shieldHeld = true;
-        updateShieldUI();
-        gaEvent("item_pickup", { item_type: "shield", floor: st.floor });
-        spawnStars(st.x, st.y - 18, 10);
-        addRing(st.x, st.y - 12, "#74c0fc");
-        addFloat(st.x, st.y - 46, "🛡️", "#74c0fc", 20, "shieldGet", 0.8, 26);
-        sfxItemGet();
-        showToast(S.toastShieldGet, { kind: "shieldGet", f: st.floor });
-      } else {
-        // already holding one (max 1) — convert the spare shield into snacks
-        addCoins(2, st);
-        showToast(S.toastShieldStack, { kind: "shieldStack", f: st.floor });
-      }
-    } else if (it.type === "coin") {
-      const gain = combo >= 10 ? 2 : 1; // combo 10+ doubles the snack
-      addCoins(gain, st);
-      gaEvent("item_pickup", { item_type: "coin", floor: st.floor, amount: gain });
-      sfxCoinGet();
+    if (!shieldHeld) {
+      shieldHeld = true;
+      updateShieldUI();
+      gaEvent("item_pickup", { item_type: "shield", floor: st.floor });
+      spawnStars(st.x, st.y - 18, 10);
+      addRing(st.x, st.y - 12, "#74c0fc");
+      addFloat(st.x, st.y - 46, "🛡️", "#74c0fc", 20, "shieldGet", 0.8, 26);
+      sfxItemGet();
+      showToast(S.toastShieldGet, { kind: "shieldGet", f: st.floor });
+    } else {
+      // already holding one (max 1) — the spare shield is simply dropped (no snack conversion)
+      showToast(S.toastShieldStack, { kind: "shieldStack", f: st.floor });
     }
   }
 
@@ -5026,7 +4960,7 @@
     sfxUi();
   }
 
-  function applyRevive(fromCoin) {
+  function applyRevive() {
     state = "playing";
     adModal.classList.add("hidden");
     overOverlay.classList.add("hidden");
@@ -5039,12 +4973,12 @@
     const cur = stairs[playerStep] || { x: 0, y: 0 };
     const aboveR = stairs[playerStep + 1];
     const sideR = aboveR && aboveR.dir === 1 ? -1 : 1;
-    addFloat(cur.x + sideR * (stairW() / 2 + 30), cur.y - 40, L10N[lang].floatRevive, "#69db7c", 17, fromCoin ? "reviveCoin" : "revive", 0.95, 30);
+    addFloat(cur.x + sideR * (stairW() / 2 + 30), cur.y - 40, L10N[lang].floatRevive, "#69db7c", 17, "revive", 0.95, 30);
     spawnStars(cur.x, cur.y - 24, 16);
     addRing(cur.x, cur.y - 8, "#69db7c");
     sfxRevive();
     sfxAdReward();
-    showToast(fromCoin ? L10N[lang].coinReviveToast : L10N[lang].toastRevive, { kind: fromCoin ? "coinRevive" : "revive" });
+    showToast(L10N[lang].toastRevive, { kind: "revive" });
     updateReviveBtn();
     updateGuideUI();
     startMusic();
@@ -5055,18 +4989,18 @@
     // ADMOB_HOOK_POINT (reward): call grantRevive() from AdMob's onUserEarnedReward callback in the .aab build.
     adOpen = false;
     reviveUsed = true;
-    applyRevive(false);
+    applyRevive();
   }
 
-  /* v4.0 — 🍖 snack-coin revive: spend COIN_REVIVE_COST (15) coins to continue instantly, no ad needed */
-  function coinRevive() {
+  /* v4.0.2 — 🎟️ revive-ticket button (shown on the 2nd game over once the 1-per-run ad revive is spent).
+     Honest placeholder: no fake purchase and no free revive — it only tells the player tickets arrive with the Play release. */
+  function iapReviveTap() {
     if (state !== "over") return;
-    if (coins < COIN_REVIVE_COST) return;
-    coins -= COIN_REVIVE_COST;
-    lsSet(LS_COINS, coins);
-    updateCoinUI(true);
-    gaEvent("coin_revive", { floor: score, cost: COIN_REVIVE_COST });
-    applyRevive(true);
+    // IAP_HOOK_POINT (revive ticket): in the Google Play .aab build replace the toast below with Play Billing:
+    //   launchBillingFlow(revive_ticket_5: 5 tickets · ₩1,100 · $0.99) -> onPurchasesUpdated -> consume -> grantRevive();
+    if (typeof gaEvent === "function") gaEvent("iap_revive_tap", { lang: lang, product: "revive_ticket_5" });
+    showToast(L10N[lang].iapReviveSoon, { kind: "iapSoon" }, 2400);
+    sfxUi();
   }
 
   /* ============================================================
@@ -6140,7 +6074,7 @@
   copyChallengeBtn.addEventListener("click", copyChallengeLink);
   adSkipBtn.addEventListener("click", cancelAd);
 
-  // v4.0: 🏆 TOP 10 ranking modal + 🍖 snack-coin revive
+  // v4.0.2: 🏆 TOP 10 ranking modal + 🎟️ revive-ticket (IAP) button
   rankBtn.addEventListener("click", openRank);
   rankFromOverBtn.addEventListener("click", openRank);
   closeRankBtn.addEventListener("click", closeRank);
@@ -6149,7 +6083,7 @@
   rankNickInput.addEventListener("keydown", function (e) {
     if (e.code === "Enter") { e.preventDefault(); saveNick(); rankNickInput.blur(); }
   });
-  coinReviveBtn.addEventListener("click", coinRevive);
+  iapReviveBtn.addEventListener("click", iapReviveTap);
 
   // v3: game-over sponsor banner → GA4 sponsor_banner_click + open the sponsor board modal
   const sponsorBanner = document.getElementById("sponsorBanner");
