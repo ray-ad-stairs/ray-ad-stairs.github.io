@@ -23,7 +23,7 @@ A casual mini-game where you climb infinite billboard stairs with **Ray** (a 3-y
 | `.nojekyll` | GitHub Pages에서 Jekyll 처리 없이 그대로 서빙 |
 | `live-config.json` | **v4.2.0 실시간 설정** — 앱 심사 없이 광고 계단·공지·밸런스·업데이트 안내를 바꾸는 JSON 데이터 |
 | `LIVE-CONFIG.md` | 실시간 설정 사용법 (1분 반영 절차 · 즉시 반영 범위 vs 새 `.aab` 필요 범위) |
-| `tools/verify-live-config.py` | 브라우저 검증 스크립트 (136체크: 기본값·오버라이드·XSS·클랩핑·타임아웃·캐시·게이트·안드로이드 번들·미니앱) |
+| `tools/verify-live-config.py` | 브라우저 검증 스크립트 (139체크: 기본값·오버라이드·XSS·클랩핑·타임아웃·캐시·게이트·안드로이드 번들·미니앱) |
 | `README.md` | 이 문서 |
 
 - `localStorage` 키: `ray_stairs_best`, `ray_stairs_muted`, `ray_stairs_custom_ad_floor`, `ray_stairs_custom_ad_text`, `ray_stairs_custom_ad_color`, `ray_stairs_custom_ad_tag`, `ray_ad_stairs_*` (랭킹), `ray_live_config_v1` (실시간 설정 마지막 성공본) · `ray_live_notice_seen` · `ray_live_update_seen`

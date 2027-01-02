@@ -100,7 +100,7 @@
 ```bash
 # 1) JSON 문법
 python3 -c "import json;json.load(open('projects/ray-ad-stairs-web/live-config.json'));print('json ok')"
-# 2) 실제 브라우저 검증 (136개 체크: 기본값·오버라이드·XSS·클램핑·타임아웃·캐시·업데이트/점검 게이트·안드로이드 번들·미니앱)
+# 2) 실제 브라우저 검증 (139개 체크: 기본값·오버라이드·XSS·클램핑·타임아웃·캐시·업데이트/점검 게이트·안드로이드 번들·미니앱)
 PLAYWRIGHT_BROWSERS_PATH=<브라우저경로> python3 projects/ray-ad-stairs-web/tools/verify-live-config.py
 ```
 

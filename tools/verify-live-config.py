@@ -297,14 +297,28 @@ def run(args):
             check("3 --live-notice-h matches bar height", page.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--live-notice-h').trim()") == f"{h}px", (h, page.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--live-notice-h').trim()")))
             hud_top = page.evaluate("() => document.querySelector('.hud').getBoundingClientRect().top")
             check("3 HUD shifted below notice bar", hud_top >= h + 10, (hud_top, h))
-            if args.shots:
-                SHOTS_DIR.mkdir(parents=True, exist_ok=True)
-                page.screenshot(path=str(SHOTS_DIR / "ray-live-01-notice-ready.png"))
             skip_tutorial(page)
             page.wait_for_timeout(200)
             check("3 notice still visible on ready after tutorial closed", page.locator("#liveNotice").is_visible())
+            box = page.evaluate("() => { const n = document.getElementById('liveNotice').getBoundingClientRect(); const s = document.querySelector('#startOverlay .sheet').getBoundingClientRect(); const hd = document.querySelector('.hud').getBoundingClientRect(); return { nb: n.bottom, st: s.top, ht: hd.top, sb: s.bottom, vh: innerHeight }; }")
+            check("3 start sheet does not overlap the notice bar (390x844)", box["st"] >= box["nb"] - 1, box)
+            check("3 HUD does not overlap the notice bar", box["ht"] >= box["nb"] - 1, box)
             if args.shots:
-                page.screenshot(path=str(SHOTS_DIR / "ray-live-02-notice-start.png"))
+                SHOTS_DIR.mkdir(parents=True, exist_ok=True)
+                page.screenshot(path=str(SHOTS_DIR / "ray-live-01-notice-start.png"))
+            # small phone 375x667 with the notice on
+            page.set_viewport_size({"width": 375, "height": 667})
+            page.wait_for_timeout(300)
+            page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+            page.wait_for_timeout(200)
+            box2 = page.evaluate("() => { const n = document.getElementById('liveNotice').getBoundingClientRect(); const s = document.querySelector('#startOverlay .sheet').getBoundingClientRect(); const hd = document.querySelector('.hud').getBoundingClientRect(); return { nb: n.bottom, st: s.top, ht: hd.top, sb: s.bottom, vh: innerHeight, sw: document.documentElement.scrollWidth, iw: innerWidth }; }")
+            check("3 375x667: start sheet below notice, HUD below notice, no horizontal overflow", box2["st"] >= box2["nb"] - 1 and box2["ht"] >= box2["nb"] - 1 and box2["sw"] <= box2["iw"], box2)
+            if args.shots:
+                page.screenshot(path=str(SHOTS_DIR / "ray-live-02-notice-375x667.png"))
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(250)
+            page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+            page.wait_for_timeout(150)
             # board list overrides
             page.locator("#boardBtn").click()
             page.wait_for_timeout(250)
