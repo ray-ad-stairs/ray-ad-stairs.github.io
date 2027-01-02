@@ -102,7 +102,7 @@
      That keeps 5 icon buttons (🏆 ranking added) on one clean line even on 360px screens without touching the timer bar. */
   .hud {
     position: absolute;
-    top: calc(var(--safe-t) + 12px);
+    top: calc(var(--safe-t) + 12px + var(--live-notice-h, 0px)); /* v4.2.0: shifts down while the live notice bar is shown */
     left: 14px;
     right: 14px;
     display: flex;
@@ -428,7 +428,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 98px);
+    padding: calc(var(--safe-t) + 14px + var(--live-notice-h, 0px)) 16px calc(var(--safe-b) + 98px);
     z-index: 8;
     background: rgba(16, 30, 58, 0.18);
     pointer-events: auto;
@@ -2052,6 +2052,132 @@
     .ms-slide .ms-bonus { font-size: 12px; }
     .ms-slide .ms-tag { font-size: 10.5px; }
   }
+
+  /* ---------- v4.2.0: live notice bar (remote live-config.json — top strip, hidden while playing) ---------- */
+  .live-notice {
+    position: absolute;
+    top: var(--safe-t);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 5px 6px 5px 12px;
+    background: linear-gradient(90deg, #ffe066 0%, #ffd43b 55%, #ffc078 100%);
+    color: #4a3200;
+    font-family: var(--pre);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    box-shadow: 0 3px 10px rgba(10, 18, 40, 0.28);
+  }
+
+  .live-notice.hidden { display: none; }
+
+  .live-notice-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  .live-notice-link {
+    flex: 0 0 auto;
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(74, 50, 0, 0.88);
+    color: #ffe066;
+    font-family: var(--pre);
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .live-notice-link.hidden { display: none; }
+
+  .live-notice-close {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(74, 50, 0, 0.12);
+    color: #4a3200;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .live-notice-close.hidden { display: none; }
+
+  /* ---------- v4.2.0: live gate — update prompt / maintenance (full-screen dialog from remote config) ---------- */
+  .live-gate {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: calc(var(--safe-t) + 20px) 20px calc(var(--safe-b) + 20px);
+    background: rgba(8, 16, 36, 0.72);
+  }
+
+  .live-gate.hidden { display: none; }
+
+  .live-gate-card {
+    width: 100%;
+    max-width: 360px;
+    padding: 22px 20px 20px;
+    border-radius: 24px;
+    background: #ffffff;
+    color: var(--ink);
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  }
+
+  .live-gate-emoji { font-size: 44px; line-height: 1; margin-bottom: 6px; }
+
+  .live-gate-title {
+    margin: 0 0 8px;
+    font-family: var(--jua);
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  .live-gate-msg {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    white-space: pre-line;
+    word-break: break-word;
+  }
+
+  .live-gate .primary-btn,
+  .live-gate .secondary-btn { width: 100%; margin-top: 8px; }
+
+  .live-gate .secondary-btn.hidden { display: none; }
+
+  /* ---------- v4.2.0: ad stair visit link in the board list (only when the remote config gives a url) ---------- */
+  .tier-row .tier-go {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 10px;
+    background: #1d4ed8;
+    color: #ffffff;
+    font-family: var(--pre);
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -2327,6 +2453,31 @@
       </div>
     </div>
   </div>
+
+  <!-- v4.2.0 live notice bar — text / color / period come from live-config.json (hidden by default) -->
+  <div id="liveNotice" class="live-notice hidden" role="status" aria-live="polite">
+    <span id="liveNoticeText" class="live-notice-text"></span>
+    <button id="liveNoticeLink" class="live-notice-link hidden" type="button" data-i18n="liveNoticeOpen">보기</button>
+    <button id="liveNoticeClose" class="live-notice-close" type="button" aria-label="공지 닫기" data-i18n-aria="liveNoticeCloseAria">✕</button>
+  </div>
+
+  <!-- v4.2.0 live gates — update prompt (latestVersion / forceUpdate / updateMessage) + maintenance notice -->
+  <div id="liveUpdateGate" class="live-gate hidden" role="dialog" aria-modal="true" aria-labelledby="liveUpdateTitle">
+    <div class="live-gate-card">
+      <div class="live-gate-emoji" aria-hidden="true">🚀</div>
+      <h2 id="liveUpdateTitle" class="live-gate-title" data-i18n="liveUpdateTitle">새 버전이 나왔어요!</h2>
+      <p id="liveUpdateMsg" class="live-gate-msg" data-i18n="liveUpdateMsg">업데이트하면 새 광고와 이벤트가 바로 적용돼요.</p>
+      <button id="liveUpdateBtn" class="primary-btn" type="button" data-i18n="liveUpdateBtn">업데이트</button>
+      <button id="liveUpdateLater" class="secondary-btn" type="button" data-i18n="liveUpdateLater">나중에</button>
+    </div>
+  </div>
+  <div id="liveMaintGate" class="live-gate hidden" role="dialog" aria-modal="true" aria-labelledby="liveMaintTitle">
+    <div class="live-gate-card">
+      <div class="live-gate-emoji" aria-hidden="true">🛠️</div>
+      <h2 id="liveMaintTitle" class="live-gate-title" data-i18n="liveMaintTitle">잠시 점검 중이에요</h2>
+      <p id="liveMaintMsg" class="live-gate-msg" data-i18n="liveMaintMsg">곧 다시 열어요. 조금만 기다려 주세요!</p>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -2369,7 +2520,7 @@
    *   3) cancelAd():       call it from onUserClosed / load-failed (no reward).
    * Search for "ADMOB_HOOK_POINT" to find the exact swap spots.
    * ============================================================ */
-  const AD_DEMO_DURATION = 10; // seconds — demo rewarded-ad countdown
+  let AD_DEMO_DURATION = 10; // seconds — demo rewarded-ad countdown (v4.2.0: live-config.json balance.adDemoDuration, clamped 5..30)
 
   /* ============================================================
    * 0. Storage (key-by-key; boot only READS, never writes)
@@ -2392,8 +2543,8 @@
   const LS_CID = "ray_ad_stairs_cid";            // anonymous client id (Firebase rank entry key)
   const LS_CC = "ray_ad_stairs_cc";             // v4.1.3 detected country { cc, ts } — 24h cache
   const SS_CC_TRIED = "ray_ad_stairs_cc_tried";  // v4.1.3 once-per-session geo lookup guard
-  const SHIELD_GAP_MIN = 8, SHIELD_GAP_MAX = 12; // guaranteed shield spacing (floors)
-  const ITEM_MIN_FLOOR = 3;                      // floors 1~2 stay clean (tutorial stairs)
+  let SHIELD_GAP_MIN = 8, SHIELD_GAP_MAX = 12; // guaranteed shield spacing (floors) — v4.2.0: live-config.json balance.shieldGapMin/Max (clamped 4..24 / 4..30)
+  let ITEM_MIN_FLOOR = 3;                      // floors 1~2 stay clean (tutorial stairs) — v4.2.0: live-config.json balance.itemMinFloor (clamped 1..10)
 
   /* IAP_HOOK_POINT — in-app purchase (Google Play .aab build)
    * Revive flow (v4.0.2): 1st game over of a run -> rewarded ad revive (10s demo).
@@ -2592,7 +2743,11 @@
       },
       watermark: CURRENT_SPONSOR.watermark.ko,
       reviveBtnHtml: '▶ 광고 보고 이어하기 <span class="mini-tag">1회 한정 · 체험</span>',
+      reviveLabel: "▶ 광고 보고 이어하기",
+      reviveTag: "1회 한정 · 체험",
       iapReviveHtml: '🎟️ 부활권으로 이어하기 <span class="mini-tag">앱 출시 후 5장 1,100원 · $0.99</span>',
+      iapReviveLabel: "🎟️ 부활권으로 이어하기",
+      iapReviveTag: "앱 출시 후 5장 1,100원 · $0.99",
       iapReviveSoon: "정식 앱 출시 후 Google Play 인앱결제로 구매할 수 있어요",
       retryBtn: "한 판 더!",
       shareCardBtn: "📤 카톡·친구에게 기록 자랑하기",
@@ -2717,6 +2872,15 @@
       rankEmpty: "아직 기록이 없어요. 첫 판을 올려 TOP 1에 도전해 보세요!",
       rankMe: "나",
       rankFlagUnknown: "국가 정보 없음",
+      liveNoticeOpen: "보기",
+      liveNoticeCloseAria: "공지 닫기",
+      liveUpdateTitle: "새 버전이 나왔어요!",
+      liveUpdateMsg: "업데이트하면 새 광고와 이벤트가 바로 적용돼요.",
+      liveUpdateBtn: "업데이트",
+      liveUpdateLater: "나중에",
+      liveMaintTitle: "잠시 점검 중이에요",
+      liveMaintMsg: "곧 다시 열어요. 조금만 기다려 주세요!",
+      liveVisit: "↗ 보기",
       rankWeekNoteLocal: "매주 월요일 리셋 · 이 기기의 TOP 10 기록",
       rankWeekNoteOnline: "매주 월요일 리셋 · 전 세계 실시간 TOP 10",
       rankDefaultNick: "레이팬",
@@ -2761,7 +2925,11 @@
       },
       watermark: CURRENT_SPONSOR.watermark.en,
       reviveBtnHtml: '▶ Watch Ad to Continue <span class="mini-tag">1 per run · Demo</span>',
+      reviveLabel: "▶ Watch Ad to Continue",
+      reviveTag: "1 per run · Demo",
       iapReviveHtml: '🎟️ Continue with Revive Ticket <span class="mini-tag">5 for ₩1,100 · $0.99 after launch</span>',
+      iapReviveLabel: "🎟️ Continue with Revive Ticket",
+      iapReviveTag: "5 for ₩1,100 · $0.99 after launch",
       iapReviveSoon: "Revive tickets will be available via Google Play in-app purchase after launch.",
       retryBtn: "Play Again!",
       shareCardBtn: "📤 Share Score & Challenge Friends",
@@ -2886,6 +3054,15 @@
       rankEmpty: "No records yet — play a run to claim #1!",
       rankMe: "ME",
       rankFlagUnknown: "Country not recorded",
+      liveNoticeOpen: "View",
+      liveNoticeCloseAria: "Dismiss notice",
+      liveUpdateTitle: "A new version is out!",
+      liveUpdateMsg: "Update to get the latest ads and events right away.",
+      liveUpdateBtn: "Update",
+      liveUpdateLater: "Later",
+      liveMaintTitle: "Quick maintenance",
+      liveMaintMsg: "We'll be back right away. Thanks for waiting!",
+      liveVisit: "↗ Visit",
       rankWeekNoteLocal: "Resets every Monday · Top 10 runs on this device",
       rankWeekNoteOnline: "Resets every Monday · live global Top 10",
       rankDefaultNick: "RayFan",
@@ -2959,11 +3136,12 @@
   let customAd = readCustomAd();
 
   function defaultAdForFloor(floor) {
-    for (let i = 0; i < DEFAULT_AD_DEFS.length; i++) {
-      const d = DEFAULT_AD_DEFS[i];
+    const defs = LIVE_AD_DEFS || DEFAULT_AD_DEFS; // v4.2.0: built-in defaults + live-config.json adStairs.overrides
+    for (let i = 0; i < defs.length; i++) {
+      const d = defs[i];
       if (d.floor === floor) {
         const row = d[lang] || d.ko;
-        return { floor: d.floor, text: row[0], color: d.color, fg: d.fg, tier: row[1], price: row[2], empty: !!d.empty, custom: false, icon: d.icon || "" };
+        return { floor: d.floor, text: row[0], color: d.color, fg: d.fg, tier: row[1], price: row[2], empty: !!d.empty, custom: false, icon: d.icon || "", url: d.url || "" };
       }
     }
     return null;
@@ -2980,12 +3158,668 @@
       return { floor: floor, text: S.slotText(floor), color: "#f8fafc", fg: "#334155", tier: S.slotTier, price: S.slotPrice, empty: true, custom: false, icon: "" };
     }
     if (floor > 0 && floor % 7 === 0) {
-      const pool = ROTATING_POOL[lang] || ROTATING_POOL.ko;
+      const livePool = LIVE_ROTATING && (LIVE_ROTATING[lang] || LIVE_ROTATING.ko);
+      const pool = livePool || ROTATING_POOL[lang] || ROTATING_POOL.ko;
       const p = pool[Math.floor(floor / 7) % pool.length];
       return { floor: floor, text: p.text, color: p.color, fg: p.fg, tier: S.rotTier, price: S.rotPrice, custom: false, icon: p.icon || "" };
     }
     return null;
   }
+
+  /* ============================================================
+   * 1c. v4.2.0 — LIVE CONFIG (remote JSON DATA only · no app review needed)
+   * ------------------------------------------------------------
+   * Source file: https://ray-ad-stairs.github.io/live-config.json  (same repo as this page)
+   *   - DATA ONLY: the game never downloads or evaluates remote code (Google Play policy).
+   *     Every value is validated + clamped below before it can touch the game.
+   *   - 2.5s timeout · last-known-good copy in localStorage · built-in defaults if anything fails
+   *     (no config / offline / bad JSON / old schema → the game behaves exactly like before).
+   *   - All copy is rendered with textContent (never innerHTML); URLs must be https://
+   *   - Android .aab bundle (window.RayAndroid) ignores checkout / outbound links
+   *     (Play billing + external-link policy) — ad copy, notice, balance and the update gate still apply.
+   *   - Balances: shieldGapMin/Max 4..24 / 4..30, itemMinFloor 1..10, adDemoDuration 5..30 (seconds).
+   * ============================================================ */
+  const APP_VERSION = "4.2.0";                        // web build version; the .aab reports its own versionName via RayAndroid.appVersion()
+  const LIVE_CONFIG_URL = "https://ray-ad-stairs.github.io/live-config.json";
+  const LIVE_CONFIG_SCHEMA = 1;
+  const LIVE_CONFIG_TIMEOUT_MS = 2500;                // 2.5s → abort and keep built-in defaults / cache
+  const LIVE_CONFIG_MAX_CHARS = 64000;                // hard cap on fetched or cached JSON size
+  const LS_LIVE_CACHE = "ray_live_config_v1";         // last-known-good config { t, c }
+  const LS_LIVE_NOTICE_SEEN = "ray_live_notice_seen"; // dismissed notice id
+  const LS_LIVE_UPDATE_SEEN = "ray_live_update_seen"; // latestVersion the player chose "later" for
+  const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.rayadstairs.game";
+  const LIVE_DEFAULT_BALANCE = { shieldGapMin: 8, shieldGapMax: 12, itemMinFloor: 3, adDemoDuration: 10 };
+  const LIVE_TEXT_KEYS = ["reviveLabel", "reviveTag", "iapReviveLabel", "iapReviveTag", "iapReviveSoon", "toastShieldGet", "toastShieldSave", "toastShieldStack"];
+  const LIVE_LANGS = ["ko", "en"];
+  const LIVE_MILESTONES = [10, 20, 30, 50, 100];
+
+  let LIVE_CFG = null;              // sanitized config currently applied (null = built-in defaults only)
+  let LIVE_SOURCE = "defaults";     // "defaults" | "cache" | "network"
+  let LIVE_AD_OVERRIDES = [];        // sanitized adStairs.overrides
+  let LIVE_ROTATING = null;         // sanitized adStairs.rotating (null → ROTATING_POOL)
+  let LIVE_AD_DEFS = null;           // effective ad stairs = DEFAULT_AD_DEFS + overrides (rebuilt by liveRebuildAdDefs)
+  let LIVE_FETCH_STARTED = false;
+  let LIVE_LAST_FETCH = 0;
+  let LIVE_NOTICE_ON = null;         // is the notice bar currently shown?
+  let LIVE_NOTICE_URL = "";
+  let LIVE_GATE = "";                // "" | "update" | "maint"
+  let LIVE_UPDATE_FORCE = false;
+  let LIVE_UPDATE_URL = "";
+  let LIVE_NOTICE_STATE = "";
+
+  function liveIsAndroid() {
+    try {
+      if (window.RayAndroid) return true;
+      if (location && /(^|\.)appassets\.androidplatform\.net$/i.test(location.hostname || "")) return true;
+    } catch (e) {}
+    return false;
+  }
+  function liveCleanText(v, maxLen) {
+    if (typeof v !== "string") return "";
+    let s = v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, " ");
+    s = s.replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    if (maxLen && s.length > maxLen) s = s.slice(0, maxLen);
+    return s;
+  }
+  function liveCleanHex(v) {
+    if (typeof v !== "string") return "";
+    const s = v.trim();
+    return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s) ? s : "";
+  }
+  function liveCleanHttps(v) {
+    if (typeof v !== "string") return "";
+    const s = v.trim();
+    if (!s || s.length > 300) return "";
+    if (!/^https:\/\//i.test(s)) return "";
+    try {
+      const u = new URL(s);
+      if (u.protocol !== "https:") return "";
+      if (u.username || u.password) return "";
+      return u.href;
+    } catch (e) { return ""; }
+  }
+  function liveCleanInt(v, lo, hi, dflt) {
+    let n = (typeof v === "number") ? v : parseFloat(v);
+    if (!isFinite(n)) return dflt;
+    n = Math.round(n);
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function liveCleanTime(v) { // ISO-8601 string (or epoch ms from the cache) → epoch ms; 0 when absent/invalid (= open-ended)
+    if (typeof v === "number") return isFinite(v) && v > 0 ? Math.round(v) : 0;
+    if (typeof v !== "string" || !v.trim()) return 0;
+    const t = Date.parse(v.trim());
+    return isFinite(t) ? t : 0;
+  }
+  function liveInWindow(startAt, endAt, now) {
+    if (startAt && now < startAt) return false;
+    if (endAt && now >= endAt) return false;
+    return true;
+  }
+  function liveCleanVersion(v) {
+    if (typeof v !== "string") return "";
+    const s = v.trim().replace(/^v/i, "");
+    return /^\d{1,3}(\.\d{1,3}){0,3}$/.test(s) ? s : "";
+  }
+  function liveVersionParts(v) {
+    const p = String(v || "").split(".");
+    const out = [];
+    for (let i = 0; i < 4; i++) out.push(parseInt(p[i], 10) || 0);
+    return out;
+  }
+  function liveCompareVersion(a, b) {
+    const x = liveVersionParts(a), y = liveVersionParts(b);
+    for (let i = 0; i < 4; i++) {
+      if (x[i] > y[i]) return 1;
+      if (x[i] < y[i]) return -1;
+    }
+    return 0;
+  }
+  function liveCloneAdDef(d) {
+    return {
+      floor: d.floor, color: d.color, fg: d.fg, icon: d.icon || "", empty: !!d.empty,
+      ko: [d.ko[0], d.ko[1], d.ko[2]], en: [d.en[0], d.en[1], d.en[2]], url: d.url || ""
+    };
+  }
+  LIVE_AD_DEFS = DEFAULT_AD_DEFS.map(liveCloneAdDef);
+
+  /* ---------- validate + normalise the remote JSON (returns null = ignore the file entirely) ---------- */
+  function liveSanitize(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (Number(raw.schema) !== LIVE_CONFIG_SCHEMA) return null;
+    const out = { schema: LIVE_CONFIG_SCHEMA };
+
+    // notice — top banner / event strip
+    const n = raw.notice;
+    if (n && typeof n === "object" && n.enabled === true) {
+      const nk = liveCleanText(n.ko, 140), ne = liveCleanText(n.en, 140);
+      if (nk || ne) {
+        out.notice = {
+          enabled: true,
+          id: liveCleanText(n.id, 40) || "notice",
+          ko: nk, en: ne,
+          bg: liveCleanHex(n.bg), fg: liveCleanHex(n.fg),
+          url: liveCleanHttps(n.url),
+          startAt: liveCleanTime(n.startAt), endAt: liveCleanTime(n.endAt),
+          dismissible: (typeof n.dismissible === "boolean") ? n.dismissible : true
+        };
+      }
+    }
+
+    // maintenance — full-screen gate
+    const m = raw.maintenance;
+    if (m && typeof m === "object" && m.enabled === true) {
+      const mk = liveCleanText(m.ko, 200), me = liveCleanText(m.en, 200);
+      if (mk || me) out.maintenance = { enabled: true, ko: mk, en: me, startAt: liveCleanTime(m.startAt), endAt: liveCleanTime(m.endAt) };
+    }
+
+    // update — minimum / latest version + message
+    const u = raw.update;
+    if (u && typeof u === "object") {
+      const lv = liveCleanVersion(u.latestVersion), mv = liveCleanVersion(u.minVersion);
+      if (lv || mv) {
+        out.update = {
+          latestVersion: lv, minVersion: mv, forceUpdate: u.forceUpdate === true,
+          ko: liveCleanText(u.ko, 240), en: liveCleanText(u.en, 240),
+          url: liveCleanHttps(u.url)
+        };
+      }
+    }
+
+    // sponsor — game-over banner, top ticker, share-card watermark, milestone slide
+    const sp = raw.sponsor;
+    if (sp && typeof sp === "object") {
+      const osp = { id: liveCleanText(sp.id, 40), badge: liveCleanText(sp.badge, 24) };
+      for (let li = 0; li < LIVE_LANGS.length; li++) {
+        const lg = LIVE_LANGS[li], src = sp[lg];
+        if (!src || typeof src !== "object") continue;
+        const o = {};
+        if (src.label) o.label = liveCleanText(src.label, 90);
+        if (src.sub) o.sub = liveCleanText(src.sub, 90);
+        if (src.ticker) o.ticker = liveCleanText(src.ticker, 90);
+        if (src.watermark) o.watermark = liveCleanText(src.watermark, 120);
+        const ms = src.milestones;
+        if (ms && typeof ms === "object") {
+          const oms = {};
+          for (let i = 0; i < LIVE_MILESTONES.length; i++) {
+            const f = LIVE_MILESTONES[i];
+            const r = ms[String(f)] || ms[f];
+            if (!r || typeof r !== "object") continue;
+            const e = {};
+            const keys = ["icon", "head", "bonus", "tag"];
+            for (let k = 0; k < keys.length; k++) {
+              const t = liveCleanText(r[keys[k]], keys[k] === "icon" ? 8 : 90);
+              if (t) e[keys[k]] = t;
+            }
+            if (e.head || e.tag || e.bonus || e.icon) oms[f] = e;
+          }
+          if (Object.keys(oms).length) o.milestones = oms;
+        }
+        if (Object.keys(o).length) osp[lg] = o;
+      }
+      if (osp.id || osp.badge || osp.ko || osp.en) out.sponsor = osp;
+    }
+
+    // ad stairs — per-floor overrides (brand, copy, color, tier, url, visible, period)
+    const ads = raw.adStairs;
+    if (ads && typeof ads === "object") {
+      if (Array.isArray(ads.overrides)) {
+        const list = [];
+        for (let i = 0; i < ads.overrides.length && i < 60; i++) {
+          const r = ads.overrides[i];
+          if (!r || typeof r !== "object") continue;
+          const floor = liveCleanInt(r.floor, 1, 120, 0);
+          if (!floor) continue;
+          const o = { floor: floor };
+          const col = liveCleanHex(r.color); if (col) o.color = col;
+          const fg = liveCleanHex(r.fg); if (fg) o.fg = fg;
+          if (typeof r.icon === "string") o.icon = liveCleanText(r.icon, 4);
+          if (typeof r.empty === "boolean") o.empty = r.empty;
+          if (typeof r.visible === "boolean") o.visible = r.visible;
+          for (let li = 0; li < LIVE_LANGS.length; li++) {
+            const lg = LIVE_LANGS[li], arr = r[lg];
+            if (!Array.isArray(arr)) continue;
+            const tup = [];
+            let has = false;
+            for (let k = 0; k < 3; k++) {
+              const t = liveCleanText(arr[k], k === 0 ? TEXT_MAX : 24);
+              tup.push(t);
+              if (t) has = true;
+            }
+            if (has) o[lg] = tup;
+          }
+          if (r.url !== undefined) o.url = liveCleanHttps(r.url);
+          o.startAt = liveCleanTime(r.startAt);
+          o.endAt = liveCleanTime(r.endAt);
+          list.push(o);
+        }
+        if (list.length) out.adOverrides = list;
+      }
+      if (ads.rotating && typeof ads.rotating === "object") {
+        const rot = {};
+        for (let li = 0; li < LIVE_LANGS.length; li++) {
+          const lg = LIVE_LANGS[li], arr = ads.rotating[lg];
+          if (!Array.isArray(arr)) continue;
+          const items = [];
+          for (let k = 0; k < arr.length && k < 6; k++) {
+            const r = arr[k];
+            if (!r || typeof r !== "object") continue;
+            const txt = liveCleanText(r.text, TEXT_MAX);
+            if (!txt) continue;
+            items.push({
+              text: txt, icon: liveCleanText(r.icon, 4),
+              color: liveCleanHex(r.color) || "#0d9488", fg: liveCleanHex(r.fg) || "#fff"
+            });
+          }
+          if (items.length) rot[lg] = items;
+        }
+        if (rot.ko || rot.en) out.rotating = rot;
+      }
+    }
+
+    // checkout — sponsor checkout link (web only; ignored inside the Android bundle)
+    const co = raw.checkout;
+    if (co && typeof co === "object") {
+      const oc = {};
+      for (let li = 0; li < LIVE_LANGS.length; li++) {
+        const lg = LIVE_LANGS[li], url = liveCleanHttps(co[lg]);
+        if (url) oc[lg] = url;
+      }
+      if (oc.ko || oc.en) out.checkout = oc;
+    }
+
+    // balance — clamped numbers only
+    const b = raw.balance;
+    if (b && typeof b === "object") {
+      const ob = {};
+      if (b.shieldGapMin !== undefined) ob.shieldGapMin = liveCleanInt(b.shieldGapMin, 4, 24, LIVE_DEFAULT_BALANCE.shieldGapMin);
+      if (b.shieldGapMax !== undefined) ob.shieldGapMax = liveCleanInt(b.shieldGapMax, 4, 30, LIVE_DEFAULT_BALANCE.shieldGapMax);
+      if (ob.shieldGapMin !== undefined || ob.shieldGapMax !== undefined) {
+        const lo = (ob.shieldGapMin !== undefined) ? ob.shieldGapMin : LIVE_DEFAULT_BALANCE.shieldGapMin;
+        let hi = (ob.shieldGapMax !== undefined) ? ob.shieldGapMax : LIVE_DEFAULT_BALANCE.shieldGapMax;
+        if (hi < lo) hi = lo;
+        ob.shieldGapMin = lo; ob.shieldGapMax = hi;
+      }
+      if (b.itemMinFloor !== undefined) ob.itemMinFloor = liveCleanInt(b.itemMinFloor, 1, 10, LIVE_DEFAULT_BALANCE.itemMinFloor);
+      if (b.adDemoDuration !== undefined) ob.adDemoDuration = liveCleanInt(b.adDemoDuration, 5, 30, LIVE_DEFAULT_BALANCE.adDemoDuration);
+      if (Object.keys(ob).length) out.balance = ob;
+    }
+
+    // texts — plain-text overrides for shield / revive copy (never HTML)
+    const tx = raw.texts;
+    if (tx && typeof tx === "object") {
+      const ot = {};
+      for (let li = 0; li < LIVE_LANGS.length; li++) {
+        const lg = LIVE_LANGS[li], src = tx[lg];
+        if (!src || typeof src !== "object") continue;
+        const o = {};
+        for (let k = 0; k < LIVE_TEXT_KEYS.length; k++) {
+          const key = LIVE_TEXT_KEYS[k];
+          const t = liveCleanText(src[key], 90);
+          if (t) o[key] = t;
+        }
+        if (Object.keys(o).length) ot[lg] = o;
+      }
+      if (ot.ko || ot.en) out.texts = ot;
+    }
+
+    return out;
+  }
+
+  /* ---------- apply (everything is safe to call mid-run; same path as the KR/EN toggle) ---------- */
+  function liveApplySponsor(sp) {
+    if (!sp) return;
+    if (sp.id) CURRENT_SPONSOR.id = sp.id;
+    if (sp.badge) CURRENT_SPONSOR.badge = sp.badge;
+    for (let li = 0; li < LIVE_LANGS.length; li++) {
+      const lg = LIVE_LANGS[li], s = sp[lg], L = L10N[lg];
+      if (!s) continue;
+      if (s.label) { CURRENT_SPONSOR[lg].label = s.label; L.sponsorLabel = s.label; }
+      if (s.sub) { CURRENT_SPONSOR[lg].sub = s.sub; L.sponsorSub = s.sub; }
+      if (s.ticker) { CURRENT_SPONSOR.ticker[lg] = s.ticker; L.tickerText = s.ticker; }
+      if (s.watermark && !liveIsAndroid()) { CURRENT_SPONSOR.watermark[lg] = s.watermark; L.watermark = s.watermark; } // Android bundle keeps its bundled policy-safe watermark
+      if (sp.badge) L.tickerBadge = sp.badge;
+      if (s.milestones) {
+        for (let i = 0; i < LIVE_MILESTONES.length; i++) {
+          const f = LIVE_MILESTONES[i], m = s.milestones[f];
+          if (!m) continue;
+          const cur = L.milestone[f] || (L.milestone[f] = {});
+          if (m.icon) cur.icon = m.icon;
+          if (m.head) cur.head = m.head;
+          if (m.bonus) cur.bonus = m.bonus;
+          if (m.tag) cur.tag = m.tag;
+        }
+      }
+    }
+  }
+  function liveApplyTexts(tx) {
+    if (!tx) return;
+    for (let li = 0; li < LIVE_LANGS.length; li++) {
+      const lg = LIVE_LANGS[li], s = tx[lg], L = L10N[lg];
+      if (!s) continue;
+      for (let k = 0; k < LIVE_TEXT_KEYS.length; k++) {
+        const key = LIVE_TEXT_KEYS[k];
+        if (s[key]) L[key] = s[key];
+      }
+    }
+  }
+  function liveApplyCheckout(c) {
+    if (!c) return;
+    if (liveIsAndroid()) return; // Play policy: the Android bundle never exposes an external checkout link
+    for (let li = 0; li < LIVE_LANGS.length; li++) {
+      const lg = LIVE_LANGS[li], url = c[lg];
+      if (url) L10N[lg].buyUrl = url;
+    }
+    try {
+      const links = document.querySelectorAll("a.buy-ad-btn, a.buy-ad-over-link, a.buy-ad-url");
+      for (let i = 0; i < links.length; i++) {
+        const a = links[i];
+        const l2 = a.classList.contains("lang-en") ? "en" : "ko";
+        const u = c[l2];
+        if (!u) continue;
+        a.setAttribute("href", u);
+        if (a.classList.contains("buy-ad-url")) a.textContent = u;
+      }
+    } catch (e) {}
+  }
+  function liveRebuildAdDefs() {
+    const out = DEFAULT_AD_DEFS.map(liveCloneAdDef);
+    const now = Date.now();
+    const ov = LIVE_AD_OVERRIDES || [];
+    for (let i = 0; i < ov.length; i++) {
+      const o = ov[i];
+      if (!liveInWindow(o.startAt || 0, o.endAt || 0, now)) continue;
+      let idx = -1;
+      for (let j = 0; j < out.length; j++) { if (out[j].floor === o.floor) { idx = j; break; } }
+      if (idx < 0) {
+        if (o.visible === false) continue;
+        const base = {
+          floor: o.floor, color: o.color || "#ff6b35", fg: o.fg || "", icon: o.icon || "", empty: !!o.empty,
+          ko: ["", "", ""], en: ["", "", ""], url: o.url || ""
+        };
+        let k;
+        if (o.ko) { for (k = 0; k < 3; k++) if (o.ko[k]) base.ko[k] = o.ko[k]; }
+        if (o.en) { for (k = 0; k < 3; k++) if (o.en[k]) base.en[k] = o.en[k]; }
+        if (!base.ko[0] && !base.en[0]) continue; // a brand-new floor needs at least a billboard text
+        for (k = 0; k < 3; k++) { if (!base.en[k]) base.en[k] = base.ko[k]; if (!base.ko[k]) base.ko[k] = base.en[k]; }
+        if (!base.fg) base.fg = pickFg(base.color);
+        out.push(base);
+        continue;
+      }
+      const d = out[idx];
+      if (o.visible === false) { out.splice(idx, 1); continue; }
+      if (o.color) { d.color = o.color; d.fg = o.fg || pickFg(o.color); }
+      if (o.fg) d.fg = o.fg;
+      if (o.icon !== undefined) d.icon = o.icon;
+      if (o.empty !== undefined) d.empty = o.empty;
+      if (o.ko) { for (let a = 0; a < 3; a++) if (o.ko[a]) d.ko[a] = o.ko[a]; }
+      if (o.en) { for (let b2 = 0; b2 < 3; b2++) if (o.en[b2]) d.en[b2] = o.en[b2]; }
+      if (o.url !== undefined) d.url = o.url;
+    }
+    out.sort(function (x, y) { return x.floor - y.floor; });
+    LIVE_AD_DEFS = out;
+  }
+
+  function liveApplyConfig(cfg) {
+    if (!cfg) return;
+    LIVE_CFG = cfg;
+
+    // 1) balance (numbers were already clamped in liveSanitize)
+    const b = cfg.balance || {};
+    SHIELD_GAP_MIN = (b.shieldGapMin !== undefined) ? b.shieldGapMin : LIVE_DEFAULT_BALANCE.shieldGapMin;
+    SHIELD_GAP_MAX = (b.shieldGapMax !== undefined) ? b.shieldGapMax : LIVE_DEFAULT_BALANCE.shieldGapMax;
+    if (SHIELD_GAP_MAX < SHIELD_GAP_MIN) SHIELD_GAP_MAX = SHIELD_GAP_MIN;
+    ITEM_MIN_FLOOR = (b.itemMinFloor !== undefined) ? b.itemMinFloor : LIVE_DEFAULT_BALANCE.itemMinFloor;
+    AD_DEMO_DURATION = (b.adDemoDuration !== undefined) ? b.adDemoDuration : LIVE_DEFAULT_BALANCE.adDemoDuration;
+    resetItemPlan(); // shield spawn spacing for the next stairs (taken items are never re-issued)
+    if (state === "ad" && adRemain > AD_DEMO_DURATION) adRemain = AD_DEMO_DURATION;
+
+    // 2) sponsor copy + milestones, plain-text overrides, checkout links (web only)
+    liveApplySponsor(cfg.sponsor || null);
+    liveApplyTexts(cfg.texts || null);
+    liveApplyCheckout(cfg.checkout || null);
+
+    // 3) ad stairs (defaults + overrides within their date window)
+    LIVE_AD_OVERRIDES = cfg.adOverrides || [];
+    LIVE_ROTATING = cfg.rotating || null;
+    liveRebuildAdDefs();
+
+    // 4) repaint — refreshLocalizedAds + applyLang is the same path as the KR/EN toggle
+    refreshLocalizedAds();
+    applyLang();
+    liveSyncNotice();
+    liveSyncGates();
+  }
+
+  /* ---------- localStorage last-known-good cache ---------- */
+  function liveReadCache() {
+    try {
+      const raw = localStorage.getItem(LS_LIVE_CACHE);
+      if (!raw || raw.length > LIVE_CONFIG_MAX_CHARS * 2) return null;
+      const box = JSON.parse(raw);
+      if (!box || typeof box !== "object") return null;
+      return liveSanitize(box.c);
+    } catch (e) { return null; }
+  }
+  function liveWriteCache(cfg) {
+    try {
+      const s = JSON.stringify({ t: Date.now(), c: cfg });
+      if (s.length > LIVE_CONFIG_MAX_CHARS * 2) return;
+      localStorage.setItem(LS_LIVE_CACHE, s);
+    } catch (e) {}
+  }
+
+  /* ---------- network fetch: 2.5s timeout, silent failure, cache-busted ---------- */
+  function liveFetchConfig(force) {
+    if (typeof fetch !== "function") return;
+    const now = Date.now();
+    if (!force && LIVE_FETCH_STARTED) return;
+    if (force && now - LIVE_LAST_FETCH < 30000) return;
+    LIVE_FETCH_STARTED = true;
+    LIVE_LAST_FETCH = now;
+    let ctrl = null;
+    try { if (typeof AbortController === "function") ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    let finished = false;
+    const timer = setTimeout(function () {
+      finished = true;
+      try { if (ctrl) ctrl.abort(); } catch (e) {}
+    }, LIVE_CONFIG_TIMEOUT_MS);
+    const opts = { method: "GET", mode: "cors", credentials: "omit", cache: "no-store", headers: { "Accept": "application/json" } };
+    if (ctrl && ctrl.signal) opts.signal = ctrl.signal;
+    let req;
+    try { req = fetch(LIVE_CONFIG_URL + "?t=" + now, opts); }
+    catch (e) { clearTimeout(timer); return; }
+    if (!req || typeof req.then !== "function") { clearTimeout(timer); return; }
+    req.then(function (res) {
+      if (!res || !res.ok) throw new Error("live-config http " + (res ? res.status : "?"));
+      return res.text();
+    }).then(function (txt) {
+      if (finished) return;
+      clearTimeout(timer);
+      if (typeof txt !== "string" || !txt || txt.length > LIVE_CONFIG_MAX_CHARS) return;
+      let raw = null;
+      try { raw = JSON.parse(txt); } catch (e) { return; }
+      const cfg = liveSanitize(raw);
+      if (!cfg) return;
+      liveWriteCache(cfg);
+      LIVE_SOURCE = "network";
+      liveApplyConfig(cfg);
+    }).catch(function () { clearTimeout(timer); });
+  }
+
+  /* ---------- notice bar (top strip) ---------- */
+  function liveNoticeForNow() {
+    const n = LIVE_CFG && LIVE_CFG.notice;
+    if (!n) return null;
+    if (!liveInWindow(n.startAt || 0, n.endAt || 0, Date.now())) return null;
+    const txt = (lang === "ko") ? (n.ko || n.en) : (n.en || n.ko);
+    if (!txt) return null;
+    if (n.dismissible && lsGet(LS_LIVE_NOTICE_SEEN, "") === n.id) return null;
+    return { cfg: n, text: txt };
+  }
+  function liveMeasureNotice() {
+    let h = 0;
+    try {
+      const el = document.getElementById("liveNotice");
+      if (el && LIVE_NOTICE_ON) h = el.offsetHeight || 0;
+    } catch (e) { h = 0; }
+    try { document.documentElement.style.setProperty("--live-notice-h", h + "px"); } catch (e) {}
+  }
+  function liveSyncNotice() {
+    const el = document.getElementById("liveNotice");
+    if (!el) return;
+    const n = liveNoticeForNow();
+    const playing = (state === "playing" || state === "ad");
+    const show = !!(n && !playing && !LIVE_GATE);
+    if (show) {
+      const txtEl = document.getElementById("liveNoticeText");
+      if (txtEl) txtEl.textContent = n.text; // textContent only — remote copy can never inject HTML
+      el.style.background = n.cfg.bg ? n.cfg.bg : "";
+      el.style.color = n.cfg.fg ? n.cfg.fg : "";
+      LIVE_NOTICE_URL = (!liveIsAndroid() && n.cfg.url) ? n.cfg.url : "";
+      const linkBtn = document.getElementById("liveNoticeLink");
+      if (linkBtn) linkBtn.classList.toggle("hidden", !LIVE_NOTICE_URL);
+      const closeBtn = document.getElementById("liveNoticeClose");
+      if (closeBtn) closeBtn.classList.toggle("hidden", !n.cfg.dismissible);
+    }
+    if (show === LIVE_NOTICE_ON) {
+      if (show) liveMeasureNotice();
+      return;
+    }
+    LIVE_NOTICE_ON = show;
+    el.classList.toggle("hidden", !show);
+    liveMeasureNotice();
+  }
+  function liveDismissNotice() {
+    const n = LIVE_CFG && LIVE_CFG.notice;
+    if (n && n.id) lsSet(LS_LIVE_NOTICE_SEEN, n.id);
+    liveSyncNotice();
+  }
+  function liveNoticeLinkTap() {
+    if (!LIVE_NOTICE_URL) return;
+    if (typeof gaEvent === "function") gaEvent("live_notice_click", { id: (LIVE_CFG && LIVE_CFG.notice && LIVE_CFG.notice.id) || "" });
+    try { window.open(LIVE_NOTICE_URL, "_blank", "noopener,noreferrer"); } catch (e) {}
+  }
+
+  /* ---------- update / maintenance gates ---------- */
+  function liveCurrentVersion() {
+    if (liveIsAndroid()) {
+      try {
+        if (window.RayAndroid && typeof window.RayAndroid.appVersion === "function") {
+          const v = liveCleanVersion(String(window.RayAndroid.appVersion() || ""));
+          if (v) return v;
+        }
+      } catch (e) {}
+    }
+    return APP_VERSION;
+  }
+  function liveUpdateDecision() {
+    const u = LIVE_CFG && LIVE_CFG.update;
+    if (!u) return null;
+    const cur = liveCurrentVersion();
+    if (!cur) return null;
+    let need = false, force = false;
+    if (u.latestVersion && liveCompareVersion(cur, u.latestVersion) < 0) need = true;
+    if (u.minVersion && liveCompareVersion(cur, u.minVersion) < 0) { need = true; force = true; }
+    if (u.forceUpdate === true && u.latestVersion && liveCompareVersion(cur, u.latestVersion) < 0) force = true;
+    if (!need) return null;
+    if (!force && lsGet(LS_LIVE_UPDATE_SEEN, "") === u.latestVersion) return null;
+    return { force: force, version: u.latestVersion, url: u.url || PLAY_STORE_URL };
+  }
+  function liveApplyGateText() {
+    const S = L10N[lang];
+    const upMsg = document.getElementById("liveUpdateMsg");
+    if (upMsg) {
+      const u = (LIVE_CFG && LIVE_CFG.update) || {};
+      const t = ((lang === "ko") ? (u.ko || u.en) : (u.en || u.ko)) || S.liveUpdateMsg;
+      upMsg.textContent = t;
+    }
+    const mtMsg = document.getElementById("liveMaintMsg");
+    if (mtMsg) {
+      const m = (LIVE_CFG && LIVE_CFG.maintenance) || {};
+      const t2 = ((lang === "ko") ? (m.ko || m.en) : (m.en || m.ko)) || S.liveMaintMsg;
+      mtMsg.textContent = t2;
+    }
+  }
+  function liveOpenGate(kind, dec) {
+    const upd = document.getElementById("liveUpdateGate");
+    const mnt = document.getElementById("liveMaintGate");
+    if (!upd || !mnt) return;
+    LIVE_GATE = kind;
+    if (kind === "maint") {
+      upd.classList.add("hidden");
+      mnt.classList.remove("hidden");
+    } else {
+      mnt.classList.add("hidden");
+      upd.classList.remove("hidden");
+      LIVE_UPDATE_FORCE = !!(dec && dec.force);
+      LIVE_UPDATE_URL = (dec && dec.url) || PLAY_STORE_URL;
+      const later = document.getElementById("liveUpdateLater");
+      if (later) later.classList.toggle("hidden", LIVE_UPDATE_FORCE);
+    }
+    liveApplyGateText();
+    liveSyncNotice(); // the top notice bar yields while a gate is up
+  }
+  function liveCloseGate() {
+    LIVE_GATE = "";
+    const upd = document.getElementById("liveUpdateGate");
+    const mnt = document.getElementById("liveMaintGate");
+    if (upd) upd.classList.add("hidden");
+    if (mnt) mnt.classList.add("hidden");
+    liveSyncNotice();
+  }
+  function liveGateOpen() { return LIVE_GATE !== ""; }
+  function liveSyncGates() {
+    const now = Date.now();
+    const m = LIVE_CFG && LIVE_CFG.maintenance;
+    const showMaint = !!(m && liveInWindow(m.startAt || 0, m.endAt || 0, now) && (m.ko || m.en));
+    if (showMaint) { liveOpenGate("maint"); return; }
+    if (LIVE_GATE === "maint") liveCloseGate();
+    const dec = liveUpdateDecision();
+    if (dec) liveOpenGate("update", dec);
+    else if (LIVE_GATE === "update") liveCloseGate();
+  }
+  function liveUpdateNow() {
+    const url = LIVE_UPDATE_URL || PLAY_STORE_URL;
+    if (typeof gaEvent === "function") gaEvent("live_update_tap", { version: (LIVE_CFG && LIVE_CFG.update && LIVE_CFG.update.latestVersion) || "" });
+    if (liveIsAndroid()) {
+      try { location.href = url; } catch (e) {} // MainActivity opens the Play Store outside the WebView
+    } else {
+      try { location.reload(); } catch (e) {}
+    }
+  }
+  function liveUpdateLaterTap() {
+    const u = LIVE_CFG && LIVE_CFG.update;
+    if (u && u.latestVersion) lsSet(LS_LIVE_UPDATE_SEEN, u.latestVersion);
+    liveCloseGate();
+  }
+  function liveOnLangApplied() {
+    liveApplyGateText();
+    liveSyncNotice();
+  }
+
+  /* ---------- boot: cached config first (instant, offline-safe) → network refresh ---------- */
+  function liveBoot() {
+    const cached = liveReadCache();
+    if (cached) { LIVE_SOURCE = "cache"; liveApplyConfig(cached); }
+    liveFetchConfig(false);
+    try {
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) liveFetchConfig(true); // re-check on return (30s throttle inside)
+      });
+    } catch (e) {}
+  }
+
+  // read-only diagnostics (quick checks / tests — writes nothing)
+  try {
+    window.__rayLive = {
+      version: APP_VERSION,
+      source: function () { return LIVE_SOURCE; },
+      config: function () { return LIVE_CFG; },
+      balance: function () {
+        return { shieldGapMin: SHIELD_GAP_MIN, shieldGapMax: SHIELD_GAP_MAX, itemMinFloor: ITEM_MIN_FLOOR, adDemoDuration: AD_DEMO_DURATION };
+      }
+    };
+  } catch (e) {}
 
   /* ============================================================
    * 2. Sprites (local relative files, transparent PNG)
@@ -3332,6 +4166,7 @@
     updateShieldUI();
     if (rankNickMsg.textContent) rankNickMsg.textContent = S.rankNickSaved;
     renderRankModal();
+    liveOnLangApplied(); // v4.2.0: notice bar text + update / maintenance messages in the new language
   }
 
   function refreshLocalizedAds() {
@@ -4656,19 +5491,36 @@
     climbBtn.classList.toggle("hint", hint === "climb");
   }
 
+  /* v4.2.0: build the 2-part revive button from plain text (textContent + <span class="mini-tag">), so copy that comes
+     from live-config.json texts.* never passes through innerHTML. The innerHTML fallback is built-in static copy only. */
+  function setMiniTagBtn(btn, label, tag, fallbackHtml) {
+    if (label) {
+      btn.textContent = "";
+      btn.appendChild(document.createTextNode(label + " "));
+      if (tag) {
+        const s = document.createElement("span");
+        s.className = "mini-tag";
+        s.textContent = tag;
+        btn.appendChild(s);
+      }
+    } else {
+      btn.innerHTML = fallbackHtml;
+    }
+  }
+
   function updateReviveBtn() {
     const S = L10N[lang];
     // v4.0.2: 1st game over of a run -> rewarded ad revive; after the 1-per-run ad revive is spent -> revive-ticket (IAP) button only
     if (reviveUsed) {
       reviveBtn.disabled = true;
       reviveBtn.classList.add("used", "hidden");
-      reviveBtn.innerHTML = S.reviveBtnHtml;
+      setMiniTagBtn(reviveBtn, S.reviveLabel, S.reviveTag, S.reviveBtnHtml);
       iapReviveBtn.classList.remove("hidden");
-      iapReviveBtn.innerHTML = S.iapReviveHtml;
+      setMiniTagBtn(iapReviveBtn, S.iapReviveLabel, S.iapReviveTag, S.iapReviveHtml);
     } else {
       reviveBtn.disabled = false;
       reviveBtn.classList.remove("used", "hidden");
-      reviveBtn.innerHTML = S.reviveBtnHtml;
+      setMiniTagBtn(reviveBtn, S.reviveLabel, S.reviveTag, S.reviveBtnHtml);
       iapReviveBtn.classList.add("hidden");
     }
   }
@@ -5449,8 +6301,8 @@
     adList.innerHTML = "";
     const items = [];
     if (customAd) items.push(getAdForFloor(customAd.floor));
-    for (let i = 0; i < DEFAULT_AD_DEFS.length; i++) {
-      const def = DEFAULT_AD_DEFS[i];
+    for (let i = 0; i < LIVE_AD_DEFS.length; i++) {
+      const def = LIVE_AD_DEFS[i];
       if (customAd && customAd.floor === def.floor) continue;
       items.push(defaultAdForFloor(def.floor));
     }
@@ -5479,6 +6331,21 @@
           try { if (adTextInput.focus) adTextInput.focus(); } catch (e) {}
         });
       })(a);
+      // v4.2.0: optional "visit" button for a sponsor stair that carries a url in live-config.json (https only, never in the Android bundle)
+      if (a.url && !liveIsAndroid()) {
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "tier-go";
+        go.textContent = S.liveVisit;
+        (function (ad) {
+          go.addEventListener("click", function (ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (typeof gaEvent === "function") gaEvent("ad_stair_click", { floor: ad.floor });
+            try { window.open(ad.url, "_blank", "noopener,noreferrer"); } catch (e) {}
+          });
+        })(a);
+        row.appendChild(go);
+      }
       adList.appendChild(row);
     }
   }
@@ -6166,6 +7033,8 @@
     // v3.2: keep the top ticker visible only while actually playing; drop the slide outside play
     updateTickerVisibility();
     if (state !== "playing" && msOn) hideMilestoneSlide();
+    // v4.2.0: the live notice bar shows only outside play (ready / over) — re-evaluate when the state changes
+    if (state !== LIVE_NOTICE_STATE) { LIVE_NOTICE_STATE = state; liveSyncNotice(); }
 
     requestAnimationFrame(tick);
   }
@@ -6327,6 +7196,7 @@
       if (e.code === "Escape") e.target.blur();
       return;
     }
+    if (liveGateOpen()) return; // v4.2.0: update / maintenance gate blocks game keys
     if (tutOpen) {
       if (e.code === "Escape") {
         e.preventDefault();
@@ -6367,6 +7237,18 @@
   });
   window.addEventListener("resize", resize);
 
+  // v4.2.0: live notice bar + update/maintenance gates (remote live-config.json)
+  (function bindLiveConfigUI() {
+    const noticeClose = document.getElementById("liveNoticeClose");
+    if (noticeClose) noticeClose.addEventListener("click", liveDismissNotice);
+    const noticeLink = document.getElementById("liveNoticeLink");
+    if (noticeLink) noticeLink.addEventListener("click", liveNoticeLinkTap);
+    const updateBtn = document.getElementById("liveUpdateBtn");
+    if (updateBtn) updateBtn.addEventListener("click", liveUpdateNow);
+    const updateLater = document.getElementById("liveUpdateLater");
+    if (updateLater) updateLater.addEventListener("click", liveUpdateLaterTap);
+  })();
+
   /* ============================================================
    * 15. Boot (read-only: no storage writes here)
    * ============================================================ */
@@ -6375,6 +7257,7 @@
   updateGuideUI();
   updateReviveBtn();
   detectCountryCode(); // v4.1.3 — start country lookup early (instant fallback + 2s geo upgrade)
+  liveBoot(); // v4.2.0 — last-known-good config from localStorage (instant) + 2.5s network refresh (silent on failure)
   applyLang();
   // First visit only: show the 3-step tutorial once (the key is written only when the user closes it)
   if (lsGet(LS_SEEN_TUT, "0") !== "1") openTutorial(0);

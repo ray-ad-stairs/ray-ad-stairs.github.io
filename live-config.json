@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "updatedAt": "2027-01-02T18:10:00+09:00",
+  "_guide": [
+    "계단오르레이 실시간 설정 (Remote Config) — 앱 심사 없이 다음 실행부터 반영됩니다. 값(데이터)만 바꾸세요. 코드 아님.",
+    "반영: 이 파일을 수정해 ray-ad-stairs-web 저장소 main에 커밋·푸시 → GitHub Pages 반영(약 30~60초) → 앱/웹 새로고침 때 client가 ?t= 캐시버스트로 다시 읽음.",
+    "notice: 상단 공지/이벤트 띠 (enabled true일 때만, startAt~endAt 사이). url은 https만 웹에서 열림(앱에서는 글자만).",
+    "maintenance: enabled true면 전체 점검 화면(startAt~endAt 사이).",
+    "update: latestVersion보다 현재 버전이 낮으면 업데이트 팝업, minVersion보다 낮거나 forceUpdate true면 닫을 수 없는 강제 팝업.",
+    "sponsor: 게임오버 스폰서 배너·상단 전광판·기록카드 워터마크·10/20/30/50/100층 돌파 슬라이드 문구.",
+    "adStairs.overrides: 층별 광고판 덮어쓰기. 원하는 항목만 적으면 나머지는 기본값 유지. visible false = 그 층 광고 숨김, startAt/endAt = 노출 기간, url = '보기' 버튼(https, 웹만).",
+    "balance: shieldGapMin/Max(4~24/4~30층), itemMinFloor(1~10), adDemoDuration(5~30초) — 범위를 벗어나면 자동으로 잘림.",
+    "checkout: 광고 입점 결제 링크(ko/en, https). 웹에서만 적용되고 안드로이드 앱 번들에서는 무시됨(Play 결제 정책).",
+    "texts: 방어막·부활 버튼/토스트 문구 덮어쓰기(평문만, HTML 불가).",
+    "값이 없거나 네트워크가 끊기면 앱 내장 기본값/마지막 성공 캐시로 그대로 게임이 돌아갑니다."
+  ],
+
+  "notice": {
+    "enabled": false,
+    "id": "",
+    "ko": "",
+    "en": "",
+    "bg": "#ffe066",
+    "fg": "#4a3200",
+    "url": "",
+    "startAt": "",
+    "endAt": "",
+    "dismissible": true
+  },
+
+  "maintenance": {
+    "enabled": false,
+    "ko": "잠시 점검 중이에요.\n곧 다시 열어요. 조금만 기다려 주세요!",
+    "en": "Quick maintenance.\nWe'll be back right away. Thanks for waiting!",
+    "startAt": "",
+    "endAt": ""
+  },
+
+  "update": {
+    "latestVersion": "4.2.0",
+    "minVersion": "4.2.0",
+    "forceUpdate": false,
+    "ko": "업데이트하면 새 광고와 이벤트가 바로 적용돼요.",
+    "en": "Update to get the latest ads and events right away.",
+    "url": "https://play.google.com/store/apps/details?id=com.rayadstairs.game"
+  },
+
+  "sponsor": {
+    "id": "dk-futsal-park",
+    "badge": "100F VIP",
+    "ko": {
+      "label": "✨ 이번 판 스폰서 · DK풋살파크 (평택 장당동)",
+      "sub": "여기에 내 브랜드 배너를 걸어 보세요 →",
+      "ticker": "👑 AD · DK풋살파크 (평택 장당동)",
+      "watermark": "Sponsored by DK풋살파크 · 계단오르레이 스폰서 문의 litt.ly/saju.2027",
+      "milestones": {
+        "10": { "icon": "🎉", "head": "10F 돌파! · Powered by DK풋살파크", "bonus": "⚡ 레용이 응원 +시간 보너스", "tag": "평택 장당동 풋살장 · 친구들과 한 판!" },
+        "20": { "icon": "⚽", "head": "20F 돌파! · Powered by DK풋살파크", "bonus": "⚡ 레용이 응원 +시간 보너스", "tag": "주말 대관 환영 · DK풋살파크" },
+        "30": { "icon": "🔥", "head": "30F 돌파! · Powered by DK풋살파크", "bonus": "⚡ 레용이 응원 +시간 보너스", "tag": "평택 장당동 · 풋살 한 판 어때요?" },
+        "50": { "icon": "👑", "head": "50F VIP 돌파! · DK풋살파크", "bonus": "⚡ VIP 보너스 +시간", "tag": "50F VIP를 독점한 브랜드 스폰서" },
+        "100": { "icon": "🏆", "head": "100F 왕관 돌파! · DK풋살파크", "bonus": "⚡ 왕관 보너스 +시간", "tag": "DK풋살파크가 함께합니다 · 평택 장당동" }
+      }
+    },
+    "en": {
+      "label": "✨ Today's Sponsor · DK Futsal Park",
+      "sub": "Put your brand in front of every player →",
+      "ticker": "👑 AD · DK Futsal Park",
+      "watermark": "Sponsored by DK Futsal Park · Sponsor at litt.ly/saju.2027",
+      "milestones": {
+        "10": { "icon": "🎉", "head": "10F! · Powered by DK Futsal Park", "bonus": "⚡ Reyong cheers · +time bonus", "tag": "Pyeongtaek Jangdang-dong · Grab a futsal match!" },
+        "20": { "icon": "⚽", "head": "20F! · Powered by DK Futsal Park", "bonus": "⚡ Reyong cheers · +time bonus", "tag": "Book a match · DK Futsal Park" },
+        "30": { "icon": "🔥", "head": "30F! · Powered by DK Futsal Park", "bonus": "⚡ Reyong cheers · +time bonus", "tag": "Pyeongtaek Jangdang-dong · Your pitch awaits" },
+        "50": { "icon": "👑", "head": "50F VIP! · Powered by DK Futsal Park", "bonus": "⚡ VIP bonus · +time", "tag": "50F VIP spot claimed by DK Futsal Park" },
+        "100": { "icon": "🏆", "head": "100F Crown! · DK Futsal Park", "bonus": "⚡ Crown bonus · +time", "tag": "Proudly sponsored by DK Futsal Park" }
+      }
+    }
+  },
+
+  "adStairs": {
+    "overrides": [
+      { "floor": 1,   "color": "#ff6b35", "fg": "#fff", "icon": "🐾", "empty": false, "visible": true, "ko": ["달려라레이 공식", "메인 1층", "5만 원/월"], "en": ["Run Ray Official", "Main 1F", "$39/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 2,   "color": "#16a34a", "fg": "#fff", "icon": "⚽", "empty": false, "visible": true, "ko": ["DK풋살파크", "오픈 스폰서", "3만 원/월"], "en": ["DK Futsal Park", "Open Sponsor", "$25/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 5,   "color": "#4338ca", "fg": "#fff", "icon": "🔮", "empty": false, "visible": true, "ko": ["2027 사주연구소", "스타터 칸", "9,900원/월"], "en": ["2027 Saju Lab", "Starter Slot", "$9/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 8,   "color": "#92400e", "fg": "#fff", "icon": "☕", "empty": false, "visible": true, "ko": ["멍푸치노 카페", "동네 사장님", "9,900원/월"], "en": ["Puppuccino Cafe", "Local Business", "$9/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 10,  "color": "#f59e0b", "fg": "#1f2937", "icon": "🐶", "empty": false, "visible": true, "ko": ["레용이 응원존", "10층 랜드마크", "5만 원/월"], "en": ["Reyong Cheer Zone", "10F Landmark", "$39/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 15,  "color": "#f8fafc", "fg": "#0f172a", "icon": "", "empty": true,  "visible": true, "ko": ["빈 광고판 · 입점!", "모집 중", "9,900원~"], "en": ["Open Ad Slot!", "Open Slot", "$9/mo+"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 20,  "color": "#e11d48", "fg": "#fff", "icon": "🦴", "empty": false, "visible": true, "ko": ["말티푸 간식몰", "20층 랜드마크", "5만 원/월"], "en": ["Maltipoo Treats", "20F Landmark", "$39/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 25,  "color": "#0284c7", "fg": "#fff", "icon": "🏥", "empty": false, "visible": true, "ko": ["우리동네 동물병원", "추천 스폰서", "2만 원/월"], "en": ["Pet Clinic", "Featured Sponsor", "$15/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 30,  "color": "#7c3aed", "fg": "#fff", "icon": "🔥", "empty": false, "visible": true, "ko": ["30층 TOP 광고", "30층 랜드마크", "7만 원/월"], "en": ["Top 30F Billboard", "30F Landmark", "$59/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 40,  "color": "#f8fafc", "fg": "#0f172a", "icon": "", "empty": true,  "visible": true, "ko": ["빈 광고판 · 입점!", "모집 중", "1.5만 원~"], "en": ["Open Ad Slot!", "Open Slot", "$12/mo+"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 50,  "color": "#111827", "fg": "#ffd43b", "icon": "👑", "empty": false, "visible": true, "ko": ["50층 왕관 광고", "50층 VIP 랜드마크", "10만 원/월"], "en": ["50F Crown VIP", "50F VIP Landmark", "$89/mo"], "url": "", "startAt": "", "endAt": "" },
+      { "floor": 100, "color": "#7c2d12", "fg": "#ffe066", "icon": "🏆", "empty": false, "visible": true, "ko": ["100층 왕관 광고", "100층 왕관 랜드마크", "20만 원/월"], "en": ["100F Legend", "100F Crown Landmark", "$149/mo"], "url": "", "startAt": "", "endAt": "" }
+    ],
+    "rotating": {
+      "ko": [
+        { "text": "강아지 산책템", "icon": "🦮", "color": "#0d9488", "fg": "#fff" },
+        { "text": "펫보험 비교", "icon": "🛡️", "color": "#2563eb", "fg": "#fff" },
+        { "text": "수제 간식집", "icon": "🍪", "color": "#d97706", "fg": "#fff" },
+        { "text": "유치원·호텔", "icon": "🏨", "color": "#9333ea", "fg": "#fff" }
+      ],
+      "en": [
+        { "text": "Dog Walk Gear", "icon": "🦮", "color": "#0d9488", "fg": "#fff" },
+        { "text": "Pet Insurance", "icon": "🛡️", "color": "#2563eb", "fg": "#fff" },
+        { "text": "Homemade Treats", "icon": "🍪", "color": "#d97706", "fg": "#fff" },
+        { "text": "Pet Hotel", "icon": "🏨", "color": "#9333ea", "fg": "#fff" }
+      ]
+    }
+  },
+
+  "checkout": {
+    "ko": "https://litt.ly/saju.2027/sale/mDlvbO2",
+    "en": "https://litt.ly/saju.2027/sale/Ww937Xa"
+  },
+
+  "balance": {
+    "shieldGapMin": 8,
+    "shieldGapMax": 12,
+    "itemMinFloor": 3,
+    "adDemoDuration": 10
+  },
+
+  "texts": {
+    "ko": {},
+    "en": {}
+  }
+}

@@ -21,10 +21,23 @@ A casual mini-game where you climb infinite billboard stairs with **Ray** (a 3-y
 | `reyong_cheer.png` | 레용이 응원 스프라이트 |
 | `og-image.png` | 링크 공유 미리보기 썸네일 (1200×630) |
 | `.nojekyll` | GitHub Pages에서 Jekyll 처리 없이 그대로 서빙 |
+| `live-config.json` | **v4.2.0 실시간 설정** — 앱 심사 없이 광고 계단·공지·밸런스·업데이트 안내를 바꾸는 JSON 데이터 |
+| `LIVE-CONFIG.md` | 실시간 설정 사용법 (1분 반영 절차 · 즉시 반영 범위 vs 새 `.aab` 필요 범위) |
+| `tools/verify-live-config.py` | 브라우저 검증 스크립트 (136체크: 기본값·오버라이드·XSS·클랩핑·타임아웃·캐시·게이트·안드로이드 번들·미니앱) |
 | `README.md` | 이 문서 |
 
-- `localStorage` 키: `ray_stairs_best`, `ray_stairs_muted`, `ray_stairs_custom_ad_floor`, `ray_stairs_custom_ad_text`, `ray_stairs_custom_ad_color`, `ray_stairs_custom_ad_tag`
-- 외부 네트워크 요청 **0건** (폰트·이미지·스크립트 모두 로컬/시스템 폴백)
+- `localStorage` 키: `ray_stairs_best`, `ray_stairs_muted`, `ray_stairs_custom_ad_floor`, `ray_stairs_custom_ad_text`, `ray_stairs_custom_ad_color`, `ray_stairs_custom_ad_tag`, `ray_ad_stairs_*` (랭킹), `ray_live_config_v1` (실시간 설정 마지막 성공본) · `ray_live_notice_seen` · `ray_live_update_seen`
+- v2.1 기준 외부 요청 0건이었으나, v4.x부터 GA4(`G-984J1639LF`) · Firebase Realtime Database 랭킹 · geojs.io 국가 코드 조회 · **`live-config.json`(v4.2.0)** 를 사용합니다 (모두 `privacy.html`에 기재).
+
+---
+
+## ⚡ v4.2.0 — 실시간 설정(Remote Config)으로 심사 없는 업데이트
+
+- 게임은 시작할 때 `https://ray-ad-stairs.github.io/live-config.json` 을 읽어 (2.5초 타임아웃, `?t=` 캐시버스트) **광고 계단 · 스폰서 카피 · 공지 띠 · 점검/업데이트 팝업 · 밸런스 숫자 · 방어막/부활 문구 · 결제 링크(웹만)** 를 적용합니다.
+- 원격에서 받는 것은 **JSON 데이터뿐** (코드 다운로드·실행 없음). 모든 문자열은 `textContent`로만 출력, URL은 `https://`만, 숫자는 범위로 클램핑.
+- 실패(오프라인·404·타임아웃·깨진 JSON·`schema` 불일치) 시 **내장 기본값 + `localStorage` 마지막 성공 캐시**로 이전과 똑같이 동작합니다.
+- 안드로이드 `.aab` 번들(`window.RayAndroid`)에서는 결제/외부 링크 교체를 하지 않습니다(Play 결제 정책).
+- 사용법·스키마·예시: **[`LIVE-CONFIG.md`](LIVE-CONFIG.md)**
 
 ---
 
@@ -67,4 +80,4 @@ A casual mini-game where you climb infinite billboard stairs with **Ray** (a 3-y
 - [x] 외부 네트워크 로드 0건 (모든 자원 로컬 상대경로)
 - [x] `.nojekyll` 생성
 
-© 달려라레이 (Run Ray) · Ray's Ad Stairs v2.1
+© 달려라레이 (Run Ray) · Ray's Ad Stairs v4.2.0 (웹 = 안드로이드 `.aab` 4.2.0과 동일 빌드)

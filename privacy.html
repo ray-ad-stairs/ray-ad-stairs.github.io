@@ -252,6 +252,7 @@
         <tr><th>게임 설정</th><td>소리 켜기/끄기, 언어(KR/EN), 튜토리얼 확인 여부 (<code>ray_stairs_muted</code>, <code>ray_stairs_lang</code>, <code>ray_stairs_seen_tutorial</code>)</td><td data-l="위치:">이용자 기기</td></tr>
         <tr><th>체험용 내 광고</th><td>이용자가 직접 입력한 층수·문구·태그·색상 (<code>ray_stairs_custom_ad_*</code>)</td><td data-l="위치:">이용자 기기</td></tr>
         <tr><th>랭킹 정보</th><td>이용자가 입력한 닉네임 (<code>ray_ad_stairs_nick</code>), 이 기기의 주간 기록 (<code>ray_ad_stairs_rank</code>), 익명 기기 ID (<code>ray_ad_stairs_cid</code>), 일시적으로 캐시한 국가 코드와 시각 (<code>ray_ad_stairs_cc</code>, 24시간)</td><td data-l="위치:">이용자 기기</td></tr>
+        <tr><th>실시간 설정 캐시</th><td>광고판·공지 등 원격 설정의 마지막 성공본과 시각 (<code>ray_live_config_v1</code>), 닫은 공지 ID (<code>ray_live_notice_seen</code>), 확인한 업데이트 버전 (<code>ray_live_update_seen</code>)</td><td data-l="위치:">이용자 기기</td></tr>
       </tbody>
     </table>
     <p class="keep">위 저장 정보는 게임 화면의 설정 초기화, 브라우저 방문 기록·사이트 데이터 삭제, 또는 앱 데이터 삭제로 언제든지 지울 수 있습니다. 이 밖에 브라우저 세션 동안에만 유지되는 <code>sessionStorage</code>(<code>ray_ad_stairs_cc_tried</code> — 국가 조회를 이번 세션에 이미 했는지 여부)를 사용합니다.</p>
@@ -278,6 +279,9 @@
     </ul>
     <div class="note">카드번호 등 <b>결제수단 정보</b>는 운영자가 직접 수집·보관하지 않으며, 리틀리와 결제대행업체(PG)가 각자의 개인정보처리방침에 따라 처리합니다. 입점 버튼을 누르지 않으면 위 정보는 전혀 수집되지 않습니다.</div>
 
+    <h3>바. 실시간 설정 파일 (ray-ad-stairs.github.io/live-config.json)</h3>
+    <p>게임은 광고판 문구·이벤트 공지·게임 밸런스 같은 <b>설정 값(JSON 데이터)</b>을 앱 업데이트 없이 반영하기 위해, 앱·웹을 열 때 운영자의 GitHub Pages 사이트(<code>https://ray-ad-stairs.github.io/live-config.json</code>)에서 <b>설정 파일만 내려받습니다</b>(2.5초 제한). 이 요청에 게임이 별도로 만든 개인정보나 식별자를 보내지 않으며, 브라우저가 모든 요청에 보내는 일반적인 접속 정보 외에는 전송되는 것이 없습니다. 받은 값은 기기에 마지막 성공본으로만 저장되고, 네트워크가 없으면 게임에 내장된 기본값으로 동일하게 동작합니다. 이 파일에는 원격 코드(스크립트)가 포함되지 않습니다.</p>
+
     <h2><span class="n">2</span>개인정보의 이용 목적</h2>
     <ul>
       <li>게임 이용 현황 분석, 오류·불편 사항 파악 및 서비스 품질 개선</li>
@@ -296,6 +300,7 @@
         <tr><th>Google LLC (Firebase Realtime Database)</th><td data-l="목적:">글로벌 랭킹 저장·공개</td><td data-l="항목:">닉네임, 도달 층수, 기록 시각, 익명 기기 ID, 국가 코드</td></tr>
         <tr><th>GeoJS (get.geojs.io)</th><td data-l="목적:">IP 기반 국가 코드 조회</td><td data-l="항목:">접속 IP 주소(조회 요청 시)</td></tr>
         <tr><th>리틀리 Litt.ly</th><td data-l="목적:">광고 계단 입점 주문·결제 처리</td><td data-l="항목:">주문 내용, 주문자 연락 정보, 주문·결제 내역</td></tr>
+        <tr><th>GitHub, Inc. (ray-ad-stairs.github.io)</th><td data-l="목적:">실시간 설정 파일(광고판·공지 등) 수신</td><td data-l="항목:">접속 IP 주소(요청 시)</td></tr>
       </tbody>
     </table>
     <p>그 밖에 법령에 따른 요구가 있거나 이용자의 별도 동의가 있는 경우를 제외하고 개인정보를 제3자에게 제공하지 않습니다.</p>
@@ -330,6 +335,7 @@
     <h2><span class="n">9</span>개인정보처리방침의 변경</h2>
     <p>이 방침의 내용이 바뀌면 본 페이지에 변경 내용과 시행일을 게시합니다. 중요한 변경 사항이 있는 경우 게임 화면 또는 본 페이지를 통해 알립니다.</p>
     <ul>
+      <li><b>2027-01-02 개정</b>: 실시간 설정 파일(ray-ad-stairs.github.io/live-config.json) 항목과 기기 저장 항목(실시간 설정 캐시) 추가</li>
       <li><b>2027-01-01 개정</b>: 글로벌 랭킹(Google Firebase Realtime Database — 닉네임·도달 층수·기록 시각·익명 기기 ID·국가 코드)과 국가 코드 조회(get.geojs.io) 항목 추가, 기기 저장 항목에 랭킹 정보 추가</li>
       <li><b>2026-12-30 시행</b>: 방침 최초 제정</li>
     </ul>
@@ -375,6 +381,7 @@
         <tr><th>Settings</th><td>Sound on/off, language (KR/EN), tutorial seen flag (<code>ray_stairs_muted</code>, <code>ray_stairs_lang</code>, <code>ray_stairs_seen_tutorial</code>)</td><td data-l="Location:">Your device</td></tr>
         <tr><th>Demo "My Ad"</th><td>Floor, text, tag, and color you entered yourself (<code>ray_stairs_custom_ad_*</code>)</td><td data-l="Location:">Your device</td></tr>
         <tr><th>Ranking data</th><td>The nickname you entered (<code>ray_ad_stairs_nick</code>), this device's weekly runs (<code>ray_ad_stairs_rank</code>), the anonymous device ID (<code>ray_ad_stairs_cid</code>), and the temporarily cached country code and time (<code>ray_ad_stairs_cc</code>, 24 hours)</td><td data-l="Location:">Your device</td></tr>
+        <tr><th>Live config cache</th><td>The last successful copy and time of the remote settings (billboards, notices) (<code>ray_live_config_v1</code>), the dismissed notice ID (<code>ray_live_notice_seen</code>), and the acknowledged update version (<code>ray_live_update_seen</code>)</td><td data-l="Location:">Your device</td></tr>
       </tbody>
     </table>
     <p class="keep">You can delete this stored information at any time by resetting settings in the Game, clearing your browser's site data, or clearing the app's data. The Game also uses <code>sessionStorage</code> (<code>ray_ad_stairs_cc_tried</code> — whether the country lookup was already done in this browser session), which lasts only for the session.</p>
@@ -401,6 +408,9 @@
     </ul>
     <div class="note">We do not collect or store <b>payment instrument details</b> such as card numbers; Litt.ly and its payment processor (PG) handle them under their own privacy policies. None of this information is collected unless you tap the sponsor button.</div>
 
+    <h3>f. Live configuration file (ray-ad-stairs.github.io/live-config.json)</h3>
+    <p>To apply settings such as billboard copy, event notices, and game balance values <b>without an app update</b>, when the Game opens it downloads <b>only a settings file (JSON data)</b> from the operator's GitHub Pages site (<code>https://ray-ad-stairs.github.io/live-config.json</code>, 2.5-second timeout). This request sends no personal information or identifiers created by the Game; nothing is sent beyond the general connection data every browser includes with a request. The received values are kept on the device only as the last successful copy, and without a network connection the Game runs the same way on its built-in defaults. The file never contains remote code (scripts).</p>
+
     <h2><span class="n">2</span>How We Use Information</h2>
     <ul>
       <li>To analyze how the Game is used, find bugs and inconveniences, and improve quality</li>
@@ -419,6 +429,7 @@
         <tr><th>Google LLC (Firebase Realtime Database)</th><td data-l="Purpose:">Global ranking storage and public display</td><td data-l="Data:">Nickname, floor reached, record time, anonymous device ID, country code</td></tr>
         <tr><th>GeoJS (get.geojs.io)</th><td data-l="Purpose:">IP-based country code lookup</td><td data-l="Data:">IP address (at lookup request)</td></tr>
         <tr><th>Litt.ly</th><td data-l="Purpose:">Ad-stair order and payment processing</td><td data-l="Data:">Order details, contact details, order and payment records</td></tr>
+        <tr><th>GitHub, Inc. (ray-ad-stairs.github.io)</th><td data-l="Purpose:">Delivery of the live configuration file (billboards, notices)</td><td data-l="Data:">IP address (at request)</td></tr>
       </tbody>
     </table>
     <p>We do not provide personal information to any other third party except where required by law or with your separate consent.</p>
@@ -453,6 +464,7 @@
     <h2><span class="n">9</span>Changes to This Policy</h2>
     <p>If this policy changes, we will post the changes and the effective date on this page. For important changes, we will also notify users in the Game or on this page.</p>
     <ul>
+      <li><b>Revised 2027-01-02</b>: added the live configuration file (ray-ad-stairs.github.io/live-config.json) section and the live config cache entry in the on-device storage table.</li>
       <li><b>Revised 2027-01-01</b>: added the global ranking (Google Firebase Realtime Database — nickname, floor reached, record time, anonymous device ID, country code) and the country code lookup (get.geojs.io), and added ranking data to the on-device storage table.</li>
       <li><b>Effective 2026-12-30</b>: first published.</li>
     </ul>
